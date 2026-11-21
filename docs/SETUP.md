@@ -4,7 +4,7 @@ The public URL and key you provided are already in local `config/dev.json`. The 
 
 ## 1. Install the database
 
-1. Open [your Supabase project](https://supabase.com/dashboard/project/wbijwfqtcajkfltfnntb).
+1. Open [your Supabase project](https://supabase.com/dashboard/project/ptlrqrppximlfjbhrghs).
 2. Open **SQL Editor → New query**.
 3. Open `supabase/setup.sql` from this project, copy the entire file into the editor, and run it once.
 4. The script creates the app schema, RLS, RPCs, Cron jobs and sample data in one transaction. It stops if an existing `profiles` table or `sj_private` schema is found. If this project already contains another app's tables, use a new Supabase project instead of replacing or deleting existing data.
@@ -15,7 +15,7 @@ For later upgrades use versioned migrations; do not run the combined first-insta
 
 ```sh
 supabase login
-supabase link --project-ref wbijwfqtcajkfltfnntb
+supabase link --project-ref ptlrqrppximlfjbhrghs
 supabase db push --include-seed
 ```
 
@@ -31,7 +31,7 @@ CLI login/password prompts stay on your machine. Never send them through chat.
 4. Set its authorised redirect URI to:
 
    ```text
-   https://wbijwfqtcajkfltfnntb.supabase.co/auth/v1/callback
+   https://ptlrqrppximlfjbhrghs.supabase.co/auth/v1/callback
    ```
 
 5. Copy the **Web client ID**. Put it in `config/dev.json` as `GOOGLE_WEB_CLIENT_ID`. You can send this public ID to me to wire it up.
@@ -85,8 +85,8 @@ The initial SQL seeds your requested email. There is no service-role key or admi
 With Supabase CLI authenticated locally:
 
 ```sh
-supabase functions deploy start_bot_match --project-ref wbijwfqtcajkfltfnntb
-supabase functions deploy delete_account --project-ref wbijwfqtcajkfltfnntb
+supabase functions deploy start_bot_match --project-ref ptlrqrppximlfjbhrghs
+supabase functions deploy delete_account --project-ref ptlrqrppximlfjbhrghs
 ```
 
 Both handlers validate the bearer token using Supabase Auth. Account deletion uses the service-role credential only inside the Edge Function. Hosted Supabase supplies its standard server environment variables.
