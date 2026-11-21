@@ -14,7 +14,9 @@ class AvatarCache {
 
   static final instance = AvatarCache._();
 
-  final disk = CacheManager(
+  // Built on first use: the manager opens its database immediately, which
+  // screens that only read the in-memory cache should not pay for.
+  late final disk = CacheManager(
     Config(
       'sj-player-avatars-v1',
       stalePeriod: const Duration(days: 7),

@@ -224,9 +224,24 @@ class AudioController extends ChangeNotifier with WidgetsBindingObserver {
     });
   }
 
+  bool _preloaded = false;
+
+  /// Decodes every cue before the first round so no sound waits on disk I/O
+  /// in the middle of a match. Failure is harmless: cues load on first play.
+  void _preloadCues() {
+    if (_preloaded) return;
+    _preloaded = true;
+    unawaited(
+      AudioCache.instance
+          .loadAll([for (final cue in GameCue.values) cue.asset])
+          .then<void>((_) {}, onError: (_) {}),
+    );
+  }
+
   void enterGame(Object owner) {
     if (_closed) return;
     _owners.add(owner);
+    _preloadCues();
     _reconcile();
   }
 

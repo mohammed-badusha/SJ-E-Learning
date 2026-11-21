@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'models.dart';
@@ -9,6 +9,7 @@ part of 'models.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $ProfileCopyWith<Profile> get copyWith => _$ProfileCopyWithImpl<Profile>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Profile&&(identical(other.id, id) || other.id == id)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.profileCompleted, profileCompleted) || other.profileCompleted == profileCompleted)&&(identical(other.rating, rating) || other.rating == rating)&&(identical(other.trophies, trophies) || other.trophies == trophies)&&(identical(other.xp, xp) || other.xp == xp)&&(identical(other.level, level) || other.level == level)&&(identical(other.currentStreak, currentStreak) || other.currentStreak == currentStreak)&&(identical(other.bestStreak, bestStreak) || other.bestStreak == bestStreak)&&(identical(other.targetExam, targetExam) || other.targetExam == targetExam)&&(identical(other.isBanned, isBanned) || other.isBanned == isBanned));
+  final _this = this as Profile;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Profile&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.fullName, _this.fullName) || other.fullName == _this.fullName)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.avatarUrl, _this.avatarUrl) || other.avatarUrl == _this.avatarUrl)&&(identical(other.profileCompleted, _this.profileCompleted) || other.profileCompleted == _this.profileCompleted)&&(identical(other.rating, _this.rating) || other.rating == _this.rating)&&(identical(other.trophies, _this.trophies) || other.trophies == _this.trophies)&&(identical(other.xp, _this.xp) || other.xp == _this.xp)&&(identical(other.level, _this.level) || other.level == _this.level)&&(identical(other.currentStreak, _this.currentStreak) || other.currentStreak == _this.currentStreak)&&(identical(other.bestStreak, _this.bestStreak) || other.bestStreak == _this.bestStreak)&&(identical(other.targetExam, _this.targetExam) || other.targetExam == _this.targetExam)&&(identical(other.isBanned, _this.isBanned) || other.isBanned == _this.isBanned));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,fullName,phone,avatarUrl,profileCompleted,rating,trophies,xp,level,currentStreak,bestStreak,targetExam,isBanned);
+int get hashCode {
+  final _this = this as Profile;
+  return Object.hash(runtimeType,_this.id,_this.fullName,_this.phone,_this.avatarUrl,_this.profileCompleted,_this.rating,_this.trophies,_this.xp,_this.level,_this.currentStreak,_this.bestStreak,_this.targetExam,_this.isBanned);
+}
 
 @override
 String toString() {
-  return 'Profile(id: $id, fullName: $fullName, phone: $phone, avatarUrl: $avatarUrl, profileCompleted: $profileCompleted, rating: $rating, trophies: $trophies, xp: $xp, level: $level, currentStreak: $currentStreak, bestStreak: $bestStreak, targetExam: $targetExam, isBanned: $isBanned)';
+  final _this = this as Profile;
+  return 'Profile(id: ${_this.id}, fullName: ${_this.fullName}, phone: ${_this.phone}, avatarUrl: ${_this.avatarUrl}, profileCompleted: ${_this.profileCompleted}, rating: ${_this.rating}, trophies: ${_this.trophies}, xp: ${_this.xp}, level: ${_this.level}, currentStreak: ${_this.currentStreak}, bestStreak: ${_this.bestStreak}, targetExam: ${_this.targetExam}, isBanned: ${_this.isBanned})';
 }
 
 
@@ -66,7 +72,7 @@ class _$ProfileCopyWithImpl<$Res>
 /// Create a copy of Profile
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? fullName = null,Object? phone = freezed,Object? avatarUrl = freezed,Object? profileCompleted = null,Object? rating = null,Object? trophies = null,Object? xp = null,Object? level = null,Object? currentStreak = null,Object? bestStreak = null,Object? targetExam = freezed,Object? isBanned = null,}) {
-  return _then(_self.copyWith(
+  return _then(Profile(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
 as String,phone: freezed == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
@@ -251,16 +257,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Profile&&(identical(other.id, id) || other.id == id)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.profileCompleted, profileCompleted) || other.profileCompleted == profileCompleted)&&(identical(other.rating, rating) || other.rating == rating)&&(identical(other.trophies, trophies) || other.trophies == trophies)&&(identical(other.xp, xp) || other.xp == xp)&&(identical(other.level, level) || other.level == level)&&(identical(other.currentStreak, currentStreak) || other.currentStreak == currentStreak)&&(identical(other.bestStreak, bestStreak) || other.bestStreak == bestStreak)&&(identical(other.targetExam, targetExam) || other.targetExam == targetExam)&&(identical(other.isBanned, isBanned) || other.isBanned == isBanned));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Profile&&(identical(other.id, id) || other.id == id)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.profileCompleted, profileCompleted) || other.profileCompleted == profileCompleted)&&(identical(other.rating, rating) || other.rating == rating)&&(identical(other.trophies, trophies) || other.trophies == trophies)&&(identical(other.xp, xp) || other.xp == xp)&&(identical(other.level, level) || other.level == level)&&(identical(other.currentStreak, currentStreak) || other.currentStreak == currentStreak)&&(identical(other.bestStreak, bestStreak) || other.bestStreak == bestStreak)&&(identical(other.targetExam, targetExam) || other.targetExam == targetExam)&&(identical(other.isBanned, isBanned) || other.isBanned == isBanned));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,fullName,phone,avatarUrl,profileCompleted,rating,trophies,xp,level,currentStreak,bestStreak,targetExam,isBanned);
+int get hashCode {
+    return Object.hash(runtimeType,id,fullName,phone,avatarUrl,profileCompleted,rating,trophies,xp,level,currentStreak,bestStreak,targetExam,isBanned);
+}
 
 @override
 String toString() {
-  return 'Profile(id: $id, fullName: $fullName, phone: $phone, avatarUrl: $avatarUrl, profileCompleted: $profileCompleted, rating: $rating, trophies: $trophies, xp: $xp, level: $level, currentStreak: $currentStreak, bestStreak: $bestStreak, targetExam: $targetExam, isBanned: $isBanned)';
+    return 'Profile(id: $id, fullName: $fullName, phone: $phone, avatarUrl: $avatarUrl, profileCompleted: $profileCompleted, rating: $rating, trophies: $trophies, xp: $xp, level: $level, currentStreak: $currentStreak, bestStreak: $bestStreak, targetExam: $targetExam, isBanned: $isBanned)';
 }
 
 

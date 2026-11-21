@@ -26,8 +26,11 @@ List<RouteBase> get $appRoutes => [
   $galleryRoute,
 ];
 
-RouteBase get $homeRoute =>
-    GoRouteData.$route(path: '/', factory: $HomeRoute._fromState);
+RouteBase get $homeRoute => GoRouteData.$route(
+  path: '/',
+  hasOverriddenOnExit: false,
+  factory: $HomeRoute._fromState,
+);
 
 mixin $HomeRoute on GoRouteData {
   static HomeRoute _fromState(GoRouterState state) => const HomeRoute();
@@ -49,8 +52,11 @@ mixin $HomeRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
-RouteBase get $loginRoute =>
-    GoRouteData.$route(path: '/login', factory: $LoginRoute._fromState);
+RouteBase get $loginRoute => GoRouteData.$route(
+  path: '/login',
+  hasOverriddenOnExit: false,
+  factory: $LoginRoute._fromState,
+);
 
 mixin $LoginRoute on GoRouteData {
   static LoginRoute _fromState(GoRouterState state) => const LoginRoute();
@@ -74,6 +80,7 @@ mixin $LoginRoute on GoRouteData {
 
 RouteBase get $completeProfileRoute => GoRouteData.$route(
   path: '/complete-profile',
+  hasOverriddenOnExit: false,
   factory: $CompleteProfileRoute._fromState,
 );
 
@@ -98,8 +105,11 @@ mixin $CompleteProfileRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
-RouteBase get $categoryRoute =>
-    GoRouteData.$route(path: '/categories', factory: $CategoryRoute._fromState);
+RouteBase get $categoryRoute => GoRouteData.$route(
+  path: '/categories',
+  hasOverriddenOnExit: false,
+  factory: $CategoryRoute._fromState,
+);
 
 mixin $CategoryRoute on GoRouteData {
   static CategoryRoute _fromState(GoRouterState state) =>
@@ -127,8 +137,11 @@ mixin $CategoryRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
-RouteBase get $quizRoute =>
-    GoRouteData.$route(path: '/quiz', factory: $QuizRoute._fromState);
+RouteBase get $quizRoute => GoRouteData.$route(
+  path: '/quiz',
+  hasOverriddenOnExit: false,
+  factory: $QuizRoute._fromState,
+);
 
 mixin $QuizRoute on GoRouteData {
   static QuizRoute _fromState(GoRouterState state) => QuizRoute(
@@ -198,8 +211,11 @@ bool _$boolConverter(String value) {
   }
 }
 
-RouteBase get $reviewRoute =>
-    GoRouteData.$route(path: '/review', factory: $ReviewRoute._fromState);
+RouteBase get $reviewRoute => GoRouteData.$route(
+  path: '/review',
+  hasOverriddenOnExit: false,
+  factory: $ReviewRoute._fromState,
+);
 
 mixin $ReviewRoute on GoRouteData {
   static ReviewRoute _fromState(GoRouterState state) =>
@@ -228,6 +244,7 @@ mixin $ReviewRoute on GoRouteData {
 
 RouteBase get $matchmakingRoute => GoRouteData.$route(
   path: '/matchmaking',
+  hasOverriddenOnExit: false,
   factory: $MatchmakingRoute._fromState,
 );
 
@@ -262,8 +279,11 @@ mixin $MatchmakingRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
-RouteBase get $battleRoute =>
-    GoRouteData.$route(path: '/battle/:id', factory: $BattleRoute._fromState);
+RouteBase get $battleRoute => GoRouteData.$route(
+  path: '/battle/:id',
+  hasOverriddenOnExit: false,
+  factory: $BattleRoute._fromState,
+);
 
 mixin $BattleRoute on GoRouteData {
   static BattleRoute _fromState(GoRouterState state) =>
@@ -289,8 +309,11 @@ mixin $BattleRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
-RouteBase get $dailyRoute =>
-    GoRouteData.$route(path: '/daily', factory: $DailyRoute._fromState);
+RouteBase get $dailyRoute => GoRouteData.$route(
+  path: '/daily',
+  hasOverriddenOnExit: false,
+  factory: $DailyRoute._fromState,
+);
 
 mixin $DailyRoute on GoRouteData {
   static DailyRoute _fromState(GoRouterState state) => const DailyRoute();
@@ -314,6 +337,7 @@ mixin $DailyRoute on GoRouteData {
 
 RouteBase get $leaderboardRoute => GoRouteData.$route(
   path: '/leaderboard',
+  hasOverriddenOnExit: false,
   factory: $LeaderboardRoute._fromState,
 );
 
@@ -338,8 +362,11 @@ mixin $LeaderboardRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
-RouteBase get $historyRoute =>
-    GoRouteData.$route(path: '/history', factory: $HistoryRoute._fromState);
+RouteBase get $historyRoute => GoRouteData.$route(
+  path: '/history',
+  hasOverriddenOnExit: false,
+  factory: $HistoryRoute._fromState,
+);
 
 mixin $HistoryRoute on GoRouteData {
   static HistoryRoute _fromState(GoRouterState state) => const HistoryRoute();
@@ -361,8 +388,11 @@ mixin $HistoryRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
-RouteBase get $profileRoute =>
-    GoRouteData.$route(path: '/profile', factory: $ProfileRoute._fromState);
+RouteBase get $profileRoute => GoRouteData.$route(
+  path: '/profile',
+  hasOverriddenOnExit: false,
+  factory: $ProfileRoute._fromState,
+);
 
 mixin $ProfileRoute on GoRouteData {
   static ProfileRoute _fromState(GoRouterState state) => const ProfileRoute();
@@ -384,8 +414,11 @@ mixin $ProfileRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
-RouteBase get $settingsRoute =>
-    GoRouteData.$route(path: '/settings', factory: $SettingsRoute._fromState);
+RouteBase get $settingsRoute => GoRouteData.$route(
+  path: '/settings',
+  hasOverriddenOnExit: false,
+  factory: $SettingsRoute._fromState,
+);
 
 mixin $SettingsRoute on GoRouteData {
   static SettingsRoute _fromState(GoRouterState state) => const SettingsRoute();
@@ -409,6 +442,7 @@ mixin $SettingsRoute on GoRouteData {
 
 RouteBase get $editProfileRoute => GoRouteData.$route(
   path: '/edit-profile',
+  hasOverriddenOnExit: false,
   factory: $EditProfileRoute._fromState,
 );
 
@@ -433,8 +467,11 @@ mixin $EditProfileRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
-RouteBase get $adminRoute =>
-    GoRouteData.$route(path: '/admin', factory: $AdminRoute._fromState);
+RouteBase get $adminRoute => GoRouteData.$route(
+  path: '/admin',
+  hasOverriddenOnExit: false,
+  factory: $AdminRoute._fromState,
+);
 
 mixin $AdminRoute on GoRouteData {
   static AdminRoute _fromState(GoRouterState state) => const AdminRoute();
@@ -458,6 +495,7 @@ mixin $AdminRoute on GoRouteData {
 
 RouteBase get $questionEditorRoute => GoRouteData.$route(
   path: '/admin/question',
+  hasOverriddenOnExit: false,
   factory: $QuestionEditorRoute._fromState,
 );
 
@@ -486,8 +524,11 @@ mixin $QuestionEditorRoute on GoRouteData {
       context.replace(location, extra: _self.$extra);
 }
 
-RouteBase get $galleryRoute =>
-    GoRouteData.$route(path: '/gallery', factory: $GalleryRoute._fromState);
+RouteBase get $galleryRoute => GoRouteData.$route(
+  path: '/gallery',
+  hasOverriddenOnExit: false,
+  factory: $GalleryRoute._fromState,
+);
 
 mixin $GalleryRoute on GoRouteData {
   static GalleryRoute _fromState(GoRouterState state) => const GalleryRoute();

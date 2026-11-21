@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Small enamel cup drawn at device resolution; does not depend on emoji fonts.
 class Trophy extends StatelessWidget {

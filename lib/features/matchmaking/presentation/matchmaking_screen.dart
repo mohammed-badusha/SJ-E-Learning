@@ -2,7 +2,7 @@ import 'dart:async';
 import '../../../shared/arena_panel.dart';
 import 'search_pulse.dart';
 import '../../../shared/player_avatar.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -22,7 +22,7 @@ class MatchmakingScreen extends ConsumerStatefulWidget {
 }
 
 class _MatchmakingState extends ConsumerState<MatchmakingScreen> {
-  Timer? timer;
+  Timer? timer, botTimer;
   RealtimeChannel? channel;
   String? error;
   bool cancelled = false, busy = false, navigated = false, queueJoined = false;
@@ -41,6 +41,7 @@ class _MatchmakingState extends ConsumerState<MatchmakingScreen> {
     navigated = true;
     audio.play(GameCue.matchFound, eventId: 'battle:$id:found');
     timer?.cancel();
+    botTimer?.cancel();
     context.replace('/battle/$id');
   }
 
@@ -62,7 +63,9 @@ class _MatchmakingState extends ConsumerState<MatchmakingScreen> {
           .subscribe();
       await poll();
       if (!mounted || cancelled || navigated) return;
-      timer = Timer.periodic(const Duration(seconds: 2), (_) => poll());
+      // Realtime delivers match_found; this slower poll only recovers a missed
+      // event. The bot start below is scheduled for the exact timeout instead.
+      timer = Timer.periodic(const Duration(seconds: 4), (_) => poll());
     } catch (_) {
       if (mounted) {
         setState(
@@ -80,7 +83,9 @@ class _MatchmakingState extends ConsumerState<MatchmakingScreen> {
       final result = queueJoined
           ? await repo.rpc('get_matchmaking_status')
           : await repo.rpc('join_matchmaking', {
-              'category_id': widget.category == 'mixed' ? null : widget.category,
+              'category_id': widget.category == 'mixed'
+                  ? null
+                  : widget.category,
               'subtopic_id': widget.subtopic,
             });
       if (result['match_id'] != null) {
@@ -99,7 +104,14 @@ class _MatchmakingState extends ConsumerState<MatchmakingScreen> {
       final joined = DateTime.parse(result['joined_at']);
       final server = DateTime.parse(result['server_now']);
       final timeout = result['search_timeout_seconds'] as int;
-      if (!server.isBefore(joined.add(Duration(seconds: timeout)))) {
+      final expiresAt = joined.add(Duration(seconds: timeout));
+      if (server.isBefore(expiresAt)) {
+        botTimer?.cancel();
+        botTimer = Timer(
+          expiresAt.difference(server) + const Duration(milliseconds: 150),
+          poll,
+        );
+      } else {
         final bot = await repo.rpc('start_bot_match');
         if (bot['match_id'] != null) openMatch(bot['match_id']);
       }
@@ -120,6 +132,7 @@ class _MatchmakingState extends ConsumerState<MatchmakingScreen> {
     if (cancelled || navigated) return;
     cancelled = true;
     timer?.cancel();
+    botTimer?.cancel();
     if (!repo.session.preview) {
       try {
         await repo.session.client!.rpc('leave_matchmaking');
@@ -132,6 +145,7 @@ class _MatchmakingState extends ConsumerState<MatchmakingScreen> {
   void dispose() {
     audio.leaveGame(this);
     timer?.cancel();
+    botTimer?.cancel();
     if (channel != null) repo.session.client!.removeChannel(channel!);
     super.dispose();
   }

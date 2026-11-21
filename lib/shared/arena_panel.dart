@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The two sides of the arena share these colours from entry to scorecard.
 const arenaInk = Color(0xff19244a);

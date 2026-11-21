@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:quiz_arena/core/audio/audio_controller.dart';
 import 'support/fake_audio.dart';
 import 'dart:ui' show ImageByteFormat;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'support/load_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

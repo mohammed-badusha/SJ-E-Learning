@@ -854,21 +854,21 @@ await test('Reconnected player continues; one or both stale players resolve corr
   players.push(player);
  }
  const match=(await q("select sj_private.new_match($1,$2,null,null,'live') id",players))[0].id;
- await q("update public.match_players set heartbeat_at=now()-interval '14 seconds' where match_id=$1",[match]);
+ await q("update public.match_players set heartbeat_at=now()-interval '35 seconds' where match_id=$1",[match]);
  // A direct participant heartbeat is the same server path used on resume.
  await db.exec(`set role authenticated; set request.jwt.claim.sub='${players[0]}';`);
  try { await q('select public.heartbeat_match($1)',[match]); }
  finally { await db.exec('reset role'); }
  await q('select sj_private.tick_match($1)',[match]);
  assert.equal((await q('select status from public.matches where id=$1',[match]))[0].status,'pending');
- await q("update public.match_players set heartbeat_at=now()-interval '16 seconds' where match_id=$1 and user_id=$2",[match,players[1]]);
+ await q("update public.match_players set heartbeat_at=now()-interval '41 seconds' where match_id=$1 and user_id=$2",[match,players[1]]);
  await q('select sj_private.tick_match($1)',[match]);
  const oneStale=(await q('select status,winner_id from public.matches where id=$1',[match]))[0];
  assert.equal(oneStale.status,'completed');
  assert.equal(oneStale.winner_id,players[0]);
  const both=(await q("select sj_private.new_match($1,$2,null,null,'live') id",players))[0].id;
  const ratings=await q('select id,rating from public.profiles where id=any($1::uuid[]) order by id',[players]);
- await q("update public.match_players set heartbeat_at=now()-interval '16 seconds' where match_id=$1",[both]);
+ await q("update public.match_players set heartbeat_at=now()-interval '41 seconds' where match_id=$1",[both]);
  await q('select sj_private.tick_match($1)',[both]);
  assert.equal((await q('select status from public.matches where id=$1',[both]))[0].status,'abandoned');
  assert.deepEqual(await q('select id,rating from public.profiles where id=any($1::uuid[]) order by id',[players]),ratings);
@@ -909,6 +909,115 @@ await test('Account deletion is service-only and removes personal data without b
  const p=(await q('select full_name,email,phone,auth_user_id,profile_completed from public.profiles where id=$1',[ids[1]]))[0];
  assert.equal(p.full_name,'Deleted learner');assert.equal(p.email,null);assert.equal(p.phone,null);assert.equal(p.auth_user_id,null);assert.equal(p.profile_completed,false);
  assert.ok((await q('select count(*)::int n from public.match_players where user_id=$1',[ids[1]]))[0].n>0);
+});
+await test('Joining the queue is gated by the same quant pool that builds matches',async()=>{
+ const player=(await q(`insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data)
+  values(gen_random_uuid(),'pool-player@example.com',now(),'{"provider":"google"}') returning id`))[0].id;
+ await q("update public.profiles set full_name='Pool player',phone='+919876549098',profile_completed=true where id=$1",[player]);
+ const asPlayer=async fn=>{
+  await db.exec(`set role authenticated; set request.jwt.claim.sub='${player}';`);
+  try { return await fn(); } finally { await db.exec('reset role'); }
+ };
+ await db.exec('begin');
+ try {
+  // Only quant has questions: other subjects must not block queueing.
+  await q("update public.questions set status='draft' where category_id in (select id from public.categories where slug<>'quant')");
+  assert.equal((await q('select sj_private.battle_pool_ready() ready'))[0].ready,true);
+  const joined=(await asPlayer(()=>q('select public.join_matchmaking() data')))[0].data;
+  assert.ok(joined.joined_at,'player should be queued with a quant-only bank');
+  await q('delete from public.matchmaking_queue where user_id=$1',[player]);
+  // Fewer than four playable quant questions: queueing and match creation both refuse.
+  await q("update public.questions set status='draft' where category_id=(select id from public.categories where slug='quant')");
+  assert.equal((await q('select sj_private.battle_pool_ready() ready'))[0].ready,false);
+  await asPlayer(async()=>{
+  // The refusal aborts the transaction; a savepoint keeps the role reset usable.
+  await db.exec('savepoint refused');
+  await rejects(()=>q('select public.join_matchmaking()'),/NOT_ENOUGH_QUESTIONS/);
+  await db.exec('rollback to savepoint refused');
+ });
+ } finally { await db.exec('rollback'); }
+});
+await test('Opponent stays connected for 10 seconds between 4-second heartbeats',async()=>{
+ // ids[1] was anonymized above, so this check signs up two fresh players.
+ const humans=[];
+ for(const [n,phone] of [['a','+919876549101'],['b','+919876549102']]) {
+  const id=(await q(`insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data)
+   values(gen_random_uuid(),'window-${n}@example.com',now(),'{"provider":"google"}') returning id`))[0].id;
+  await q("update public.profiles set full_name=$2,phone=$3,profile_completed=true where id=$1",[id,'Window '+n,phone]);
+  humans.push(id);
+ }
+ const live=(await q("select sj_private.new_match($1,$2,null,null,'live') id",humans))[0].id;
+ const as=async(id,fn)=>{await db.exec(`set role authenticated; set request.jwt.claim.sub='${id}';`);try{return await fn();}finally{await db.exec('reset role');}};
+ const connectedSeenBy=async(viewer,match)=>(await as(viewer,()=>q('select public.heartbeat_match($1) data',[match])))[0].data.opponent_connected;
+ await q("update public.match_players set heartbeat_at=now()-interval '8 seconds' where match_id=$1 and user_id=$2",[live,humans[1]]);
+ assert.equal(await connectedSeenBy(humans[0],live),true,'one missed 4s beat plus latency must not look disconnected');
+ const state=(await as(humans[0],()=>q('select public.get_match_state($1) data',[live])))[0].data;
+ assert.equal(state.players.find(p=>p.id===humans[1]).connected,true,'get_match_state uses the same window');
+ await q("update public.match_players set heartbeat_at=now()-interval '11 seconds' where match_id=$1 and user_id=$2",[live,humans[1]]);
+ assert.equal(await connectedSeenBy(humans[0],live),false,'after 10 seconds the opponent is shown as disconnected');
+});
+await test('A backgrounded player keeps the seat for 40 seconds, then forfeits',async()=>{
+ const humans=[];
+ for(const [n,phone] of [['a','+919876549201'],['b','+919876549202']]) {
+  const id=(await q(`insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data)
+   values(gen_random_uuid(),'grace-${n}@example.com',now(),'{"provider":"google"}') returning id`))[0].id;
+  await q("update public.profiles set full_name=$2,phone=$3,profile_completed=true where id=$1",[id,'Grace '+n,phone]);
+  humans.push(id);
+ }
+ const match=(await q("select sj_private.new_match($1,$2,null,null,'live') id",humans))[0].id;
+ await q("update public.match_players set heartbeat_at=now()-interval '30 seconds' where match_id=$1 and user_id=$2",[match,humans[1]]);
+ await q('select sj_private.tick_all()');
+ assert.equal((await q('select status from public.matches where id=$1',[match]))[0].status,'pending','30 seconds away is still inside the grace window');
+ await q("update public.match_players set heartbeat_at=now()-interval '41 seconds' where match_id=$1 and user_id=$2",[match,humans[1]]);
+ await q('select sj_private.tick_all()');
+ const done=(await q('select status,winner_id from public.matches where id=$1',[match]))[0];
+ assert.equal(done.status,'completed');assert.equal(done.winner_id,humans[0]);
+});
+await test('One device owns a player seat until its heartbeats stop',async()=>{
+ const humans=[];
+ for(const [n,phone] of [['a','+919876549211'],['b','+919876549212']]) {
+  const id=(await q(`insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data)
+   values(gen_random_uuid(),'device-${n}@example.com',now(),'{"provider":"google"}') returning id`))[0].id;
+  await q("update public.profiles set full_name=$2,phone=$3,profile_completed=true where id=$1",[id,'Device '+n,phone]);
+  humans.push(id);
+ }
+ const match=(await q("select sj_private.new_match($1,$2,null,null,'live') id",humans))[0].id;
+ const beat=async device=>{
+  await db.exec(`set role authenticated; set request.jwt.claim.sub='${humans[0]}';`);
+  try { return await q('select public.heartbeat_match($1,$2) data',[match,device]); }
+  finally { await db.exec('reset role'); }
+ };
+ await beat('phone-a');
+ await beat('phone-a');
+ await assert.rejects(()=>beat('phone-b'),/DEVICE_CONFLICT/);
+ // Legacy clients send no device id and are not blocked.
+ await db.exec(`set role authenticated; set request.jwt.claim.sub='${humans[0]}';`);
+ try { await q('select public.heartbeat_match($1)',[match]); } finally { await db.exec('reset role'); }
+ await q("update public.match_players set heartbeat_at=now()-interval '12 seconds' where match_id=$1 and user_id=$2",[match,humans[0]]);
+ await beat('phone-b');
+ assert.equal((await q('select device_id from public.match_players where match_id=$1 and user_id=$2',[match,humans[0]]))[0].device_id,'phone-b','a seat whose owner went quiet can be taken over');
+});
+await test('Waiting players are paired by the ticker, including across a rating gap',async()=>{
+ const users=[];
+ for(let i=0;i<4;i++) {
+  const id=(await q(`insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data)
+   values(gen_random_uuid(),$1,now(),'{"provider":"google"}') returning id`,[`pair${i}@example.com`]))[0].id;
+  await q('update public.profiles set full_name=$2,phone=$3,profile_completed=true,rating=$4 where id=$1',[id,'Pair '+i,`+9198765492${20+i}`,[1000,1000,1000,1250][i]]);
+  users.push(id);
+ }
+ // Two players who both joined without seeing each other (the same-instant race).
+ await q('delete from public.matchmaking_queue');
+ await q("insert into public.matchmaking_queue(user_id,rating,joined_at) values($1,1000,now()-interval '2 seconds'),($2,1000,now()-interval '2 seconds')",[users[0],users[1]]);
+ assert.equal((await q('select sj_private.pair_waiting() n'))[0].n,1);
+ const made=(await q("select count(*)::int n from public.matches where mode='live' and player1_id=any($1) and player2_id=any($1)",[users.slice(0,2)]))[0].n;
+ assert.equal(made,1);
+ assert.equal((await q('select count(*)::int n from public.matchmaking_queue'))[0].n,0,'paired players leave the queue');
+ // A 250-point gap is too wide at first, then allowed once the window has grown.
+
+ await q("insert into public.matchmaking_queue(user_id,rating,joined_at) values($1,1000,now()-interval '2 seconds'),($2,1250,now()-interval '2 seconds')",[users[2],users[3]]);
+ assert.equal((await q('select sj_private.pair_waiting() n'))[0].n,0,'250 points apart does not match yet');
+ await q("update public.matchmaking_queue set joined_at=now()-interval '11 seconds'");
+ assert.equal((await q('select sj_private.pair_waiting() n'))[0].n,1,'the rating window widens while waiting');
 });
 await test('Every public table has RLS enabled',async()=>assert.equal((await q("select count(*)::int n from pg_tables where schemaname='public' and not rowsecurity"))[0].n,0));
 console.log(`\n${tests} database checks passed. Supabase Auth/Realtime/Cron integration still requires a real Supabase deployment.`);

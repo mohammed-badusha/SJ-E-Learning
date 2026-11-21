@@ -3131,6 +3131,1757 @@ revoke all on function sj_private.bump_question_pool(),
  from public,anon,authenticated;
 
 
+-- 202611180027_long_round_bot_timing.sql
+-- A response_ms equal to the round duration means the bot deliberately times out.
+-- Only already-incorrect long rounds can time out, preserving the planned 2/3/4
+-- correct answers and their equal probabilities.
+create function sj_private.bot_response_ms(style text, duration_seconds int, will_be_correct boolean)
+returns int language plpgsql volatile set search_path='' as $$
+declare delay numeric;
+begin
+ if duration_seconds=40 then
+  if not will_be_correct and random()<0.10 then return 40000; end if;
+  delay=case style
+   when 'Speedster' then 28+random()*4
+   when 'Balanced' then 30+random()*5
+   when 'Analytical' then 33+random()*5
+   else 28+random()*11
+  end;
+ else
+  -- Preserve the existing GK/English distributions exactly.
+  delay=case style
+   when 'Speedster' then case when duration_seconds=15 then 2+random()*4 else 8+random()*8 end
+   when 'Analytical' then case when duration_seconds=15 then 5+random()*6 else 20+random()*14 end
+   when 'Balanced' then case when duration_seconds=15 then 3+random()*5 else 12+random()*12 end
+   else 2+random()*(duration_seconds-3)
+  end;
+ end if;
+ return floor(delay*1000)::int;
+end $$;
+revoke all on function sj_private.bot_response_ms(text,int,boolean) from public,anon,authenticated;
+
+create or replace function sj_private.new_match(p1 uuid,p2 uuid,category uuid,topic uuid,mode text)
+returns uuid language plpgsql security definer set search_path='' as $$
+declare mid uuid; r record; actor record; qid uuid; snap jsonb; correct_rounds int[];
+        target int; style text;
+begin
+ for actor in select id from public.profiles where id in(p1,p2) and not is_bot order by id loop
+  perform pg_advisory_xact_lock(hashtext('sj_question_player_'||actor.id::text));
+ end loop;
+ if mode='bot' then
+  select b.play_style into style from sj_private.bot_names b
+  join public.profiles p on p.full_name=b.name where p.id=p2;
+ end if;
+ style=coalesce(style,(array['Speedster','Analytical','Balanced','Wildcard'])[1+floor(random()*4)::int]);
+ target=2+floor(random()*3)::int;
+ select array_agg(i) into correct_rounds
+ from (select i from generate_series(0,3) i order by random() limit target) t;
+ insert into public.matches(category_id,mode,player1_id,player2_id,started_at,next_tick_at,rules_version,bot_style)
+ values(null,mode,p1,p2,now()+interval '3 seconds',now()+interval '3 seconds',2,
+        case when mode='bot' then style end) returning id into mid;
+ insert into public.match_players(match_id,user_id,rating_before)
+ select mid,id,rating from public.profiles where id in(p1,p2);
+ for r in select b.*,c.id category from public.battle_rounds b
+          join public.categories c on c.slug=b.subject_slug and c.is_active
+          order by b.round_index loop
+  qid=sj_private.shared_match_question(p1,p2,r.category,mode);
+  snap=sj_private.question_snapshot(qid)||jsonb_build_object('time_limit_seconds',r.duration_seconds);
+  insert into public.match_questions(match_id,question_index,question_id,snapshot,option_order)
+  values(mid,r.round_index,qid,snap,snap->'options');
+  if mode='bot' then
+   insert into public.bot_plans(match_id,question_index,will_be_correct,response_ms)
+   values(mid,r.round_index,r.round_index=any(correct_rounds),
+          sj_private.bot_response_ms(style,r.duration_seconds,r.round_index=any(correct_rounds)));
+  end if;
+ end loop;
+ if (select count(*) from public.match_questions where match_id=mid)<>4 then
+  raise exception 'NOT_ENOUGH_QUESTIONS';
+ end if;
+ delete from public.matchmaking_queue where user_id in(p1,p2);
+ perform realtime.send(jsonb_build_object('match_id',mid),'match_found','user:'||p1::text,true);
+ if mode='live' then
+  perform realtime.send(jsonb_build_object('match_id',mid),'match_found','user:'||p2::text,true);
+ end if;
+ return mid;
+end $$;
+
+create or replace function sj_private.tick_match(mid uuid) returns void language plpgsql security definer set search_path='' as $$
+declare m public.matches; mq public.match_questions; bp public.bot_plans; n int; oid uuid; q jsonb; d1 boolean; d2 boolean;
+begin
+ select * into m from public.matches where id=mid for update skip locked;
+ if not found or m.status not in ('pending','in_progress') then return; end if;
+ select heartbeat_at<now()-interval '15 seconds' into d1 from public.match_players where match_id=mid and user_id=m.player1_id;
+ select heartbeat_at<now()-interval '15 seconds' into d2 from public.match_players where match_id=mid and user_id=m.player2_id;
+ if m.mode='bot' then d2=false; end if;
+ if d1 or d2 then perform sj_private.finalize_match(mid,case when d1 then m.player2_id else m.player1_id end,d1 and d2); return; end if;
+ select * into mq from public.match_questions where match_id=mid and question_index=m.current_question_index for update;
+ if m.phase in ('countdown','result') and now()>=m.next_tick_at then
+ if m.phase='result' then
+  if not exists(select 1 from public.match_questions where match_id=mid and question_index=m.current_question_index+1) then perform sj_private.finalize_match(mid); return; end if;
+  update public.matches set current_question_index=current_question_index+1 where id=mid returning * into m;
+  select * into mq from public.match_questions where match_id=mid and question_index=m.current_question_index;
+ end if;
+ update public.match_questions set started_at=clock_timestamp(),deadline_at=clock_timestamp()+make_interval(secs=>(snapshot->>'time_limit_seconds')::int) where id=mq.id returning * into mq;
+ update public.matches set status='in_progress',phase='question',next_tick_at=mq.deadline_at+interval '500 milliseconds' where id=mid;
+ perform sj_private.emit(mid,'question_start',sj_private.safe_question(mq.snapshot)||jsonb_build_object('started_at',mq.started_at,'deadline_at',mq.deadline_at,'question_index',mq.question_index));
+ return;
+ end if;
+ if m.phase<>'question' then return; end if;
+ q=mq.snapshot;
+ if m.mode='bot' then
+ select * into bp from public.bot_plans where match_id=mid and question_index=m.current_question_index;
+ -- A 40-second plan is a timeout sentinel. Never record an answer at or after
+ -- the deadline, even if a scheduled tick runs late.
+ if bp.response_ms<(q->>'time_limit_seconds')::int*1000
+    and clock_timestamp()>=mq.started_at+make_interval(secs=>bp.response_ms::numeric/1000)
+    and clock_timestamp()<mq.deadline_at then
+  select (value->>'id')::uuid into oid from jsonb_array_elements(q->'options') where ((value->>'id'=q->>'correct_option_id')=bp.will_be_correct) order by random() limit 1;
+  insert into public.match_answers(match_id,question_index,user_id,option_id,is_correct,response_ms,points)
+  values(mid,m.current_question_index,m.player2_id,oid,bp.will_be_correct,bp.response_ms,case when m.rules_version=2 then sj_private.battle_score(bp.will_be_correct,bp.response_ms,(q->>'time_limit_seconds')::int) else sj_private.score(bp.will_be_correct,bp.response_ms,(q->>'time_limit_seconds')::int,
+  m.current_question_index=(select max(question_index) from public.match_questions where match_id=mid)) end) on conflict(match_id,question_index,user_id) do nothing;
+ end if;
+ end if;
+ select count(*) into n from public.match_answers where match_id=mid and question_index=m.current_question_index;
+ if n=2 or now()>mq.deadline_at+interval '500 milliseconds' then
+ update public.match_questions set revealed_at=now() where id=mq.id;
+ update public.matches set phase='result',next_tick_at=now()+interval '2 seconds' where id=mid;
+ perform sj_private.emit(mid,'question_result',jsonb_build_object('question_index',mq.question_index));
+ end if;
+end $$;
+
+-- 202611180028_question_bank_cards.sql
+-- Keep the bank list light. Options and explanations are fetched only when a
+-- staff member expands a card. Archived rows remain for historical references.
+create or replace function public.admin_question_groups(search text default '') returns jsonb
+language plpgsql stable security definer set search_path='' as $$
+begin
+ perform sj_private.require_admin();
+ return jsonb_build_object('categories',(select coalesce(jsonb_agg(g order by g.name),'[]') from (
+   select c.id,c.name,count(q.id) question_count from public.categories c left join public.questions q
+   on q.category_id=c.id and q.status<>'archived'
+   and (q.question_text ilike '%'||search||'%' or exists
+     (select 1 from public.subtopics t where t.id=q.subtopic_id and t.name ilike '%'||search||'%'))
+   group by c.id having search='' or count(q.id)>0
+ ) g));
+end $$;
+
+create or replace function public.admin_question_page(subject_id uuid, search text default '', after_id uuid default null)
+returns jsonb language plpgsql stable security definer set search_path='' as $$
+begin
+ perform sj_private.require_admin();
+ return jsonb_build_object(
+  'total',(select count(*) from public.questions q left join public.subtopics t on t.id=q.subtopic_id
+   where q.status<>'archived' and (subject_id is null or q.category_id=subject_id)
+   and (q.question_text ilike '%'||search||'%' or t.name ilike '%'||search||'%')),
+  'rows',(select coalesce(jsonb_agg(r order by r.id),'[]') from (
+   select q.id,q.question_text,q.difficulty,c.name category_name,t.name topic_name
+   from public.questions q join public.categories c on c.id=q.category_id
+   left join public.subtopics t on t.id=q.subtopic_id
+   where q.status<>'archived' and (subject_id is null or q.category_id=subject_id)
+   and (q.question_text ilike '%'||search||'%' or t.name ilike '%'||search||'%')
+   and (after_id is null or q.id>after_id)
+   order by q.id limit 50
+  ) r));
+end $$;
+
+create function public.admin_question_detail(question_id uuid) returns jsonb
+language plpgsql stable security definer set search_path='' as $$
+declare detail jsonb;
+begin
+ perform sj_private.require_admin();
+ select to_jsonb(q)||jsonb_build_object(
+  'category_name',c.name,'topic_name',t.name,
+  'options',(select coalesce(jsonb_agg(o order by o.sort_order),'[]')
+             from public.question_options o where o.question_id=q.id)) into detail
+ from public.questions q join public.categories c on c.id=q.category_id
+ left join public.subtopics t on t.id=q.subtopic_id
+ where q.id=question_id and q.status<>'archived';
+ if detail is null then raise exception 'QUESTION_NOT_FOUND'; end if;
+ return detail;
+end $$;
+
+create function public.admin_archive_question(question_id uuid) returns boolean
+language plpgsql security definer set search_path='' as $$
+declare previous public.questions;
+begin
+ perform sj_private.require_admin('editor');
+ select * into previous from public.questions where id=question_id for update;
+ if not found then raise exception 'QUESTION_NOT_FOUND'; end if;
+ if previous.status='archived' then return false; end if;
+ update public.questions set status='archived' where id=question_id;
+ perform sj_private.audit('archive','questions',question_id::text,
+  jsonb_build_object('previous_status',previous.status));
+ return true;
+end $$;
+
+create index if not exists questions_bank_visible_page
+on public.questions(category_id,id) where status<>'archived';
+revoke all on function public.admin_question_detail(uuid),public.admin_archive_question(uuid)
+from public,anon;
+grant execute on function public.admin_question_detail(uuid),public.admin_archive_question(uuid)
+to authenticated;
+
+-- 202611180029_question_bank_compatibility.sql
+-- Existing installed APKs still use admin_question_page rows as edit payloads.
+-- Give the new expandable bank its own lightweight endpoint.
+create function public.admin_question_summary_page(subject_id uuid, search text default '', after_id uuid default null)
+returns jsonb language plpgsql stable security definer set search_path='' as $$
+begin
+ perform sj_private.require_admin();
+ return jsonb_build_object(
+  'total',(select count(*) from public.questions q left join public.subtopics t on t.id=q.subtopic_id
+   where q.status<>'archived' and (subject_id is null or q.category_id=subject_id)
+   and (q.question_text ilike '%'||search||'%' or t.name ilike '%'||search||'%')),
+  'rows',(select coalesce(jsonb_agg(r order by r.id),'[]') from (
+   select q.id,q.question_text,q.difficulty,c.name category_name,t.name topic_name
+   from public.questions q join public.categories c on c.id=q.category_id
+   left join public.subtopics t on t.id=q.subtopic_id
+   where q.status<>'archived' and (subject_id is null or q.category_id=subject_id)
+   and (q.question_text ilike '%'||search||'%' or t.name ilike '%'||search||'%')
+   and (after_id is null or q.id>after_id)
+   order by q.id limit 50
+  ) r));
+end $$;
+
+create or replace function public.admin_question_page(subject_id uuid, search text default '', after_id uuid default null)
+returns jsonb language plpgsql stable security definer set search_path='' as $$
+begin
+ perform sj_private.require_admin();
+ return jsonb_build_object('rows',(select coalesce(jsonb_agg(r order by r.id),'[]') from (
+   select q.*,t.name topic_name,
+    (select jsonb_agg(o order by o.sort_order) from public.question_options o where o.question_id=q.id) options
+   from public.questions q left join public.subtopics t on t.id=q.subtopic_id
+   where q.category_id=subject_id and q.status<>'archived'
+   and q.question_text ilike '%'||search||'%'
+   and (after_id is null or q.id>after_id)
+   order by q.id limit 50
+ ) r));
+end $$;
+
+revoke all on function public.admin_question_summary_page(uuid,text,uuid) from public,anon;
+grant execute on function public.admin_question_summary_page(uuid,text,uuid) to authenticated;
+
+-- 202611180030_edit_used_questions.sql
+-- Match, daily, and practice attempts already hold full question snapshots.
+-- Editing the catalog row and its options under this row lock changes future
+-- selections only; existing snapshots, answer IDs, and scores stay untouched.
+create or replace function public.admin_save_question(payload jsonb) returns uuid
+language plpgsql security definer set search_path='' as $$
+declare qid uuid=coalesce((payload->>'id')::uuid,gen_random_uuid()); before_data jsonb;
+  opt jsonb; idx int; distinct_options int; category uuid=(payload->>'category_id')::uuid;
+  topic uuid=(payload->>'subtopic_id')::uuid; difficulty text=lower(trim(payload->>'difficulty'));
+begin
+ perform sj_private.require_admin('editor');
+ if category is null or topic is null or not exists
+   (select 1 from public.subtopics s join public.categories c on c.id=s.category_id
+    where s.id=topic and s.category_id=category and s.is_active and c.is_active)
+ then raise exception 'VALID_SUBJECT_AND_TOPIC_REQUIRED'; end if;
+ if length(trim(coalesce(payload->>'question_text','')))<4 or difficulty not in ('easy','medium','hard')
+ then raise exception 'INVALID_QUESTION_OR_DIFFICULTY'; end if;
+ if jsonb_typeof(payload->'options') is distinct from 'array' or jsonb_array_length(payload->'options')<>4
+ then raise exception 'FOUR_OPTIONS_REQUIRED'; end if;
+ select count(*) filter(where (value->>'is_correct')::boolean),
+   count(distinct lower(trim(value->>'option_text'))) into idx,distinct_options
+ from jsonb_array_elements(payload->'options');
+ if idx<>1 or distinct_options<>4 or exists
+   (select 1 from jsonb_array_elements(payload->'options') where length(trim(coalesce(value->>'option_text','')))=0)
+ then raise exception 'ONE_CORRECT_AND_UNIQUE_OPTIONS_REQUIRED'; end if;
+ select to_jsonb(q) into before_data from public.questions q where id=qid for update;
+ insert into public.questions(id,category_id,subtopic_id,question_text,image_url,difficulty,
+   time_limit_seconds,explanation,status,created_by,exam)
+ values(qid,category,topic,trim(payload->>'question_text'),payload->>'image_url',difficulty,
+   15,coalesce(trim(payload->>'explanation'),''),'published',auth.uid(),null)
+ on conflict(id) do update set category_id=excluded.category_id,subtopic_id=excluded.subtopic_id,
+   question_text=excluded.question_text,image_url=excluded.image_url,difficulty=excluded.difficulty,
+   time_limit_seconds=15,explanation=excluded.explanation,status='published',exam=null;
+ delete from public.question_options where question_id=qid;
+ idx=0;
+ for opt in select value from jsonb_array_elements(payload->'options') loop
+   insert into public.question_options(question_id,option_text,is_correct,sort_order)
+   values(qid,trim(opt->>'option_text'),(opt->>'is_correct')::boolean,idx);
+   idx=idx+1;
+ end loop;
+ perform sj_private.audit('save','questions',qid::text,jsonb_build_object('before',before_data,'after',payload));
+ return qid;
+end $$;
+
+-- 202611180031_four_question_daily.sql
+-- Version 1 challenges (including completed attempts) retain their saved
+-- questions and timers. New challenges use the four existing battle rounds.
+alter table public.daily_challenges add column rules_version int not null default 1
+  check (rules_version in (1,2));
+alter table public.daily_challenges alter column title set default 'Your daily four';
+insert into public.app_settings(key,value) values('daily_question_count','4'::jsonb)
+on conflict(key) do update set value=excluded.value;
+
+create or replace function sj_private.prepare_daily_question_cycle()
+returns sj_private.daily_question_cycle language plpgsql security definer set search_path='' as $$
+declare cycle sj_private.daily_question_cycle; active_ids uuid[]; used_ids uuid[]; remaining_ids uuid[];
+        new_id uuid; insert_at int; slot int; current_revision bigint;
+begin
+ select coalesce(sum(revision),0)::bigint into current_revision
+ from sj_private.question_pool_versions;
+ select * into cycle from sj_private.daily_question_cycle where singleton for update;
+ if cycle.catalog_revision=current_revision and cycle.next_index<cardinality(cycle.question_ids) then
+  return cycle;
+ end if;
+ select coalesce(array_agg(q.id order by q.id),'{}'::uuid[]) into active_ids
+ from public.questions q join public.categories c on c.id=q.category_id and c.is_active
+ where q.status='published'
+ and (select count(*) from public.question_options o where o.question_id=q.id)=4;
+ if cardinality(active_ids)<4 then raise exception 'NOT_ENOUGH_QUESTIONS'; end if;
+ select coalesce(array_agg(id order by ord) filter(where ord<=cycle.next_index),'{}'::uuid[]),
+        coalesce(array_agg(id order by ord) filter(where ord>cycle.next_index and id=any(active_ids)),'{}'::uuid[])
+ into used_ids,remaining_ids from unnest(cycle.question_ids) with ordinality saved(id,ord);
+ slot=cardinality(used_ids);
+ cycle.question_ids=used_ids||remaining_ids;
+ for new_id in select id from unnest(active_ids) available(id)
+               where not id=any(cycle.question_ids) order by id loop
+  insert_at=slot+floor(random()*(cardinality(cycle.question_ids)-slot+1))::int;
+  cycle.question_ids=coalesce(cycle.question_ids[1:insert_at],'{}'::uuid[])||array[new_id]||
+                     coalesce(cycle.question_ids[insert_at+1:cardinality(cycle.question_ids)],'{}'::uuid[]);
+ end loop;
+ if cardinality(cycle.question_ids)=slot then
+  select array_agg(id order by random()) into cycle.question_ids from unnest(active_ids) available(id);
+  slot=0;
+ end if;
+ cycle.next_index=slot;
+ cycle.catalog_revision=current_revision;
+ update sj_private.daily_question_cycle set question_ids=cycle.question_ids,
+  next_index=slot,catalog_revision=current_revision,updated_at=now() where singleton;
+ return cycle;
+end $$;
+
+-- Take an unused question from the existing global bag whenever the subject
+-- has one. A subject with no unused entries may reuse an old entry without
+-- resetting the other subjects' unfinished cycle.
+create function sj_private.pick_daily_round(subject_id uuid, chosen_today uuid[])
+returns uuid language plpgsql security definer set search_path='' as $$
+declare cycle sj_private.daily_question_cycle; selected uuid; from_unused boolean=false;
+begin
+ cycle=sj_private.prepare_daily_question_cycle();
+ select q.id into selected
+ from unnest(cycle.question_ids[cycle.next_index+1:cardinality(cycle.question_ids)])
+      with ordinality available(id,ord)
+ join public.questions q on q.id=available.id
+ where q.category_id=subject_id and q.status='published' and not q.id=any(chosen_today)
+   and (select count(*) from public.question_options o where o.question_id=q.id)=4
+ order by (select count(*) from unnest(chosen_today) chosen(id)
+           join public.questions prior on prior.id=chosen.id
+           where prior.difficulty=q.difficulty), available.ord
+ limit 1;
+ if selected is not null then
+  from_unused=true;
+ else
+  select q.id into selected
+  from unnest(cycle.question_ids[1:cycle.next_index]) with ordinality used(id,ord)
+  join public.questions q on q.id=used.id
+  where q.category_id=subject_id and q.status='published' and not q.id=any(chosen_today)
+    and (select count(*) from public.question_options o where o.question_id=q.id)=4
+  order by used.ord,random() limit 1;
+ end if;
+ if selected is null then raise exception 'NOT_ENOUGH_QUESTIONS'; end if;
+ if from_unused then perform sj_private.mark_global_daily_question(selected); end if;
+ return selected;
+end $$;
+
+create or replace function sj_private.generate_daily(day date) returns uuid
+language plpgsql security definer set search_path='' as $$
+declare cid uuid; r record; qid uuid; selected_today uuid[]='{}'::uuid[];
+begin
+ select id into cid from public.daily_challenges where challenge_date=day;
+ if cid is not null then return cid; end if;
+ perform pg_advisory_xact_lock(hashtext('sj_daily_'||day::text));
+ select id into cid from public.daily_challenges where challenge_date=day;
+ if cid is not null then return cid; end if;
+ if (select count(*) from public.battle_rounds b join public.categories c on c.slug=b.subject_slug)<>4
+    or exists(select 1 from public.battle_rounds b join public.categories c on c.slug=b.subject_slug
+  where not c.is_active or not exists(select 1 from public.questions q where q.category_id=c.id
+   and q.status='published' and (select count(*) from public.question_options o where o.question_id=q.id)=4))
+ then raise exception 'NOT_ENOUGH_QUESTIONS'; end if;
+ insert into public.daily_challenges(challenge_date,title,status,rules_version)
+ values(day,'A little better · '||to_char(day,'DD Mon'),'published',2) returning id into cid;
+ for r in select b.round_index,b.duration_seconds,c.id category_id
+          from public.battle_rounds b join public.categories c on c.slug=b.subject_slug
+          order by b.round_index loop
+  qid=sj_private.pick_daily_round(r.category_id,selected_today);
+  insert into public.daily_challenge_questions(challenge_id,question_index,question_id,snapshot)
+  values(cid,r.round_index,qid,
+   sj_private.question_snapshot(qid)||jsonb_build_object('time_limit_seconds',r.duration_seconds));
+  selected_today=selected_today||qid;
+ end loop;
+ return cid;
+end $$;
+
+create or replace function public.get_today_challenge() returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare uid uuid=sj_private.require_player(); day date=(now() at time zone 'Asia/Kolkata')::date;
+  cid uuid;
+begin
+ select id into cid from public.daily_challenges where challenge_date=day;
+ if cid is null then
+  if (select count(*) from public.battle_rounds b join public.categories c on c.slug=b.subject_slug
+      where c.is_active and exists(select 1 from public.questions q where q.category_id=c.id
+       and q.status='published' and (select count(*) from public.question_options o where o.question_id=q.id)=4))<>4
+  then return jsonb_build_object('available',false,'question_count',0); end if;
+  cid=sj_private.generate_daily(day);
+ end if;
+ return coalesce((select jsonb_build_object('available',true,'id',c.id,'title',c.title,
+   'challenge_date',c.challenge_date,
+   'question_count',(select count(*) from public.daily_challenge_questions where challenge_id=cid),
+   'completed',coalesce(a.completed_at is not null,false),'started',a.id is not null,
+   'score',a.score,'resets_at',(day+1)::timestamp at time zone 'Asia/Kolkata')
+   from public.daily_challenges c left join public.daily_attempts a
+   on a.challenge_id=c.id and a.user_id=uid
+   where c.id=cid and c.status in ('published','scheduled')),
+   jsonb_build_object('available',false,'question_count',0));
+end $$;
+
+create or replace function public.admin_schedule_daily(day date,title text,question_ids uuid[] default null)
+returns uuid language plpgsql security definer set search_path='' as $$
+declare cid uuid; qid uuid; r record;
+begin
+ perform sj_private.require_admin('editor');
+ perform pg_advisory_xact_lock(hashtext('sj_daily_'||day::text));
+ if day<(now() at time zone 'Asia/Kolkata')::date
+    or day>(now() at time zone 'Asia/Kolkata')::date+365
+    or length(trim(title)) not between 2 and 100 then raise exception 'INVALID_CHALLENGE'; end if;
+ if question_ids is not null then
+  if cardinality(question_ids)<>4 or cardinality(array(select distinct unnest(question_ids)))<>4
+  then raise exception 'FOUR_SUBJECT_QUESTIONS_REQUIRED'; end if;
+  for r in select b.round_index,b.subject_slug from public.battle_rounds b order by b.round_index loop
+   if not exists(select 1 from public.questions q join public.categories c on c.id=q.category_id
+     where q.id=question_ids[r.round_index+1] and q.status='published' and c.is_active
+     and c.slug=r.subject_slug
+     and (select count(*) from public.question_options o where o.question_id=q.id)=4)
+   then raise exception 'FOUR_SUBJECT_QUESTIONS_REQUIRED'; end if;
+  end loop;
+ end if;
+ select id into cid from public.daily_challenges where challenge_date=day for update;
+ if exists(select 1 from public.daily_attempts where challenge_id=cid) then
+  raise exception 'CHALLENGE_ALREADY_STARTED'; end if;
+ if cid is null then
+  if question_ids is null then
+   cid=sj_private.generate_daily(day);
+  else
+   insert into public.daily_challenges(challenge_date,title,status,created_by,rules_version)
+   values(day,trim(title),'scheduled',auth.uid(),2) returning id into cid;
+  end if;
+ end if;
+ if question_ids is not null then
+  delete from public.daily_challenge_questions where challenge_id=cid;
+  for r in select b.round_index,b.duration_seconds from public.battle_rounds b order by b.round_index loop
+   qid=question_ids[r.round_index+1];
+   insert into public.daily_challenge_questions(challenge_id,question_index,question_id,snapshot)
+   values(cid,r.round_index,qid,
+    sj_private.question_snapshot(qid)||jsonb_build_object('time_limit_seconds',r.duration_seconds));
+  end loop;
+ end if;
+ update public.daily_challenges set title=trim(admin_schedule_daily.title),
+  status='scheduled',created_by=auth.uid(),rules_version=2 where id=cid;
+ perform sj_private.audit('schedule','daily_challenges',cid::text,
+  jsonb_build_object('day',day,'title',title));
+ return cid;
+end $$;
+
+-- Replace only unstarted current/future legacy sets. Attempts already in
+-- progress retain their saved ten-question snapshots for every participant.
+do $$
+declare challenge record; r record; qid uuid; selected_today uuid[];
+begin
+ for challenge in select c.id from public.daily_challenges c
+  where c.rules_version=1
+   and c.challenge_date >= (now() at time zone 'Asia/Kolkata')::date
+   and not exists(select 1 from public.daily_attempts a where a.challenge_id=c.id)
+  order by c.challenge_date loop
+  selected_today='{}'::uuid[];
+  delete from public.daily_challenge_questions where challenge_id=challenge.id;
+  for r in select b.round_index,b.duration_seconds,cat.id category_id
+   from public.battle_rounds b join public.categories cat on cat.slug=b.subject_slug
+   order by b.round_index loop
+   qid=sj_private.pick_daily_round(r.category_id,selected_today);
+   insert into public.daily_challenge_questions(challenge_id,question_index,question_id,snapshot)
+   values(challenge.id,r.round_index,qid,
+    sj_private.question_snapshot(qid)||jsonb_build_object('time_limit_seconds',r.duration_seconds));
+   selected_today=selected_today||qid;
+  end loop;
+  update public.daily_challenges set rules_version=2 where id=challenge.id;
+ end loop;
+end $$;
+
+create function sj_private.validate_four_question_daily() returns trigger
+language plpgsql security definer set search_path='' as $$
+declare cid uuid; rule int;
+begin
+ if tg_table_name='daily_challenges' then
+  cid=new.id;
+ elsif tg_op='DELETE' then
+  cid=old.challenge_id;
+ else
+  cid=new.challenge_id;
+ end if;
+ select rules_version into rule from public.daily_challenges where id=cid;
+ if rule=2 and (
+  (select count(*) from public.daily_challenge_questions where challenge_id=cid)<>4
+  or exists(
+   select 1 from public.battle_rounds b
+   left join public.categories c on c.slug=b.subject_slug
+   left join public.daily_challenge_questions q
+    on q.challenge_id=cid and q.question_index=b.round_index
+   where q.id is null or (q.snapshot->>'category_id')::uuid is distinct from c.id
+    or (q.snapshot->>'time_limit_seconds')::int is distinct from b.duration_seconds
+  )
+ ) then raise exception 'FOUR_SUBJECT_QUESTIONS_REQUIRED'; end if;
+ return null;
+end $$;
+
+create constraint trigger validate_four_question_daily_parent
+after insert or update on public.daily_challenges
+deferrable initially deferred for each row
+execute function sj_private.validate_four_question_daily();
+
+create constraint trigger validate_four_question_daily_questions
+after insert or update or delete on public.daily_challenge_questions
+deferrable initially deferred for each row
+execute function sj_private.validate_four_question_daily();
+
+revoke all on function sj_private.pick_daily_round(uuid,uuid[]) from public,anon,authenticated;
+revoke all on function sj_private.validate_four_question_daily() from public,anon,authenticated;
+
+-- 202611180032_daily_maintenance_resilience.sql
+-- A temporarily empty subject must not prevent expired attempts from
+-- completing. Question generation can resume once staff add content.
+create or replace function sj_private.daily_maintenance() returns void
+language plpgsql security definer set search_path='' as $$
+declare a record;
+begin
+ begin
+  perform sj_private.generate_daily((now() at time zone 'Asia/Kolkata')::date+1);
+ exception when raise_exception then
+  if sqlerrm <> 'NOT_ENOUGH_QUESTIONS' then raise; end if;
+ end;
+ for a in select d.id from public.daily_attempts d
+  where d.completed_at is null and now()>d.started_at+
+   make_interval(secs=>(select sum((snapshot->>'time_limit_seconds')::int)
+    from public.daily_challenge_questions where challenge_id=d.challenge_id)::double precision)
+   +interval '1 second'
+ loop
+  perform sj_private.finish_daily(a.id);
+ end loop;
+end $$;
+
+-- 202611200033_balanced_levels_and_xp_rewards.sql
+
+-- Total XP remains cumulative. Recalculate only the displayed level for
+-- real players using thresholds 0, 100, 250, 450, 700, ...
+create function sj_private.level_for_xp(total_xp integer) returns integer
+language sql immutable set search_path='' as $$
+ select 1 + floor((sqrt(9 + 4 * greatest(total_xp,0)::numeric / 25) - 3) / 2)::integer
+$$;
+revoke all on function sj_private.level_for_xp(integer) from public,anon,authenticated;
+
+update public.profiles
+set level=sj_private.level_for_xp(xp)
+where not is_bot and level is distinct from sj_private.level_for_xp(xp);
+
+-- NULL distinguishes historical completions, whose XP was not stored per
+-- attempt, from new completions, including a legitimate zero-XP award.
+alter table public.daily_attempts add column xp_gained integer
+ check (xp_gained between 0 and 24);
+
+create or replace function sj_private.finalize_match(mid uuid, forced_winner uuid default null, abandoned boolean default false) returns void language plpgsql security definer set search_path='' as $$
+declare m public.matches; p record; winner uuid; s1 numeric; s2 numeric; t1 bigint; t2 bigint; actual numeric; delta int; reward int; ncorrect int;
+begin
+ select * into m from public.matches where id=mid for update;
+ if m.status in ('completed','abandoned') then return; end if;
+ if abandoned then update public.matches set status='abandoned',phase='finished',ended_at=now() where id=mid; return; end if;
+ select coalesce(sum(points),0),coalesce(sum(response_ms) filter(where is_correct),0) into s1,t1 from public.match_answers where match_id=mid and user_id=m.player1_id;
+ select coalesce(sum(points),0),coalesce(sum(response_ms) filter(where is_correct),0) into s2,t2 from public.match_answers where match_id=mid and user_id=m.player2_id;
+ winner=coalesce(forced_winner,case when s1>s2 or (s1=s2 and t1<t2) then m.player1_id when s2>s1 or (s1=s2 and t2<t1) then m.player2_id else null end);
+ for p in select mp.*,pr.is_bot from public.match_players mp join public.profiles pr on pr.id=mp.user_id where match_id=mid order by mp.user_id loop
+ actual=case when winner is null then .5 when winner=p.user_id then 1 else 0 end;
+ delta=sj_private.trophy_delta(actual);
+ select count(*) into ncorrect from public.match_answers where match_id=mid and user_id=p.user_id and is_correct;
+ reward=(case actual when 1 then 20 when .5 then 12 else 5 end)+3*least(ncorrect,4);
+ update public.match_players set score=case when p.user_id=m.player1_id then s1 else s2 end,
+ rating_after=greatest(0,p.rating_before+delta),xp_gained=reward,result=case actual when 1 then 'win' when .5 then 'draw' else 'loss' end where id=p.id;
+ if not p.is_bot then
+ update public.profiles set rating=greatest(0,rating+delta),xp=xp+reward,
+  level=sj_private.level_for_xp(xp+reward) where id=p.user_id;
+ insert into public.user_category_stats(user_id,category_id,played,correct,total_time_ms)
+ select p.user_id,(mq.snapshot->>'category_id')::uuid,count(*),count(*) filter(where a.is_correct),coalesce(sum(a.response_ms),0)
+ from public.match_questions mq left join public.match_answers a on a.match_id=mq.match_id and a.question_index=mq.question_index and a.user_id=p.user_id
+ where mq.match_id=mid group by mq.snapshot->>'category_id'
+ on conflict(user_id,category_id) do update set played=user_category_stats.played+excluded.played,correct=user_category_stats.correct+excluded.correct,total_time_ms=user_category_stats.total_time_ms+excluded.total_time_ms;
+ end if;
+ end loop;
+ update public.matches set status='completed',phase='finished',winner_id=winner,ended_at=now() where id=mid;
+ perform sj_private.emit(mid,'match_end',jsonb_build_object('match_id',mid));
+end $$;
+
+create or replace function sj_private.finish_daily(aid uuid) returns jsonb language plpgsql security definer set search_path='' as $$
+declare a public.daily_attempts; p public.profiles; day date; streak int; week date; freezes int; reward int;
+begin
+ select * into a from public.daily_attempts where id=aid for update;
+ if not found then raise exception 'ATTEMPT_NOT_FOUND'; end if;
+ if a.completed_at is null then
+  if exists(select 1 from sj_private.daily_windows(aid) w
+    where not w.answered and w.closes_at+interval '500 milliseconds'>clock_timestamp())
+  then raise exception 'ROUND_NOT_COMPLETE'; end if;
+  update public.daily_attempts set score=(select coalesce(sum(points),0) from public.daily_attempt_answers where attempt_id=aid),
+   correct_count=(select count(*) from public.daily_attempt_answers where attempt_id=aid and is_correct),
+   total_time_ms=(select coalesce(sum(coalesce(ans.response_ms,(q.snapshot->>'time_limit_seconds')::int*1000)),0)
+    from public.daily_challenge_questions q left join public.daily_attempt_answers ans
+    on ans.attempt_id=aid and ans.question_index=q.question_index where q.challenge_id=a.challenge_id),
+   completed_at=now() where id=aid returning * into a;
+  select * into p from public.profiles where id=a.user_id for update;
+  select challenge_date into day from public.daily_challenges where id=a.challenge_id;
+  week=date_trunc('week',day::timestamp)::date;
+  freezes=case when p.freeze_week is distinct from week then 1 else p.streak_freezes end;
+  streak=case when p.last_daily_date=day-1 then p.current_streak+1 when p.last_daily_date=day-2 and freezes>0 then p.current_streak+1 else 1 end;
+  if p.last_daily_date=day-2 and freezes>0 then freezes=freezes-1; end if;
+  reward=0;
+  if p.last_daily_date is null or p.last_daily_date<day then
+   reward=12+3*least(a.correct_count,4);
+   update public.profiles set current_streak=streak,best_streak=greatest(best_streak,streak),last_daily_date=day,
+    streak_freezes=freezes,freeze_week=week,xp=xp+reward,
+    level=sj_private.level_for_xp(xp+reward) where id=a.user_id;
+   insert into public.user_badges(user_id,badge_id) select a.user_id,id from public.badges
+    where milestone<=streak on conflict(user_id,badge_id) do nothing;
+  end if;
+  update public.daily_attempts set xp_gained=reward where id=aid returning * into a;
+ end if;
+ return jsonb_build_object('score',a.score,'correct_count',a.correct_count,'xp_gained',a.xp_gained);
+end $$;
+
+-- Keep the existing RPC name, arguments and response keys for older clients.
+-- New clients can use the additive xp_gained field.
+create or replace function public.start_daily_attempt() returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare uid uuid=sj_private.require_player(); today jsonb; a public.daily_attempts;
+        idx int=0; n int; new_attempt uuid; assigned record;
+begin
+ today=public.get_today_challenge();
+ if today is null then raise exception 'CHALLENGE_NOT_AVAILABLE'; end if;
+ perform pg_advisory_xact_lock(hashtext('sj_question_player_'||uid::text));
+ insert into public.daily_attempts(challenge_id,user_id)
+ values((today->>'id')::uuid,uid) on conflict(challenge_id,user_id) do nothing
+ returning id into new_attempt;
+ select * into a from public.daily_attempts
+ where challenge_id=(today->>'id')::uuid and user_id=uid for update;
+ if new_attempt is not null then
+  for assigned in
+   select q.question_id,p.category_id from public.daily_challenge_questions q
+   join public.questions p on p.id=q.question_id
+   join public.categories c on c.id=p.category_id and c.is_active
+   where q.challenge_id=a.challenge_id and p.status='published'
+   order by p.category_id,q.question_index loop
+   perform sj_private.mark_question_seen(uid,assigned.category_id,assigned.question_id);
+  end loop;
+ end if;
+ select count(*) into n from public.daily_challenge_questions where challenge_id=a.challenge_id;
+ if a.completed_at is null then
+  select min(w.idx) into idx from sj_private.daily_windows(a.id) w
+  where not w.answered and w.closes_at+interval '500 milliseconds'>clock_timestamp();
+  if idx is null then
+   perform sj_private.finish_daily(a.id);
+   select * into a from public.daily_attempts where id=a.id;
+  end if;
+ end if;
+ return jsonb_build_object('attempt_id',a.id,'question_count',n,'question_index',idx,
+  'completed',a.completed_at is not null,'score',a.score,'correct_count',a.correct_count,
+  'xp_gained',a.xp_gained,
+  'question',case when a.completed_at is null then sj_private.daily_question(a.id,idx) else null end);
+end $$;
+
+
+-- 202611200034_math_only_battles.sql
+-- Battles use four distinct Quantitative Aptitude questions. Daily Challenge
+-- continues to use the four subject definitions in public.battle_rounds.
+
+create function sj_private.shared_match_question(p1 uuid,p2 uuid,subject_id uuid,match_mode text,excluded_ids uuid[])
+returns uuid language plpgsql security definer set search_path='' as $$
+declare first_cycle public.player_question_cycles; second_cycle public.player_question_cycles;
+        first_unused uuid[]; second_unused uuid[]; selected uuid;
+begin
+ first_cycle=sj_private.prepare_question_cycle(p1,subject_id);
+ first_unused=coalesce(first_cycle.question_ids[first_cycle.next_index+1:cardinality(first_cycle.question_ids)],'{}'::uuid[]);
+ if match_mode='bot' then
+  select id into selected from unnest(first_unused) with ordinality available(id,position)
+  where id<>all(coalesce(excluded_ids,'{}'::uuid[])) order by position limit 1;
+ else
+  second_cycle=sj_private.prepare_question_cycle(p2,subject_id);
+  second_unused=coalesce(second_cycle.question_ids[second_cycle.next_index+1:cardinality(second_cycle.question_ids)],'{}'::uuid[]);
+  select q.id into selected from public.questions q
+  join public.categories c on c.id=q.category_id and c.is_active
+  where q.category_id=subject_id and q.status='published'
+    and q.id=any(first_cycle.question_ids) and q.id=any(second_cycle.question_ids)
+    and q.id<>all(coalesce(excluded_ids,'{}'::uuid[]))
+    and (select count(*) from public.question_options o where o.question_id=q.id)=4
+  order by case when q.id=any(first_unused) and q.id=any(second_unused) then 0
+                when q.id=any(first_unused) or q.id=any(second_unused) then 1 else 2 end,
+           random()
+  limit 1;
+ end if;
+ if selected is null then raise exception 'NOT_ENOUGH_QUESTIONS'; end if;
+ perform sj_private.mark_question_seen(p1,subject_id,selected);
+ if match_mode='live' then perform sj_private.mark_question_seen(p2,subject_id,selected); end if;
+ return selected;
+end $$;
+revoke all on function sj_private.shared_match_question(uuid,uuid,uuid,text,uuid[]) from public,anon,authenticated;
+
+create or replace function sj_private.new_match(p1 uuid,p2 uuid,category uuid,topic uuid,mode text)
+returns uuid language plpgsql security definer set search_path='' as $$
+declare mid uuid; r record; actor record; qid uuid; snap jsonb; correct_rounds int[];
+        target int; style text; quant_id uuid; selected_ids uuid[]='{}'::uuid[];
+begin
+ for actor in select id from public.profiles where id in(p1,p2) and not is_bot order by id loop
+  perform pg_advisory_xact_lock(hashtext('sj_question_player_'||actor.id::text));
+ end loop;
+ select id into quant_id from public.categories where slug='quant' and is_active;
+ if quant_id is null or (select count(*) from public.questions q
+   where q.category_id=quant_id and q.status='published'
+   and (select count(*) from public.question_options o where o.question_id=q.id)=4)<4 then
+  raise exception 'NOT_ENOUGH_QUESTIONS';
+ end if;
+ if mode='bot' then
+  select b.play_style into style from sj_private.bot_names b
+  join public.profiles p on p.full_name=b.name where p.id=p2;
+ end if;
+ style=coalesce(style,(array['Speedster','Analytical','Balanced','Wildcard'])[1+floor(random()*4)::int]);
+ target=2+floor(random()*3)::int;
+ select array_agg(i) into correct_rounds
+ from (select i from generate_series(0,3) i order by random() limit target) t;
+ insert into public.matches(category_id,mode,player1_id,player2_id,started_at,next_tick_at,rules_version,bot_style)
+ values(null,mode,p1,p2,now()+interval '3 seconds',now()+interval '3 seconds',2,
+        case when mode='bot' then style end) returning id into mid;
+ insert into public.match_players(match_id,user_id,rating_before)
+ select mid,id,rating from public.profiles where id in(p1,p2);
+ for r in select generate_series(0,3) round_index loop
+  qid=sj_private.shared_match_question(p1,p2,quant_id,mode,selected_ids);
+  selected_ids=array_append(selected_ids,qid);
+  snap=sj_private.question_snapshot(qid)||jsonb_build_object('time_limit_seconds',40);
+  insert into public.match_questions(match_id,question_index,question_id,snapshot,option_order)
+  values(mid,r.round_index,qid,snap,snap->'options');
+  if mode='bot' then
+   insert into public.bot_plans(match_id,question_index,will_be_correct,response_ms)
+   values(mid,r.round_index,r.round_index=any(correct_rounds),
+          sj_private.bot_response_ms(style,40,r.round_index=any(correct_rounds)));
+  end if;
+ end loop;
+ if (select count(*) from public.match_questions where match_id=mid)<>4 then
+  raise exception 'NOT_ENOUGH_QUESTIONS';
+ end if;
+ delete from public.matchmaking_queue where user_id in(p1,p2);
+ perform realtime.send(jsonb_build_object('match_id',mid),'match_found','user:'||p1::text,true);
+ if mode='live' then
+  perform realtime.send(jsonb_build_object('match_id',mid),'match_found','user:'||p2::text,true);
+ end if;
+ return mid;
+end $$;
+
+
+-- 202611200035_match_question_subject.sql
+-- The current question carries its subject name in the existing match-state
+-- response, so every round label follows the selected question automatically.
+create or replace function public.get_match_state(match_id uuid) returns jsonb language plpgsql security definer set search_path='' as $$
+declare uid uuid=sj_private.require_player(); m public.matches; mq public.match_questions;
+begin
+ select * into m from public.matches where id=match_id and (player1_id=uid or player2_id=uid);
+ if not found then raise exception 'MATCH_NOT_FOUND' using errcode='42501'; end if;
+ update public.match_players set heartbeat_at=now() where match_players.match_id=get_match_state.match_id and user_id=uid;
+ select * into mq from public.match_questions where match_questions.match_id=get_match_state.match_id and question_index=m.current_question_index;
+ return jsonb_build_object('match_id',m.id,'status',m.status,'rules_version',m.rules_version,'phase',m.phase,'mode',m.mode,'question_index',m.current_question_index,
+ 'question_count',(select count(*) from public.match_questions q where q.match_id=m.id),'server_now',clock_timestamp(),'starts_at',m.started_at,
+ 'label_bots',coalesce((select value from public.app_settings where key='label_bots'),'true'::jsonb),
+ 'players',(select jsonb_agg(jsonb_build_object('id',p.id,'full_name',p.full_name,'level',p.level,'avatar_url',p.avatar_url,'rating',mp.rating_before,'score',coalesce((select sum(points) from public.match_answers a join public.match_questions q on q.match_id=a.match_id and q.question_index=a.question_index where a.match_id=m.id and a.user_id=p.id and q.revealed_at is not null),0),
+ 'rating_after',mp.rating_after,'xp_gained',mp.xp_gained,'result',mp.result,'connected',p.is_bot or mp.heartbeat_at>now()-interval '5 seconds')) from public.match_players mp join public.profiles p on p.id=mp.user_id where mp.match_id=m.id),
+ 'question',case when mq.started_at is null then null else sj_private.safe_question(mq.snapshot)||jsonb_build_object(
+   'started_at',mq.started_at,'deadline_at',mq.deadline_at,
+   'subject_name',(select c.name from public.categories c where c.id=(mq.snapshot->>'category_id')::uuid)) end,
+ 'answered',(select coalesce(jsonb_agg(a.user_id),'[]') from public.match_answers a where a.match_id=m.id and a.question_index=m.current_question_index),
+ 'result',case when mq.revealed_at is not null then jsonb_build_object('correct_option_id',mq.snapshot->>'correct_option_id','explanation',mq.snapshot->>'explanation',
+ 'answers',(select coalesce(jsonb_agg(jsonb_build_object('user_id',a.user_id,'option_id',a.option_id,'points',a.points)),'[]') from public.match_answers a where a.match_id=m.id and a.question_index=m.current_question_index)) else null end);
+end $$;
+
+-- 202611200036_match_engine_scheduling.sql
+-- Wake a match only for its next server event or a missed human heartbeat.
+-- The one-second cron cadence and all public match RPCs remain compatible.
+
+-- The former FOR UPDATE on the caller's profile deadlocked when another
+-- request held that caller's queue row and inserted a match (FK KEY SHARE).
+-- Serialize only requests from the same caller without locking either
+-- player's profile. SKIP LOCKED still chooses one opponent atomically.
+create or replace function public.join_matchmaking(
+ category_id uuid default null, subtopic_id uuid default null) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare uid uuid=sj_private.require_player(); myrating int;
+        opponent public.matchmaking_queue; mine public.matchmaking_queue; mid uuid;
+begin
+ perform sj_private.rate_limit('join',30);
+ perform pg_advisory_xact_lock(hashtext('sj_matchmaking_user_'||uid::text));
+ select id into mid from public.matches
+ where (player1_id=uid or player2_id=uid)
+   and status in ('pending','in_progress') limit 1;
+ if mid is not null then return jsonb_build_object('match_id',mid); end if;
+ if exists(select 1 from public.battle_rounds b
+   left join public.categories c on c.slug=b.subject_slug and c.is_active
+   where c.id is null or not exists(select 1 from public.questions q
+     where q.category_id=c.id and q.status='published'
+     and (select count(*) from public.question_options o where o.question_id=q.id)=4))
+ then raise exception 'NOT_ENOUGH_QUESTIONS'; end if;
+ select rating into myrating from public.profiles where id=uid;
+ insert into public.matchmaking_queue(user_id,category_id,subtopic_id,rating)
+ values(uid,null,null,myrating) on conflict(user_id) do nothing;
+ select * into mine from public.matchmaking_queue where user_id=uid for update;
+ if not found then
+  -- Another request may have matched and removed this queue row while this
+  -- call waited on its lock. Return that match rather than a null timestamp.
+  select id into mid from public.matches
+  where (player1_id=uid or player2_id=uid)
+    and status in ('pending','in_progress') limit 1;
+  if mid is not null then return jsonb_build_object('match_id',mid); end if;
+  insert into public.matchmaking_queue(user_id,category_id,subtopic_id,rating)
+  values(uid,null,null,myrating) on conflict(user_id) do nothing;
+  select * into mine from public.matchmaking_queue where user_id=uid for update;
+ end if;
+ select * into opponent from public.matchmaking_queue q
+ where q.user_id<>uid and q.category_id is not distinct from mine.category_id
+   and (q.subtopic_id is not distinct from mine.subtopic_id
+     or least(q.joined_at,mine.joined_at)<now()-interval '8 seconds')
+   and q.joined_at>now()-interval '60 seconds'
+   and abs(q.rating-myrating)<=100+100*floor(extract(epoch from
+     (now()-least(q.joined_at,mine.joined_at)))/5)
+ order by abs(q.rating-myrating),q.joined_at for update skip locked limit 1;
+ if found then
+  mid=sj_private.new_match(uid,opponent.user_id,mine.category_id,
+   case when mine.subtopic_id is not distinct from opponent.subtopic_id
+     then mine.subtopic_id else null end,'live');
+ end if;
+ return jsonb_build_object('match_id',mid,'joined_at',mine.joined_at,
+  'server_now',clock_timestamp(),
+  'search_timeout_seconds',coalesce((select value from public.app_settings
+    where key='search_timeout_seconds'),'10'::jsonb));
+end $$;
+
+create or replace function public.start_bot_match() returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare uid uuid=sj_private.require_player(); mine public.matchmaking_queue;
+        bot uuid; mid uuid; timeout int;
+begin
+ perform pg_advisory_xact_lock(hashtext('sj_matchmaking_user_'||uid::text));
+ select id into mid from public.matches
+ where (player1_id=uid or player2_id=uid)
+   and status in ('pending','in_progress') limit 1;
+ if mid is not null then return jsonb_build_object('match_id',mid); end if;
+ select * into mine from public.matchmaking_queue where user_id=uid for update;
+ if not found then
+  select id into mid from public.matches
+  where (player1_id=uid or player2_id=uid)
+    and status in ('pending','in_progress') limit 1;
+  if mid is not null then return jsonb_build_object('match_id',mid); end if;
+  raise exception 'NOT_QUEUED';
+ end if;
+ timeout=coalesce((select (value#>>'{}')::int from public.app_settings
+   where key='search_timeout_seconds'),10);
+ if now()<mine.joined_at+make_interval(secs=>timeout) then
+  raise exception 'SEARCH_NOT_EXPIRED';
+ end if;
+ bot=sj_private.next_bot_for_player(uid);
+ mid=sj_private.new_match(uid,bot,mine.category_id,
+  case when mine.joined_at<now()-interval '8 seconds'
+    then null else mine.subtopic_id end,'bot');
+ return jsonb_build_object('match_id',mid);
+end $$;
+
+create or replace function sj_private.tick_match(mid uuid) returns void
+language plpgsql security definer set search_path='' as $$
+declare m public.matches; mq public.match_questions; bp public.bot_plans;
+        n int; oid uuid; q jsonb; d1 boolean; d2 boolean;
+        bot_at timestamptz; wake_at timestamptz;
+begin
+ select * into m from public.matches where id=mid for update skip locked;
+ if not found or m.status not in ('pending','in_progress') then return; end if;
+ select heartbeat_at<now()-interval '15 seconds' into d1
+ from public.match_players where match_id=mid and user_id=m.player1_id;
+ select heartbeat_at<now()-interval '15 seconds' into d2
+ from public.match_players where match_id=mid and user_id=m.player2_id;
+ if m.mode='bot' then d2=false; end if;
+ if d1 or d2 then
+  perform sj_private.finalize_match(mid,
+    case when d1 then m.player2_id else m.player1_id end,d1 and d2);
+  return;
+ end if;
+ select * into mq from public.match_questions
+ where match_id=mid and question_index=m.current_question_index for update;
+ if m.phase in ('countdown','result') and now()>=m.next_tick_at then
+  if m.phase='result' then
+   if not exists(select 1 from public.match_questions
+     where match_id=mid and question_index=m.current_question_index+1) then
+    perform sj_private.finalize_match(mid); return;
+   end if;
+   update public.matches set current_question_index=current_question_index+1
+   where id=mid returning * into m;
+   select * into mq from public.match_questions
+   where match_id=mid and question_index=m.current_question_index;
+  end if;
+  update public.match_questions
+  set started_at=clock_timestamp(),
+      deadline_at=clock_timestamp()+make_interval(secs=>(snapshot->>'time_limit_seconds')::int)
+  where id=mq.id returning * into mq;
+  wake_at=mq.deadline_at+interval '500 milliseconds';
+  if m.mode='bot' then
+   select * into bp from public.bot_plans
+   where match_id=mid and question_index=m.current_question_index;
+   if bp.response_ms<(mq.snapshot->>'time_limit_seconds')::int*1000 then
+    bot_at=mq.started_at+make_interval(secs=>bp.response_ms::numeric/1000);
+    wake_at=least(wake_at,bot_at);
+   end if;
+  end if;
+  update public.matches set status='in_progress',phase='question',next_tick_at=wake_at
+  where id=mid;
+  perform sj_private.emit(mid,'question_start',
+   sj_private.safe_question(mq.snapshot)||jsonb_build_object(
+    'started_at',mq.started_at,'deadline_at',mq.deadline_at,
+    'question_index',mq.question_index));
+  return;
+ end if;
+ if m.phase<>'question' then return; end if;
+ q=mq.snapshot;
+ if m.mode='bot' then
+  select * into bp from public.bot_plans
+  where match_id=mid and question_index=m.current_question_index;
+  if bp.response_ms<(q->>'time_limit_seconds')::int*1000
+     and clock_timestamp()>=mq.started_at+make_interval(secs=>bp.response_ms::numeric/1000)
+     and clock_timestamp()<mq.deadline_at then
+   select (value->>'id')::uuid into oid from jsonb_array_elements(q->'options')
+   where ((value->>'id'=q->>'correct_option_id')=bp.will_be_correct)
+   order by random() limit 1;
+   insert into public.match_answers(match_id,question_index,user_id,option_id,
+     is_correct,response_ms,points)
+   values(mid,m.current_question_index,m.player2_id,oid,bp.will_be_correct,
+     bp.response_ms,case when m.rules_version=2 then
+       sj_private.battle_score(bp.will_be_correct,bp.response_ms,
+         (q->>'time_limit_seconds')::int)
+      else sj_private.score(bp.will_be_correct,bp.response_ms,
+         (q->>'time_limit_seconds')::int,
+         m.current_question_index=(select max(question_index)
+           from public.match_questions where match_id=mid)) end)
+   on conflict(match_id,question_index,user_id) do nothing;
+  end if;
+ end if;
+ select count(*) into n from public.match_answers
+ where match_id=mid and question_index=m.current_question_index;
+ if n=2 or now()>mq.deadline_at+interval '500 milliseconds' then
+  update public.match_questions set revealed_at=now() where id=mq.id;
+  update public.matches set phase='result',next_tick_at=now()+interval '2 seconds'
+  where id=mid;
+  perform sj_private.emit(mid,'question_result',
+    jsonb_build_object('question_index',mq.question_index));
+ else
+  -- submit_answer also invokes tick_match before the bot's scheduled time.
+  -- Keep that wake-up until the bot answers; then wait for the deadline.
+  wake_at=mq.deadline_at+interval '500 milliseconds';
+  if m.mode='bot' and bp.response_ms<(q->>'time_limit_seconds')::int*1000
+     and not exists(select 1 from public.match_answers a
+       where a.match_id=mid and a.question_index=m.current_question_index
+         and a.user_id=m.player2_id) then
+   wake_at=least(wake_at,
+     mq.started_at+make_interval(secs=>bp.response_ms::numeric/1000));
+  end if;
+  update public.matches set next_tick_at=wake_at
+  where id=mid and next_tick_at is distinct from wake_at;
+ end if;
+end $$;
+
+-- New clients use this small response for liveness and as a safety net when a
+-- Realtime broadcast is missed. Old get_match_state clients remain unchanged.
+create function public.heartbeat_match(match_id uuid) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare uid uuid=sj_private.require_player(); m public.matches;
+        rival uuid; connected boolean; answered_count int;
+begin
+ select * into m from public.matches
+ where id=heartbeat_match.match_id and (player1_id=uid or player2_id=uid);
+ if not found then raise exception 'MATCH_NOT_FOUND' using errcode='42501'; end if;
+ if m.status in ('pending','in_progress') then
+  update public.match_players set heartbeat_at=clock_timestamp()
+  where match_players.match_id=m.id and user_id=uid;
+ end if;
+ rival=case when m.player1_id=uid then m.player2_id else m.player1_id end;
+ select (m.mode='bot' and rival=m.player2_id)
+   or mp.heartbeat_at>clock_timestamp()-interval '5 seconds'
+ into connected from public.match_players mp
+ where mp.match_id=m.id and mp.user_id=rival;
+ select count(*) into answered_count from public.match_answers a
+ where a.match_id=m.id and a.question_index=m.current_question_index;
+ return jsonb_build_object('status',m.status,'phase',m.phase,
+  'question_index',m.current_question_index,'answered_count',answered_count,
+  'opponent_connected',connected,'server_now',clock_timestamp());
+end $$;
+revoke all on function public.heartbeat_match(uuid) from public,anon;
+grant execute on function public.heartbeat_match(uuid) to authenticated;
+
+create or replace function sj_private.tick_all() returns void
+language plpgsql security definer set search_path='' as $$
+declare due record; tick_started_at timestamptz=clock_timestamp();
+begin
+ -- Cron may launch another tick while the previous one is still running.
+ -- A skipped run is safe: due work remains due for the next second.
+ if not pg_try_advisory_xact_lock(hashtext('sj_match_engine_tick')) then return; end if;
+ for due in
+  select id from (
+   select id,next_tick_at as wake_at from public.matches
+   where status in ('pending','in_progress') and next_tick_at<=tick_started_at
+   union all
+   select m.id,
+     least(p1.heartbeat_at,
+       case when m.mode='live' then p2.heartbeat_at else p1.heartbeat_at end)
+       +interval '15 seconds' as wake_at
+   from public.matches m
+   join public.match_players p1 on p1.match_id=m.id
+     and p1.user_id=m.player1_id
+   join public.match_players p2 on p2.match_id=m.id
+     and p2.user_id=m.player2_id
+   where m.status in ('pending','in_progress')
+     and (p1.heartbeat_at<tick_started_at-interval '15 seconds'
+       or (m.mode='live' and
+         p2.heartbeat_at<tick_started_at-interval '15 seconds'))
+  ) pending group by id order by min(wake_at)
+ loop
+  begin
+   perform sj_private.tick_match(due.id);
+  exception when deadlock_detected or serialization_failure then
+   -- The failed match subtransaction rolls back; its due timestamp remains
+   -- eligible for the next cron pass instead of losing the event.
+   null;
+  when others then
+   -- A transient broadcast/database failure also leaves the match due.
+   -- Continue other matches and let the next second retry this one.
+   raise warning 'MATCH_TICK_RETRY match=% state=%',due.id,sqlstate;
+  end;
+ end loop;
+ delete from public.matchmaking_queue where joined_at<now()-interval '60 seconds';
+end $$;
+
+-- Match instances already running when this migration is applied must also
+-- wake for their pending bot response rather than waiting until the deadline.
+update public.matches m set next_tick_at=least(
+  m.next_tick_at,
+  mq.started_at+make_interval(secs=>bp.response_ms::numeric/1000))
+from public.match_questions mq join public.bot_plans bp
+  on bp.match_id=mq.match_id and bp.question_index=mq.question_index
+where m.id=mq.match_id and m.mode='bot' and m.status='in_progress'
+  and m.phase='question' and m.current_question_index=mq.question_index
+  and mq.started_at is not null and mq.deadline_at is not null
+  and bp.response_ms<(mq.snapshot->>'time_limit_seconds')::int*1000
+  and not exists(select 1 from public.match_answers a
+    where a.match_id=m.id and a.question_index=m.current_question_index
+      and a.user_id=m.player2_id);
+
+
+-- 202611200037_match_creation_timing.sql
+-- Keep the existing four-question selection, bot plan, and scoring rules.
+-- Begin the three-second VS countdown only after the match is fully prepared.
+
+create or replace function sj_private.new_match(p1 uuid,p2 uuid,category uuid,topic uuid,mode text)
+returns uuid language plpgsql security definer set search_path='' as $$
+declare mid uuid; r record; actor record; qid uuid; snap jsonb; correct_rounds int[];
+        target int; style text; quant_id uuid; selected_ids uuid[]='{}'::uuid[];
+        ready_at timestamptz;
+begin
+ for actor in select id from public.profiles where id in(p1,p2) and not is_bot order by id loop
+  perform pg_advisory_xact_lock(hashtext('sj_question_player_'||actor.id::text));
+ end loop;
+ select id into quant_id from public.categories where slug='quant' and is_active;
+ if quant_id is null or (select count(*) from (
+   select 1 from public.questions q
+   where q.category_id=quant_id and q.status='published'
+     and (select count(*) from public.question_options o where o.question_id=q.id)=4
+   limit 4) available)<4 then
+  raise exception 'NOT_ENOUGH_QUESTIONS';
+ end if;
+ if mode='bot' then
+  select b.play_style into style from sj_private.bot_names b
+  join public.profiles p on p.full_name=b.name where p.id=p2;
+ end if;
+ style=coalesce(style,(array['Speedster','Analytical','Balanced','Wildcard'])[1+floor(random()*4)::int]);
+ target=2+floor(random()*3)::int;
+ select array_agg(i) into correct_rounds
+ from (select i from generate_series(0,3) i order by random() limit target) t;
+ insert into public.matches(category_id,mode,player1_id,player2_id,started_at,next_tick_at,rules_version,bot_style)
+ values(null,mode,p1,p2,now()+interval '3 seconds',now()+interval '3 seconds',2,
+        case when mode='bot' then style end) returning id into mid;
+ insert into public.match_players(match_id,user_id,rating_before)
+ select mid,id,rating from public.profiles where id in(p1,p2);
+ for r in select generate_series(0,3) round_index loop
+  qid=sj_private.shared_match_question(p1,p2,quant_id,mode,selected_ids);
+  selected_ids=array_append(selected_ids,qid);
+  snap=sj_private.question_snapshot(qid)||jsonb_build_object('time_limit_seconds',40);
+  insert into public.match_questions(match_id,question_index,question_id,snapshot,option_order)
+  values(mid,r.round_index,qid,snap,snap->'options');
+  if mode='bot' then
+   insert into public.bot_plans(match_id,question_index,will_be_correct,response_ms)
+   values(mid,r.round_index,r.round_index=any(correct_rounds),
+          sj_private.bot_response_ms(style,40,r.round_index=any(correct_rounds)));
+  end if;
+ end loop;
+ if (select count(*) from public.match_questions where match_id=mid)<>4 then
+  raise exception 'NOT_ENOUGH_QUESTIONS';
+ end if;
+ delete from public.matchmaking_queue where user_id in(p1,p2);
+ perform realtime.send(jsonb_build_object('match_id',mid),'match_found','user:'||p1::text,true);
+ if mode='live' then
+  perform realtime.send(jsonb_build_object('match_id',mid),'match_found','user:'||p2::text,true);
+ end if;
+ ready_at=clock_timestamp();
+ update public.matches set started_at=ready_at+interval '3 seconds',
+   next_tick_at=ready_at+interval '3 seconds' where id=mid;
+ update public.match_players set heartbeat_at=ready_at where match_id=mid;
+ return mid;
+end $$;
+
+-- Match-player inserts and score changes already have a match broadcast and
+-- final profile invalidation. Avoid reloading each player's three-part session
+-- while entering a match; retain staff dashboard invalidation.
+create or replace function sj_private.notify_data_change() returns trigger
+language plpgsql security definer set search_path='' as $$
+declare row_data jsonb; owner text;
+begin
+ if TG_TABLE_NAME='match_players' then
+  if TG_OP='UPDATE' and
+    (to_jsonb(old)-'heartbeat_at'-'updated_at')=
+    (to_jsonb(new)-'heartbeat_at'-'updated_at') then return null; end if;
+  perform realtime.send(jsonb_build_object('table',TG_TABLE_NAME),
+    'changed','data:admin',true);
+  return null;
+ end if;
+ row_data=case when TG_OP='DELETE' then to_jsonb(old) else to_jsonb(new) end;
+ if TG_TABLE_NAME in ('categories','subtopics','app_settings','battle_rounds','daily_challenges') then
+  perform realtime.send(jsonb_build_object('table',TG_TABLE_NAME),'changed','data:catalog',true);
+ elsif TG_TABLE_NAME='admin_users' then
+  select id::text into owner from public.profiles where email=row_data->>'email';
+  if owner is not null then
+   perform realtime.send(jsonb_build_object('table',TG_TABLE_NAME),'changed','data:user:'||owner,true);
+  end if;
+ elsif TG_TABLE_NAME in ('profiles','user_preferences','practice_attempts','daily_attempts') then
+  owner=case when TG_TABLE_NAME='profiles' then row_data->>'id' else row_data->>'user_id' end;
+  perform realtime.send(jsonb_build_object('table',TG_TABLE_NAME),'changed','data:user:'||owner,true);
+ end if;
+ perform realtime.send(jsonb_build_object('table',TG_TABLE_NAME),'changed','data:admin',true);
+ return null;
+end $$;
+
+
+-- 202611200038_matchmaking_status.sql
+-- Realtime remains the fast path. This small read is a fallback when its
+-- match_found event is missed; it does not repeat queue writes or rate limits.
+
+create function public.get_matchmaking_status() returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare uid uuid=sj_private.require_player(); mid uuid; queued_at timestamptz;
+begin
+ select id into mid from public.matches
+ where (player1_id=uid or player2_id=uid)
+   and status in ('pending','in_progress') limit 1;
+ if mid is not null then return jsonb_build_object('match_id',mid); end if;
+ select joined_at into queued_at from public.matchmaking_queue where user_id=uid;
+ return jsonb_build_object('match_id',null,'joined_at',queued_at,
+  'server_now',clock_timestamp(),
+  'search_timeout_seconds',coalesce((select value from public.app_settings
+    where key='search_timeout_seconds'),'10'::jsonb));
+end $$;
+
+revoke all on function public.get_matchmaking_status() from public,anon;
+grant execute on function public.get_matchmaking_status() to authenticated;
+
+
+-- 202611210039_join_pool_check_and_heartbeat_window.sql
+-- Battles draw all four rounds from the active quant category, but joining
+-- validated every subject in battle_rounds. One shared, early-exit readiness
+-- check now guards both queueing and match creation so they cannot drift again.
+-- Clients also heartbeat every 4 seconds instead of 2, so the "connected"
+-- window grows from 5 to 10 seconds; the 15-second forfeit rule is unchanged.
+
+create or replace function sj_private.battle_pool_ready() returns boolean
+language sql stable security definer set search_path='' as $$
+ select coalesce((select count(*)>=4 from (
+   select 1 from public.questions q
+   join public.categories c on c.id=q.category_id and c.slug='quant' and c.is_active
+   where q.status='published'
+     and (select count(*) from public.question_options o where o.question_id=q.id)=4
+   limit 4) available),false)
+$$;
+revoke all on function sj_private.battle_pool_ready() from public,anon,authenticated;
+
+create or replace function public.join_matchmaking(
+ category_id uuid default null, subtopic_id uuid default null) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare uid uuid=sj_private.require_player(); myrating int;
+        opponent public.matchmaking_queue; mine public.matchmaking_queue; mid uuid;
+begin
+ perform sj_private.rate_limit('join',30);
+ perform pg_advisory_xact_lock(hashtext('sj_matchmaking_user_'||uid::text));
+ select id into mid from public.matches
+ where (player1_id=uid or player2_id=uid)
+   and status in ('pending','in_progress') limit 1;
+ if mid is not null then return jsonb_build_object('match_id',mid); end if;
+ if not sj_private.battle_pool_ready() then raise exception 'NOT_ENOUGH_QUESTIONS'; end if;
+ select rating into myrating from public.profiles where id=uid;
+ insert into public.matchmaking_queue(user_id,category_id,subtopic_id,rating)
+ values(uid,null,null,myrating) on conflict(user_id) do nothing;
+ select * into mine from public.matchmaking_queue where user_id=uid for update;
+ if not found then
+  -- Another request may have matched and removed this queue row while this
+  -- call waited on its lock. Return that match rather than a null timestamp.
+  select id into mid from public.matches
+  where (player1_id=uid or player2_id=uid)
+    and status in ('pending','in_progress') limit 1;
+  if mid is not null then return jsonb_build_object('match_id',mid); end if;
+  insert into public.matchmaking_queue(user_id,category_id,subtopic_id,rating)
+  values(uid,null,null,myrating) on conflict(user_id) do nothing;
+  select * into mine from public.matchmaking_queue where user_id=uid for update;
+ end if;
+ select * into opponent from public.matchmaking_queue q
+ where q.user_id<>uid and q.category_id is not distinct from mine.category_id
+   and (q.subtopic_id is not distinct from mine.subtopic_id
+     or least(q.joined_at,mine.joined_at)<now()-interval '8 seconds')
+   and q.joined_at>now()-interval '60 seconds'
+   and abs(q.rating-myrating)<=100+100*floor(extract(epoch from
+     (now()-least(q.joined_at,mine.joined_at)))/5)
+ order by abs(q.rating-myrating),q.joined_at for update skip locked limit 1;
+ if found then
+  mid=sj_private.new_match(uid,opponent.user_id,mine.category_id,
+   case when mine.subtopic_id is not distinct from opponent.subtopic_id
+     then mine.subtopic_id else null end,'live');
+ end if;
+ return jsonb_build_object('match_id',mid,'joined_at',mine.joined_at,
+  'server_now',clock_timestamp(),
+  'search_timeout_seconds',coalesce((select value from public.app_settings
+    where key='search_timeout_seconds'),'10'::jsonb));
+end $$;
+
+create or replace function sj_private.new_match(p1 uuid,p2 uuid,category uuid,topic uuid,mode text)
+returns uuid language plpgsql security definer set search_path='' as $$
+declare mid uuid; r record; actor record; qid uuid; snap jsonb; correct_rounds int[];
+        target int; style text; quant_id uuid; selected_ids uuid[]='{}'::uuid[];
+        ready_at timestamptz;
+begin
+ for actor in select id from public.profiles where id in(p1,p2) and not is_bot order by id loop
+  perform pg_advisory_xact_lock(hashtext('sj_question_player_'||actor.id::text));
+ end loop;
+ select id into quant_id from public.categories where slug='quant' and is_active;
+ if quant_id is null or not sj_private.battle_pool_ready() then
+  raise exception 'NOT_ENOUGH_QUESTIONS';
+ end if;
+ if mode='bot' then
+  select b.play_style into style from sj_private.bot_names b
+  join public.profiles p on p.full_name=b.name where p.id=p2;
+ end if;
+ style=coalesce(style,(array['Speedster','Analytical','Balanced','Wildcard'])[1+floor(random()*4)::int]);
+ target=2+floor(random()*3)::int;
+ select array_agg(i) into correct_rounds
+ from (select i from generate_series(0,3) i order by random() limit target) t;
+ insert into public.matches(category_id,mode,player1_id,player2_id,started_at,next_tick_at,rules_version,bot_style)
+ values(null,mode,p1,p2,now()+interval '3 seconds',now()+interval '3 seconds',2,
+        case when mode='bot' then style end) returning id into mid;
+ insert into public.match_players(match_id,user_id,rating_before)
+ select mid,id,rating from public.profiles where id in(p1,p2);
+ for r in select generate_series(0,3) round_index loop
+  qid=sj_private.shared_match_question(p1,p2,quant_id,mode,selected_ids);
+  selected_ids=array_append(selected_ids,qid);
+  snap=sj_private.question_snapshot(qid)||jsonb_build_object('time_limit_seconds',40);
+  insert into public.match_questions(match_id,question_index,question_id,snapshot,option_order)
+  values(mid,r.round_index,qid,snap,snap->'options');
+  if mode='bot' then
+   insert into public.bot_plans(match_id,question_index,will_be_correct,response_ms)
+   values(mid,r.round_index,r.round_index=any(correct_rounds),
+          sj_private.bot_response_ms(style,40,r.round_index=any(correct_rounds)));
+  end if;
+ end loop;
+ if (select count(*) from public.match_questions where match_id=mid)<>4 then
+  raise exception 'NOT_ENOUGH_QUESTIONS';
+ end if;
+ delete from public.matchmaking_queue where user_id in(p1,p2);
+ perform realtime.send(jsonb_build_object('match_id',mid),'match_found','user:'||p1::text,true);
+ if mode='live' then
+  perform realtime.send(jsonb_build_object('match_id',mid),'match_found','user:'||p2::text,true);
+ end if;
+ ready_at=clock_timestamp();
+ update public.matches set started_at=ready_at+interval '3 seconds',
+   next_tick_at=ready_at+interval '3 seconds' where id=mid;
+ update public.match_players set heartbeat_at=ready_at where match_id=mid;
+ return mid;
+end $$;
+
+
+create or replace function public.heartbeat_match(match_id uuid) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare uid uuid=sj_private.require_player(); m public.matches;
+        rival uuid; connected boolean; answered_count int;
+begin
+ select * into m from public.matches
+ where id=heartbeat_match.match_id and (player1_id=uid or player2_id=uid);
+ if not found then raise exception 'MATCH_NOT_FOUND' using errcode='42501'; end if;
+ if m.status in ('pending','in_progress') then
+  update public.match_players set heartbeat_at=clock_timestamp()
+  where match_players.match_id=m.id and user_id=uid;
+ end if;
+ rival=case when m.player1_id=uid then m.player2_id else m.player1_id end;
+ select (m.mode='bot' and rival=m.player2_id)
+   or mp.heartbeat_at>clock_timestamp()-interval '10 seconds'
+ into connected from public.match_players mp
+ where mp.match_id=m.id and mp.user_id=rival;
+ select count(*) into answered_count from public.match_answers a
+ where a.match_id=m.id and a.question_index=m.current_question_index;
+ return jsonb_build_object('status',m.status,'phase',m.phase,
+  'question_index',m.current_question_index,'answered_count',answered_count,
+  'opponent_connected',connected,'server_now',clock_timestamp());
+end $$;
+
+-- The current question carries its subject name in the existing match-state
+-- response, so every round label follows the selected question automatically.
+create or replace function public.get_match_state(match_id uuid) returns jsonb language plpgsql security definer set search_path='' as $$
+declare uid uuid=sj_private.require_player(); m public.matches; mq public.match_questions;
+begin
+ select * into m from public.matches where id=match_id and (player1_id=uid or player2_id=uid);
+ if not found then raise exception 'MATCH_NOT_FOUND' using errcode='42501'; end if;
+ update public.match_players set heartbeat_at=now() where match_players.match_id=get_match_state.match_id and user_id=uid;
+ select * into mq from public.match_questions where match_questions.match_id=get_match_state.match_id and question_index=m.current_question_index;
+ return jsonb_build_object('match_id',m.id,'status',m.status,'rules_version',m.rules_version,'phase',m.phase,'mode',m.mode,'question_index',m.current_question_index,
+ 'question_count',(select count(*) from public.match_questions q where q.match_id=m.id),'server_now',clock_timestamp(),'starts_at',m.started_at,
+ 'label_bots',coalesce((select value from public.app_settings where key='label_bots'),'true'::jsonb),
+ 'players',(select jsonb_agg(jsonb_build_object('id',p.id,'full_name',p.full_name,'level',p.level,'avatar_url',p.avatar_url,'rating',mp.rating_before,'score',coalesce((select sum(points) from public.match_answers a join public.match_questions q on q.match_id=a.match_id and q.question_index=a.question_index where a.match_id=m.id and a.user_id=p.id and q.revealed_at is not null),0),
+ 'rating_after',mp.rating_after,'xp_gained',mp.xp_gained,'result',mp.result,'connected',p.is_bot or mp.heartbeat_at>now()-interval '10 seconds')) from public.match_players mp join public.profiles p on p.id=mp.user_id where mp.match_id=m.id),
+ 'question',case when mq.started_at is null then null else sj_private.safe_question(mq.snapshot)||jsonb_build_object(
+   'started_at',mq.started_at,'deadline_at',mq.deadline_at,
+   'subject_name',(select c.name from public.categories c where c.id=(mq.snapshot->>'category_id')::uuid)) end,
+ 'answered',(select coalesce(jsonb_agg(a.user_id),'[]') from public.match_answers a where a.match_id=m.id and a.question_index=m.current_question_index),
+ 'result',case when mq.revealed_at is not null then jsonb_build_object('correct_option_id',mq.snapshot->>'correct_option_id','explanation',mq.snapshot->>'explanation',
+ 'answers',(select coalesce(jsonb_agg(jsonb_build_object('user_id',a.user_id,'option_id',a.option_id,'points',a.points)),'[]') from public.match_answers a where a.match_id=m.id and a.question_index=m.current_question_index)) else null end);
+end $$;
+
+
+-- 202611210040_background_grace_and_device_lease.sql
+-- Backgrounding grace and a single active device per match.
+--
+-- 1. A phone that is backgrounded or briefly offline now has 40 seconds (was
+--    15) before the match is forfeited. The "connected" indicator still turns
+--    off after 10 seconds so the opponent sees the player is away.
+-- 2. One device owns each player's seat. A second device can only take over
+--    once the owner has missed its heartbeats for the 10-second connected
+--    window, so a stale or duplicate client cannot join a live match.
+
+create or replace function sj_private.forfeit_grace() returns interval
+language sql immutable as $$ select interval '40 seconds' $$;
+
+alter table public.match_players add column if not exists device_id text;
+
+create or replace function sj_private.claim_match_device(mid uuid, uid uuid, device text)
+returns void language plpgsql security definer set search_path='' as $$
+declare cur_device text; seen timestamptz;
+begin
+ -- Older app versions send no device id and keep the previous behaviour.
+ if device is null or length(device)>64 then return; end if;
+ select mp.device_id,mp.heartbeat_at into cur_device,seen
+ from public.match_players mp where mp.match_id=mid and mp.user_id=uid for update;
+ if not found then return; end if;
+ if cur_device is null or cur_device=device or seen<clock_timestamp()-interval '10 seconds' then
+  if cur_device is distinct from device then
+   update public.match_players set device_id=device
+   where match_id=mid and user_id=uid;
+  end if;
+ else
+  raise exception 'DEVICE_CONFLICT' using errcode='42501';
+ end if;
+end $$;
+revoke all on function sj_private.claim_match_device(uuid,uuid,text) from public,anon,authenticated;
+
+create or replace function sj_private.tick_match(mid uuid) returns void
+language plpgsql security definer set search_path='' as $$
+declare m public.matches; mq public.match_questions; bp public.bot_plans;
+        n int; oid uuid; q jsonb; d1 boolean; d2 boolean;
+        bot_at timestamptz; wake_at timestamptz;
+begin
+ select * into m from public.matches where id=mid for update skip locked;
+ if not found or m.status not in ('pending','in_progress') then return; end if;
+ select heartbeat_at<now()-sj_private.forfeit_grace() into d1
+ from public.match_players where match_id=mid and user_id=m.player1_id;
+ select heartbeat_at<now()-sj_private.forfeit_grace() into d2
+ from public.match_players where match_id=mid and user_id=m.player2_id;
+ if m.mode='bot' then d2=false; end if;
+ if d1 or d2 then
+  perform sj_private.finalize_match(mid,
+    case when d1 then m.player2_id else m.player1_id end,d1 and d2);
+  return;
+ end if;
+ select * into mq from public.match_questions
+ where match_id=mid and question_index=m.current_question_index for update;
+ if m.phase in ('countdown','result') and now()>=m.next_tick_at then
+  if m.phase='result' then
+   if not exists(select 1 from public.match_questions
+     where match_id=mid and question_index=m.current_question_index+1) then
+    perform sj_private.finalize_match(mid); return;
+   end if;
+   update public.matches set current_question_index=current_question_index+1
+   where id=mid returning * into m;
+   select * into mq from public.match_questions
+   where match_id=mid and question_index=m.current_question_index;
+  end if;
+  update public.match_questions
+  set started_at=clock_timestamp(),
+      deadline_at=clock_timestamp()+make_interval(secs=>(snapshot->>'time_limit_seconds')::int)
+  where id=mq.id returning * into mq;
+  wake_at=mq.deadline_at+interval '500 milliseconds';
+  if m.mode='bot' then
+   select * into bp from public.bot_plans
+   where match_id=mid and question_index=m.current_question_index;
+   if bp.response_ms<(mq.snapshot->>'time_limit_seconds')::int*1000 then
+    bot_at=mq.started_at+make_interval(secs=>bp.response_ms::numeric/1000);
+    wake_at=least(wake_at,bot_at);
+   end if;
+  end if;
+  update public.matches set status='in_progress',phase='question',next_tick_at=wake_at
+  where id=mid;
+  perform sj_private.emit(mid,'question_start',
+   sj_private.safe_question(mq.snapshot)||jsonb_build_object(
+    'started_at',mq.started_at,'deadline_at',mq.deadline_at,
+    'question_index',mq.question_index));
+  return;
+ end if;
+ if m.phase<>'question' then return; end if;
+ q=mq.snapshot;
+ if m.mode='bot' then
+  select * into bp from public.bot_plans
+  where match_id=mid and question_index=m.current_question_index;
+  if bp.response_ms<(q->>'time_limit_seconds')::int*1000
+     and clock_timestamp()>=mq.started_at+make_interval(secs=>bp.response_ms::numeric/1000)
+     and clock_timestamp()<mq.deadline_at then
+   select (value->>'id')::uuid into oid from jsonb_array_elements(q->'options')
+   where ((value->>'id'=q->>'correct_option_id')=bp.will_be_correct)
+   order by random() limit 1;
+   insert into public.match_answers(match_id,question_index,user_id,option_id,
+     is_correct,response_ms,points)
+   values(mid,m.current_question_index,m.player2_id,oid,bp.will_be_correct,
+     bp.response_ms,case when m.rules_version=2 then
+       sj_private.battle_score(bp.will_be_correct,bp.response_ms,
+         (q->>'time_limit_seconds')::int)
+      else sj_private.score(bp.will_be_correct,bp.response_ms,
+         (q->>'time_limit_seconds')::int,
+         m.current_question_index=(select max(question_index)
+           from public.match_questions where match_id=mid)) end)
+   on conflict(match_id,question_index,user_id) do nothing;
+  end if;
+ end if;
+ select count(*) into n from public.match_answers
+ where match_id=mid and question_index=m.current_question_index;
+ if n=2 or now()>mq.deadline_at+interval '500 milliseconds' then
+  update public.match_questions set revealed_at=now() where id=mq.id;
+  update public.matches set phase='result',next_tick_at=now()+interval '2 seconds'
+  where id=mid;
+  perform sj_private.emit(mid,'question_result',
+    jsonb_build_object('question_index',mq.question_index));
+ else
+  -- submit_answer also invokes tick_match before the bot's scheduled time.
+  -- Keep that wake-up until the bot answers; then wait for the deadline.
+  wake_at=mq.deadline_at+interval '500 milliseconds';
+  if m.mode='bot' and bp.response_ms<(q->>'time_limit_seconds')::int*1000
+     and not exists(select 1 from public.match_answers a
+       where a.match_id=mid and a.question_index=m.current_question_index
+         and a.user_id=m.player2_id) then
+   wake_at=least(wake_at,
+     mq.started_at+make_interval(secs=>bp.response_ms::numeric/1000));
+  end if;
+  update public.matches set next_tick_at=wake_at
+  where id=mid and next_tick_at is distinct from wake_at;
+ end if;
+end $$;
+
+create or replace function sj_private.tick_all() returns void
+language plpgsql security definer set search_path='' as $$
+declare due record; tick_started_at timestamptz=clock_timestamp();
+begin
+ -- Cron may launch another tick while the previous one is still running.
+ -- A skipped run is safe: due work remains due for the next second.
+ if not pg_try_advisory_xact_lock(hashtext('sj_match_engine_tick')) then return; end if;
+ for due in
+  select id from (
+   select id,next_tick_at as wake_at from public.matches
+   where status in ('pending','in_progress') and next_tick_at<=tick_started_at
+   union all
+   select m.id,
+     least(p1.heartbeat_at,
+       case when m.mode='live' then p2.heartbeat_at else p1.heartbeat_at end)
+       +sj_private.forfeit_grace() as wake_at
+   from public.matches m
+   join public.match_players p1 on p1.match_id=m.id
+     and p1.user_id=m.player1_id
+   join public.match_players p2 on p2.match_id=m.id
+     and p2.user_id=m.player2_id
+   where m.status in ('pending','in_progress')
+     and (p1.heartbeat_at<tick_started_at-sj_private.forfeit_grace()
+       or (m.mode='live' and
+         p2.heartbeat_at<tick_started_at-sj_private.forfeit_grace()))
+  ) pending group by id order by min(wake_at)
+ loop
+  begin
+   perform sj_private.tick_match(due.id);
+  exception when deadlock_detected or serialization_failure then
+   -- The failed match subtransaction rolls back; its due timestamp remains
+   -- eligible for the next cron pass instead of losing the event.
+   null;
+  when others then
+   -- A transient broadcast/database failure also leaves the match due.
+   -- Continue other matches and let the next second retry this one.
+   raise warning 'MATCH_TICK_RETRY match=% state=%',due.id,sqlstate;
+  end;
+ end loop;
+ delete from public.matchmaking_queue where joined_at<now()-interval '60 seconds';
+end $$;
+
+-- Public RPCs gain an optional device id. The reviewed bodies are carried over
+-- unchanged into private cores; the public wrappers only claim the device seat.
+create or replace function sj_private.get_match_state_core(match_id uuid) returns jsonb language plpgsql security definer set search_path='' as $$
+declare uid uuid=sj_private.require_player(); m public.matches; mq public.match_questions;
+begin
+ select * into m from public.matches where id=match_id and (player1_id=uid or player2_id=uid);
+ if not found then raise exception 'MATCH_NOT_FOUND' using errcode='42501'; end if;
+ update public.match_players set heartbeat_at=now() where match_players.match_id=get_match_state_core.match_id and user_id=uid;
+ select * into mq from public.match_questions where match_questions.match_id=get_match_state_core.match_id and question_index=m.current_question_index;
+ return jsonb_build_object('match_id',m.id,'status',m.status,'rules_version',m.rules_version,'phase',m.phase,'mode',m.mode,'question_index',m.current_question_index,
+ 'question_count',(select count(*) from public.match_questions q where q.match_id=m.id),'server_now',clock_timestamp(),'starts_at',m.started_at,
+ 'label_bots',coalesce((select value from public.app_settings where key='label_bots'),'true'::jsonb),
+ 'players',(select jsonb_agg(jsonb_build_object('id',p.id,'full_name',p.full_name,'level',p.level,'avatar_url',p.avatar_url,'rating',mp.rating_before,'score',coalesce((select sum(points) from public.match_answers a join public.match_questions q on q.match_id=a.match_id and q.question_index=a.question_index where a.match_id=m.id and a.user_id=p.id and q.revealed_at is not null),0),
+ 'rating_after',mp.rating_after,'xp_gained',mp.xp_gained,'result',mp.result,'connected',p.is_bot or mp.heartbeat_at>now()-interval '10 seconds')) from public.match_players mp join public.profiles p on p.id=mp.user_id where mp.match_id=m.id),
+ 'question',case when mq.started_at is null then null else sj_private.safe_question(mq.snapshot)||jsonb_build_object(
+   'started_at',mq.started_at,'deadline_at',mq.deadline_at,
+   'subject_name',(select c.name from public.categories c where c.id=(mq.snapshot->>'category_id')::uuid)) end,
+ 'answered',(select coalesce(jsonb_agg(a.user_id),'[]') from public.match_answers a where a.match_id=m.id and a.question_index=m.current_question_index),
+ 'result',case when mq.revealed_at is not null then jsonb_build_object('correct_option_id',mq.snapshot->>'correct_option_id','explanation',mq.snapshot->>'explanation',
+ 'answers',(select coalesce(jsonb_agg(jsonb_build_object('user_id',a.user_id,'option_id',a.option_id,'points',a.points)),'[]') from public.match_answers a where a.match_id=m.id and a.question_index=m.current_question_index)) else null end);
+end $$;
+
+create or replace function sj_private.submit_answer_core(match_id uuid, question_index int, option_id uuid) returns jsonb language plpgsql security definer set search_path='' as $$
+declare uid uuid=sj_private.require_player(); m public.matches; mq public.match_questions; elapsed int; correct boolean; points numeric;
+begin
+ perform sj_private.rate_limit('answer',120);
+ select * into m from public.matches where id=match_id and (player1_id=uid or player2_id=uid) for update;
+ if not found then raise exception 'MATCH_NOT_FOUND' using errcode='42501'; end if;
+ if exists(select 1 from public.match_answers a where a.match_id=submit_answer_core.match_id and a.question_index=submit_answer_core.question_index and a.user_id=uid) then return jsonb_build_object('accepted',true); end if;
+ select * into mq from public.match_questions where match_questions.match_id=submit_answer_core.match_id and match_questions.question_index=submit_answer_core.question_index;
+ if m.status<>'in_progress' or m.phase<>'question' or m.current_question_index<>question_index or clock_timestamp()>mq.deadline_at+interval '500 milliseconds' then raise exception 'TIME_UP'; end if;
+ if not exists(select 1 from jsonb_array_elements(mq.snapshot->'options') where value->>'id'=option_id::text) then raise exception 'INVALID_OPTION'; end if;
+ elapsed=greatest(0,floor(extract(epoch from(clock_timestamp()-mq.started_at))*1000)::int);
+ correct=option_id::text=mq.snapshot->>'correct_option_id';
+ points=case when m.rules_version=2 then sj_private.battle_score(correct,elapsed,(mq.snapshot->>'time_limit_seconds')::int) else sj_private.score(correct,elapsed,(mq.snapshot->>'time_limit_seconds')::int,question_index=(select max(q.question_index) from public.match_questions q where q.match_id=submit_answer_core.match_id)) end;
+ insert into public.match_answers(match_id,question_index,user_id,option_id,is_correct,response_ms,points) values(match_id,question_index,uid,option_id,correct,elapsed,points);
+ perform sj_private.emit(match_id,'opponent_answered',jsonb_build_object('user_id',uid,'question_index',question_index));
+ perform sj_private.tick_match(match_id);
+ return jsonb_build_object('accepted',true);
+end $$;
+
+create or replace function sj_private.heartbeat_match_core(match_id uuid) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare uid uuid=sj_private.require_player(); m public.matches;
+        rival uuid; connected boolean; answered_count int;
+begin
+ select * into m from public.matches
+ where id=heartbeat_match_core.match_id and (player1_id=uid or player2_id=uid);
+ if not found then raise exception 'MATCH_NOT_FOUND' using errcode='42501'; end if;
+ if m.status in ('pending','in_progress') then
+  update public.match_players set heartbeat_at=clock_timestamp()
+  where match_players.match_id=m.id and user_id=uid;
+ end if;
+ rival=case when m.player1_id=uid then m.player2_id else m.player1_id end;
+ select (m.mode='bot' and rival=m.player2_id)
+   or mp.heartbeat_at>clock_timestamp()-interval '10 seconds'
+ into connected from public.match_players mp
+ where mp.match_id=m.id and mp.user_id=rival;
+ select count(*) into answered_count from public.match_answers a
+ where a.match_id=m.id and a.question_index=m.current_question_index;
+ return jsonb_build_object('status',m.status,'phase',m.phase,
+  'question_index',m.current_question_index,'answered_count',answered_count,
+  'opponent_connected',connected,'server_now',clock_timestamp());
+end $$;
+
+drop function public.get_match_state(uuid);
+drop function public.submit_answer(uuid,int,uuid);
+drop function public.heartbeat_match(uuid);
+revoke all on function sj_private.get_match_state_core(uuid),
+  sj_private.submit_answer_core(uuid,int,uuid),
+  sj_private.heartbeat_match_core(uuid) from public,anon,authenticated;
+
+create function public.get_match_state(match_id uuid, device_id text default null)
+returns jsonb language plpgsql security definer set search_path='' as $$
+begin
+ perform sj_private.claim_match_device(match_id,sj_private.require_player(),device_id);
+ return sj_private.get_match_state_core(match_id);
+end $$;
+
+create function public.submit_answer(match_id uuid, question_index int, option_id uuid,
+  device_id text default null)
+returns jsonb language plpgsql security definer set search_path='' as $$
+begin
+ perform sj_private.claim_match_device(match_id,sj_private.require_player(),device_id);
+ return sj_private.submit_answer_core(match_id,question_index,option_id);
+end $$;
+
+create function public.heartbeat_match(match_id uuid, device_id text default null)
+returns jsonb language plpgsql security definer set search_path='' as $$
+begin
+ perform sj_private.claim_match_device(match_id,sj_private.require_player(),device_id);
+ return sj_private.heartbeat_match_core(match_id);
+end $$;
+
+revoke all on function public.get_match_state(uuid,text),
+  public.submit_answer(uuid,int,uuid,text),
+  public.heartbeat_match(uuid,text) from public,anon;
+grant execute on function public.get_match_state(uuid,text),
+  public.submit_answer(uuid,int,uuid,text),
+  public.heartbeat_match(uuid,text) to authenticated;
+
+
+-- 202611210041_matchmaking_race_fix.sql
+-- Players who start a battle at the same moment must still meet.
+--
+-- 1. Joins now take turns on one short lock, so the later join always sees the
+--    earlier one's committed queue row.
+-- 2. The one-second match ticker also pairs players who are already waiting, so
+--    a missed pairing is fixed within a second instead of ending in a bot match,
+--    and the widening rating window works for players who keep waiting.
+
+create or replace function sj_private.pair_waiting() returns int
+language plpgsql security definer set search_path='' as $$
+declare a public.matchmaking_queue; b public.matchmaking_queue; paired int=0;
+begin
+ -- Joins hold this lock briefly; the ticker never waits for it.
+ if not pg_try_advisory_xact_lock(hashtext('sj_matchmaking_pool')) then return 0; end if;
+ for a in
+  select * from public.matchmaking_queue
+  where joined_at<clock_timestamp()-interval '700 milliseconds'
+    and joined_at>now()-interval '60 seconds'
+  order by joined_at
+ loop
+  -- An earlier pairing in this pass may already have taken this player.
+  continue when not exists(select 1 from public.matchmaking_queue where user_id=a.user_id);
+  select * into b from public.matchmaking_queue q
+  where q.user_id<>a.user_id and q.category_id is not distinct from a.category_id
+    and (q.subtopic_id is not distinct from a.subtopic_id
+      or least(q.joined_at,a.joined_at)<now()-interval '8 seconds')
+    and q.joined_at>now()-interval '60 seconds'
+    and abs(q.rating-a.rating)<=100+100*floor(extract(epoch from
+      (now()-least(q.joined_at,a.joined_at)))/5)
+  order by abs(q.rating-a.rating),q.joined_at for update skip locked limit 1;
+  if found then
+   perform sj_private.new_match(a.user_id,b.user_id,a.category_id,
+    case when a.subtopic_id is not distinct from b.subtopic_id
+      then a.subtopic_id else null end,'live');
+   paired=paired+1;
+  end if;
+ end loop;
+ return paired;
+end $$;
+revoke all on function sj_private.pair_waiting() from public,anon,authenticated;
+
+create or replace function public.join_matchmaking(
+ category_id uuid default null, subtopic_id uuid default null) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare uid uuid=sj_private.require_player(); myrating int;
+        opponent public.matchmaking_queue; mine public.matchmaking_queue; mid uuid;
+begin
+ perform sj_private.rate_limit('join',30);
+ perform pg_advisory_xact_lock(hashtext('sj_matchmaking_user_'||uid::text));
+ select id into mid from public.matches
+ where (player1_id=uid or player2_id=uid)
+   and status in ('pending','in_progress') limit 1;
+ if mid is not null then return jsonb_build_object('match_id',mid); end if;
+ if not sj_private.battle_pool_ready() then raise exception 'NOT_ENOUGH_QUESTIONS'; end if;
+ -- One shared lock makes joins take turns, so a join always sees the queue row
+ -- of one that finished just before it. Without it, two players pressing Start
+ -- at nearly the same instant each miss the other's uncommitted row.
+ perform pg_advisory_xact_lock(hashtext('sj_matchmaking_pool'));
+ select rating into myrating from public.profiles where id=uid;
+ insert into public.matchmaking_queue(user_id,category_id,subtopic_id,rating)
+ values(uid,null,null,myrating) on conflict(user_id) do nothing;
+ select * into mine from public.matchmaking_queue where user_id=uid for update;
+ if not found then
+  -- Another request may have matched and removed this queue row while this
+  -- call waited on its lock. Return that match rather than a null timestamp.
+  select id into mid from public.matches
+  where (player1_id=uid or player2_id=uid)
+    and status in ('pending','in_progress') limit 1;
+  if mid is not null then return jsonb_build_object('match_id',mid); end if;
+  insert into public.matchmaking_queue(user_id,category_id,subtopic_id,rating)
+  values(uid,null,null,myrating) on conflict(user_id) do nothing;
+  select * into mine from public.matchmaking_queue where user_id=uid for update;
+ end if;
+ select * into opponent from public.matchmaking_queue q
+ where q.user_id<>uid and q.category_id is not distinct from mine.category_id
+   and (q.subtopic_id is not distinct from mine.subtopic_id
+     or least(q.joined_at,mine.joined_at)<now()-interval '8 seconds')
+   and q.joined_at>now()-interval '60 seconds'
+   and abs(q.rating-myrating)<=100+100*floor(extract(epoch from
+     (now()-least(q.joined_at,mine.joined_at)))/5)
+ order by abs(q.rating-myrating),q.joined_at for update skip locked limit 1;
+ if found then
+  mid=sj_private.new_match(uid,opponent.user_id,mine.category_id,
+   case when mine.subtopic_id is not distinct from opponent.subtopic_id
+     then mine.subtopic_id else null end,'live');
+ end if;
+ return jsonb_build_object('match_id',mid,'joined_at',mine.joined_at,
+  'server_now',clock_timestamp(),
+  'search_timeout_seconds',coalesce((select value from public.app_settings
+    where key='search_timeout_seconds'),'10'::jsonb));
+end $$;
+
+create or replace function sj_private.tick_all() returns void
+language plpgsql security definer set search_path='' as $$
+declare due record; tick_started_at timestamptz=clock_timestamp();
+begin
+ -- Cron may launch another tick while the previous one is still running.
+ -- A skipped run is safe: due work remains due for the next second.
+ if not pg_try_advisory_xact_lock(hashtext('sj_match_engine_tick')) then return; end if;
+ for due in
+  select id from (
+   select id,next_tick_at as wake_at from public.matches
+   where status in ('pending','in_progress') and next_tick_at<=tick_started_at
+   union all
+   select m.id,
+     least(p1.heartbeat_at,
+       case when m.mode='live' then p2.heartbeat_at else p1.heartbeat_at end)
+       +sj_private.forfeit_grace() as wake_at
+   from public.matches m
+   join public.match_players p1 on p1.match_id=m.id
+     and p1.user_id=m.player1_id
+   join public.match_players p2 on p2.match_id=m.id
+     and p2.user_id=m.player2_id
+   where m.status in ('pending','in_progress')
+     and (p1.heartbeat_at<tick_started_at-sj_private.forfeit_grace()
+       or (m.mode='live' and
+         p2.heartbeat_at<tick_started_at-sj_private.forfeit_grace()))
+  ) pending group by id order by min(wake_at)
+ loop
+  begin
+   perform sj_private.tick_match(due.id);
+  exception when deadlock_detected or serialization_failure then
+   -- The failed match subtransaction rolls back; its due timestamp remains
+   -- eligible for the next cron pass instead of losing the event.
+   null;
+  when others then
+   -- A transient broadcast/database failure also leaves the match due.
+   -- Continue other matches and let the next second retry this one.
+   raise warning 'MATCH_TICK_RETRY match=% state=%',due.id,sqlstate;
+  end;
+ end loop;
+ begin
+  perform sj_private.pair_waiting();
+ exception when others then
+  raise warning 'PAIR_WAITING_RETRY state=%',sqlstate;
+ end;
+ delete from public.matchmaking_queue where joined_at<now()-interval '60 seconds';
+end $$;
+
+
 -- Seed
 -- Development seed: accounts, settings and badges only. Question catalog comes from migrations; questions are added by staff.
 

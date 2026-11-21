@@ -102,3 +102,15 @@ Use separate projects/configs for staging and production. Review [BUILD_STATUS.m
 ## Player pictures (upgrading an existing project)
 
 If the project was installed through migration 009, run [the player portrait migration](../supabase/migrations/202611080010_player_portraits.sql) once in the SQL Editor. Fresh installations use the combined setup as usual. Gallery thumbnails are stored privately in Postgres and require no Storage bucket, anonymous policies or service key. No OAuth settings change.
+
+## Release signing (Android)
+
+Create an upload keystore once and keep it outside git:
+
+```bash
+keytool -genkey -v -keystore ~/sj-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+Then create `android/key.properties` (git-ignored) with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`.
+`flutter build appbundle --release` signs with it. Without that file the build falls back to debug signing and must not be published.
+Register the release SHA-1 as an Android OAuth client in Google Cloud, or native sign-in fails in the release build.

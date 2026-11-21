@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 
 const exec = promisify(execFile);
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const psql = process.env.PSQL_PATH ?? 'C:/Program Files/PostgreSQL/18/bin/psql.exe';
+const psql = process.env.PSQL_PATH ?? (process.platform === 'win32' ? 'C:/Program Files/PostgreSQL/18/bin/psql.exe' : 'psql');
 const port = process.env.PGPORT ?? '55432';
 const user = process.env.PGUSER ?? process.env.USERNAME ?? 'USER';
 const database = process.env.PGDATABASE ?? 'postgres';

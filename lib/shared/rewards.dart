@@ -1,6 +1,6 @@
 import 'trophy.dart';
 import 'arena_motion.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../core/theme.dart';
 import '../features/profile/domain/rank_tier.dart';
 

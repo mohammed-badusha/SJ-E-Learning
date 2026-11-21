@@ -3,7 +3,7 @@ import '../domain/match_heartbeat.dart';
 import 'duel_intro.dart';
 import '../../../shared/arena_motion.dart';
 import '../../../shared/player_avatar.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -37,7 +37,9 @@ class _BattleState extends ConsumerState<BattleScreen>
   int previousIndex = -1;
   final roundsScroll = ScrollController();
   double remaining = 0;
-  Duration offset = Duration.zero;
+  final clock = ClockSync();
+  Duration get offset => clock.offset;
+  PendingAnswer? pending;
   @override
   void initState() {
     super.initState();
@@ -54,9 +56,12 @@ class _BattleState extends ConsumerState<BattleScreen>
       'opponent_answered',
       'match_end',
     ]) {
-      channel!.onBroadcast(event: event, callback: (_) {
-        if (mounted && active) unawaited(refresh());
-      });
+      channel!.onBroadcast(
+        event: event,
+        callback: (_) {
+          if (mounted && active) unawaited(refresh());
+        },
+      );
     }
     channel!.subscribe((status, _) {
       if (status == RealtimeSubscribeStatus.subscribed && mounted && active) {
@@ -65,7 +70,7 @@ class _BattleState extends ConsumerState<BattleScreen>
       }
     });
     refresh();
-    polling = Timer.periodic(const Duration(seconds: 2), (_) {
+    polling = Timer.periodic(matchHeartbeatInterval, (_) {
       if (active) unawaited(heartbeat());
     });
     ticker = Timer.periodic(const Duration(milliseconds: 150), (_) {
@@ -100,8 +105,13 @@ class _BattleState extends ConsumerState<BattleScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    active = state == AppLifecycleState.resumed;
-    if (active) unawaited(refresh());
+    // `inactive` is a notification shade, permission sheet or app-switcher
+    // peek, so the lease keeps beating. Only a real background pause stops it.
+    final wasActive = active;
+    active =
+        state == AppLifecycleState.resumed ||
+        state == AppLifecycleState.inactive;
+    if (active && !wasActive) unawaited(refresh());
   }
 
   Future<void> heartbeat() async {
@@ -117,21 +127,21 @@ class _BattleState extends ConsumerState<BattleScreen>
     try {
       final status = await repo.rpc('heartbeat_match', {
         'match_id': widget.matchId,
+        'device_id': matchDeviceId,
       });
       if (!mounted || !active) return;
-      offset = DateTime.parse(status['server_now']).difference(
-        sent.add(
-          Duration(
-            milliseconds: DateTime.now().difference(sent).inMilliseconds ~/ 2,
-          ),
-        ),
-      );
+      clock.sample(sent, DateTime.now(), DateTime.parse(status['server_now']));
+      unawaited(resendPending());
       if (matchHeartbeatNeedsRefresh(status, data, repo.session.profile!.id)) {
         await refresh();
       }
-    } catch (_) {
-      // A full-state read also sends a heartbeat and works with older servers.
-      if (mounted && active) await refresh();
+    } catch (e) {
+      if (isDeviceConflict(e)) {
+        if (mounted) setState(() => error = deviceConflictMessage);
+      } else if (mounted && active) {
+        // A full-state read also sends a heartbeat and works with older servers.
+        await refresh();
+      }
     } finally {
       heartbeatBusy = false;
     }
@@ -148,15 +158,10 @@ class _BattleState extends ConsumerState<BattleScreen>
     try {
       final next = await repo.rpc('get_match_state', {
         'match_id': widget.matchId,
+        'device_id': matchDeviceId,
       });
       if (!mounted) return;
-      offset = DateTime.parse(next['server_now']).difference(
-        sent.add(
-          Duration(
-            milliseconds: DateTime.now().difference(sent).inMilliseconds ~/ 2,
-          ),
-        ),
-      );
+      clock.sample(sent, DateTime.now(), DateTime.parse(next['server_now']));
       final nextIndex = next['question_index'] as int;
       final cuePrefix = 'battle:${widget.matchId}:$nextIndex';
       if (next['phase'] == 'countdown') {
@@ -223,7 +228,10 @@ class _BattleState extends ConsumerState<BattleScreen>
             .cast<Map>()
             .where((a) => a['user_id'] == repo.session.profile!.id)
             .firstOrNull;
-        if (yours?['option_id'] is String) selected = yours!['option_id'];
+        if (yours?['option_id'] is String) {
+          selected = yours!['option_id'];
+          pending = null;
+        }
       }
       setState(() {
         data = next;
@@ -239,11 +247,12 @@ class _BattleState extends ConsumerState<BattleScreen>
         }
         error = null;
       });
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         setState(
-          () => error =
-              'Connection lost. The round keeps running on the server. Reconnecting…',
+          () => error = isDeviceConflict(e)
+              ? deviceConflictMessage
+              : 'Connection lost. The round keeps running on the server. Reconnecting…',
         );
       }
     } finally {
@@ -259,33 +268,87 @@ class _BattleState extends ConsumerState<BattleScreen>
     }
   }
 
+  static const deviceConflictMessage =
+      'This match is open on another device. Close it there to continue here.';
+
   Future<void> answer(String id) async {
     if (selected != null || submitting) return;
+    final index = data!['question_index'] as int;
     setState(() {
       selected = id;
       submitting = true;
+      pending = PendingAnswer(index, id);
     });
     if (repo.session.haptics) unawaited(HapticFeedback.selectionClick());
     audio.play(GameCue.select);
     try {
-      await repo.rpc('submit_answer', {
-        'match_id': widget.matchId,
-        'question_index': data!['question_index'],
-        'option_id': id,
-      });
-      await refresh();
-    } catch (e) {
-      if (mounted) {
-        setState(() => selected = null);
-        showMessage(
-          context,
-          e.toString().contains('TIME_UP')
-              ? 'Time’s up.'
-              : 'Answer not confirmed. Tap again to retry safely.',
-        );
-      }
+      await sendAnswer(pending!);
     } finally {
       if (mounted) setState(() => submitting = false);
+    }
+  }
+
+  /// Sends the tapped answer, retrying once straight away. If the network is
+  /// still down the answer stays selected and is resent by the next heartbeat,
+  /// so it is never silently dropped while the round is open.
+  Future<void> sendAnswer(PendingAnswer answer) async {
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        await repo.rpc('submit_answer', {
+          'match_id': widget.matchId,
+          'question_index': answer.questionIndex,
+          'option_id': answer.optionId,
+          'device_id': matchDeviceId,
+        });
+        if (pending == answer) pending = null;
+        if (mounted) await refresh();
+        return;
+      } catch (e) {
+        if (answerIsFinal(e)) {
+          if (pending == answer) pending = null;
+          if (mounted) {
+            setState(() => selected = null);
+            showMessage(
+              context,
+              e.toString().contains('TIME_UP')
+                  ? 'Time’s up.'
+                  : 'Answer could not be accepted.',
+            );
+          }
+          return;
+        }
+        if (isDeviceConflict(e)) {
+          if (mounted) setState(() => error = deviceConflictMessage);
+          return;
+        }
+        if (attempt == 0) {
+          await Future<void>.delayed(const Duration(milliseconds: 400));
+        }
+      }
+    }
+    if (mounted) {
+      setState(
+        () => error =
+            'Connection lost. Your answer is saved and will be sent '
+            'as soon as you are back online.',
+      );
+    }
+  }
+
+  /// Called after any successful server contact: resends an unconfirmed answer
+  /// while its round is still the current one.
+  Future<void> resendPending() async {
+    final answer = pending;
+    if (answer == null || submitting || !mounted) return;
+    if (data?['question_index'] != answer.questionIndex) {
+      pending = null;
+      return;
+    }
+    submitting = true;
+    try {
+      await sendAnswer(answer);
+    } finally {
+      submitting = false;
     }
   }
 
