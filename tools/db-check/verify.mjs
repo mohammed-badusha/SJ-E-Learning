@@ -2,9 +2,12 @@ import { PGlite } from '@electric-sql/pglite';
 import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
+import {openHostedHarness} from './hosted-harness.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
-const db=new PGlite();
-await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
+const hosted=process.env.SJ_DISPOSABLE_SUPABASE_CONFIG;
+const db=hosted?await openHostedHarness(hosted,{observeBroadcasts:true}):new PGlite();
+try {
+if(!hosted) await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
 create schema auth; create schema realtime;
 create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}',raw_app_meta_data jsonb default '{}');
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
@@ -13,12 +16,12 @@ create table realtime.messages(id int,topic text); alter table realtime.messages
 create function realtime.topic() returns text language sql stable as $$ select current_setting('realtime.topic',true) $$;
 create table realtime.sent(topic text,event text,payload jsonb);
 create function realtime.send(payload jsonb,event text,topic text,private boolean) returns void language sql as $$ insert into realtime.sent values(topic,event,payload) $$;`);
-for(const f of (await readdir(root+'supabase/migrations')).sort()) {
+if(!hosted) for(const f of (await readdir(root+'supabase/migrations')).sort()) {
  if(f.includes('scheduler')) continue; // pg_cron needs the actual Supabase server; never mock its execution.
  try { await db.exec(await readFile(root+'supabase/migrations/'+f,'utf8')); console.log('Migration OK:',f); }
  catch(e) {console.error('MIGRATION FAILED:',f,e.message); process.exit(1);}
 }
-try { await db.exec(await readFile(root+'supabase/seed.sql','utf8')); } catch(e) {console.error('SEED FAILED:',e.message);process.exit(1);}
+if(!hosted) try { await db.exec(await readFile(root+'supabase/seed.sql','utf8')); } catch(e) {console.error('SEED FAILED:',e.message);process.exit(1);}
 console.log('Seed OK');
 assert.equal((await db.query('select count(*)::int n from public.questions')).rows[0].n,0,'fresh installations must have an empty question bank');
 assert.deepEqual((await db.query("select c.slug,count(*)::int n from public.subtopics s join public.categories c on c.id=s.category_id group by c.slug order by c.slug")).rows,
@@ -43,7 +46,7 @@ const ids=['11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-22222
 const googlePicture='https://lh3.googleusercontent.com/a/test-avatar';
 for(let i=0;i<ids.length;i++) await db.query(`insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data) values($1,$2,now(),'{"provider":"google"}',$3)`,[ids[i],i===2?'badushamc312@gmail.com':`student${i}@example.com`,i===3?{picture:googlePicture}:{}]);
 let tests=0;
-async function test(name,fn) { try {await fn(); console.log('PASS',name);tests++;} catch(e) {console.error('FAIL',name,e.message, e.where ?? '');process.exit(1);} }
+async function test(name,fn) { try {await fn(); console.log('PASS',name);tests++;} catch(e) {console.error('FAIL',name,e.message, e.where ?? '');throw e;} }
 async function asUser(i,fn) {
  await db.exec(`set role authenticated; set request.jwt.claim.sub='${ids[i]}';`);
  let failure;
@@ -1019,6 +1022,8 @@ await test('Waiting players are paired by the ticker, including across a rating 
  await q("update public.matchmaking_queue set joined_at=now()-interval '11 seconds'");
  assert.equal((await q('select sj_private.pair_waiting() n'))[0].n,1,'the rating window widens while waiting');
 });
+const {verifyBatchMatches}=await import('./batch_match.mjs');
+await verifyBatchMatches({test,q,ids,asUser,rejects,assert});
 await test('Every public table has RLS enabled',async()=>assert.equal((await q("select count(*)::int n from pg_tables where schemaname='public' and not rowsecurity"))[0].n,0));
-console.log(`\n${tests} database checks passed. Supabase Auth/Realtime/Cron integration still requires a real Supabase deployment.`);
-await db.close();
+console.log(`\n${tests} database checks passed (${hosted?'real disposable Supabase':'local PostgreSQL harness'}).`);
+} finally { await db.close(); }

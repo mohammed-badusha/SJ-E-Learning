@@ -1,4 +1,7 @@
+-- Bootstrap retirement, 2026-11-23: Retire the historical Google-avatar backfill. NULL is a supported initials choice; retain new-user photo handling and portrait APIs.
+-- See supabase/baseline/retired-operations.json. No production SQL is implied.
 begin;
+
 
 -- Google may provide its picture under either metadata key. Keep existing
 -- learner-selected pictures when filling gaps on older profiles.
@@ -10,12 +13,6 @@ begin
  return new;
 end $$;
 
-update public.profiles p
-set avatar_url=coalesce(nullif(u.raw_user_meta_data->>'avatar_url',''),nullif(u.raw_user_meta_data->>'picture',''))
-from auth.users u
-where p.auth_user_id=u.id and p.avatar_url is null
-  and coalesce(nullif(u.raw_user_meta_data->>'avatar_url',''),nullif(u.raw_user_meta_data->>'picture',''))
-    like 'https://%.googleusercontent.com/%';
 
 -- Gallery thumbnails remain private table data, but any signed-in learner can
 -- fetch the current picture of another player. Old match_id callers still work.
@@ -29,6 +26,7 @@ returns text language sql stable security definer set search_path='' as $$
    and p.deleted_at is null
    and auth.uid() is not null
 $$;
+
 
 -- A match participant receives the same picture reference for Google,
 -- gallery, preset and bot avatars. Answer visibility rules stay unchanged.
@@ -49,6 +47,7 @@ begin
  'result',case when mq.revealed_at is not null then jsonb_build_object('correct_option_id',mq.snapshot->>'correct_option_id','explanation',mq.snapshot->>'explanation',
  'answers',(select coalesce(jsonb_agg(jsonb_build_object('user_id',a.user_id,'option_id',a.option_id,'points',a.points)),'[]') from public.match_answers a where a.match_id=m.id and a.question_index=m.current_question_index)) else null end);
 end $$;
+
 
 create or replace function sj_private.match_player_report(mid uuid, participant uuid) returns jsonb
 language sql stable security definer set search_path='' as $$
@@ -76,6 +75,7 @@ language sql stable security definer set search_path='' as $$
  where mp.match_id=mid and mp.user_id=participant
 $$;
 
+
 create or replace function public.get_leaderboard(type text default 'all_time', category_id uuid default null, result_limit int default 100) returns jsonb language plpgsql security definer set search_path='' as $$
 declare uid uuid=sj_private.require_player(); rows jsonb;
 begin
@@ -93,6 +93,7 @@ begin
  ) select coalesce(jsonb_agg(to_jsonb(r) order by rank,id),'[]') into rows from ranked r where rank<=least(greatest(result_limit,1),100) or id=uid;
  return jsonb_build_object('rows',rows);
 end $$;
+
 
 create or replace function public.get_history_page(before_at timestamptz default null, before_id uuid default null)
 returns jsonb language plpgsql stable security definer set search_path='' as $$
@@ -115,6 +116,7 @@ begin
  order by played_at desc,id desc limit 30) r));
 end $$;
 
+
 create or replace function public.admin_user_page(search text default '', after_id uuid default null)
 returns jsonb language plpgsql stable security definer set search_path='' as $$
 begin
@@ -128,5 +130,6 @@ begin
    order by p.id limit 100
  ) u));
 end $$;
+
 
 commit;

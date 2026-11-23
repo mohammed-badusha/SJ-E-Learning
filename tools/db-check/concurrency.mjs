@@ -41,6 +41,9 @@ create function realtime.send(payload jsonb,event text,topic text,private boolea
 `;
 for (const name of (await readdir(join(root, 'supabase/migrations'))).sort()) {
   if (name.includes('scheduler')) continue;
+  // Compare the pre-batch implementation in a separate disposable database.
+  if (process.env.LOAD_BASELINE_BATCH === '1' &&
+      ['202611230042_batch_match_questions.sql','202611230043_matchmaking_pool_recheck.sql'].includes(name)) continue;
   setup += `\n${await readFile(join(root, 'supabase/migrations', name), 'utf8')}\n`;
 }
 setup += `\n${await readFile(join(root, 'supabase/seed.sql'), 'utf8')}\n`;
@@ -103,6 +106,10 @@ assert.deepEqual(joinErrors, [], `matchmaking errors: ${joinErrors.join('; ')}`)
 assert.equal(matchFor.size, players, 'all players must find a human match');
 const matchIds = [...new Set(matchFor.values())];
 assert.equal(matchIds.length, players / 2, 'players must form distinct pairs');
+assert.equal(Number(await sql(`select count(*) from (
+ select user_id from public.match_players mp join public.matches m on m.id=mp.match_id
+ where m.status in ('pending','in_progress') group by user_id having count(*)>1
+) duplicates`)),0,'a player must never have two active matches');
 const joinMs = Math.round(performance.now() - joinStarted);
 
 await sql("update public.matches set next_tick_at=now()-interval '1 second' where status='pending'");

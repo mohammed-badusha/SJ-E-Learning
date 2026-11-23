@@ -1,57 +1,28 @@
+-- Bootstrap retirement, 2026-11-23: Obsolete topic seed was superseded by the canonical catalog. Initialize topics once in 202611110023, without a later deletion.
+-- See supabase/baseline/retired-operations.json. No production SQL is implied.
 begin;
+
 insert into public.categories(id,name,slug,icon,color_hex,sort_order) values ('668395b5-5411-5b0b-99a5-5efa80c18faf','Quantitative Aptitude','quant','calculate','#376BD6',0) on conflict(id) do nothing;
+
 insert into public.categories(id,name,slug,icon,color_hex,sort_order) values ('d2c9217b-d3a7-5a4a-9815-c33704a25aff','English','english','translate','#087E83',1) on conflict(id) do nothing;
+
 insert into public.categories(id,name,slug,icon,color_hex,sort_order) values ('09f88e78-88be-547c-9eb8-ef644b66db02','Reasoning','reasoning','psychology','#8051C5',2) on conflict(id) do nothing;
+
 insert into public.categories(id,name,slug,icon,color_hex,sort_order) values ('b53dbb09-44ec-5cfa-aea5-9b5d62fcaa65','General Awareness','general-awareness','public','#B66A13',3) on conflict(id) do nothing;
-insert into public.subtopics(id,category_id,name,topic_group) select '0c965966-8a76-5cac-bc5d-0fac4c740c9d'::uuid,id,'Percentages','Arithmetic' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select 'd8a04e6b-647a-5cfa-b2f2-2fbd91ef400d'::uuid,id,'Profit & Loss','Arithmetic' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Ratio','Arithmetic' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select '378d3bba-e539-57d4-9450-68034b1df9f7'::uuid,id,'Time & Work','Arithmetic' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Speed & Distance','Arithmetic' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'SI/CI','Arithmetic' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Averages','Arithmetic' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Number Systems','Arithmetic' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Algebra','Advanced Maths' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Geometry','Advanced Maths' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Trigonometry','Advanced Maths' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Mensuration','Advanced Maths' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Data Interpretation','Advanced Maths' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Coding-Decoding','Verbal' from public.categories where slug='reasoning' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Blood Relations','Verbal' from public.categories where slug='reasoning' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Direction','Verbal' from public.categories where slug='reasoning' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Syllogisms','Verbal' from public.categories where slug='reasoning' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Analogies','Verbal' from public.categories where slug='reasoning' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Series','Verbal' from public.categories where slug='reasoning' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Mirror Images','Non-Verbal' from public.categories where slug='reasoning' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Paper Folding','Non-Verbal' from public.categories where slug='reasoning' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Puzzles','Non-Verbal' from public.categories where slug='reasoning' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Seating Arrangements','Non-Verbal' from public.categories where slug='reasoning' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Static GK','General Awareness' from public.categories where slug='general-awareness' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'History','General Awareness' from public.categories where slug='general-awareness' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Polity','General Awareness' from public.categories where slug='general-awareness' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select 'c48ff9f3-c397-56fe-8ffd-e8af52ca6db0'::uuid,id,'Geography','General Awareness' from public.categories where slug='general-awareness' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Economics','General Awareness' from public.categories where slug='general-awareness' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Computer Awareness','General Awareness' from public.categories where slug='general-awareness' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Current Affairs','General Awareness' from public.categories where slug='general-awareness' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Physics','General Science' from public.categories where slug='general-awareness' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Chemistry','General Science' from public.categories where slug='general-awareness' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Biology','General Science' from public.categories where slug='general-awareness' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Grammar rules','English' from public.categories where slug='english' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select '15ce5c00-e6c7-57c7-90b8-666779e61e99'::uuid,id,'Vocabulary','English' from public.categories where slug='english' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Idioms & Phrases','English' from public.categories where slug='english' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'One Word Substitution','English' from public.categories where slug='english' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Synonyms/Antonyms','English' from public.categories where slug='english' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Cloze Test','English' from public.categories where slug='english' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
-insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Reading Comprehension','English' from public.categories where slug='english' on conflict(category_id,name) do update set topic_group=excluded.topic_group;
+
 
 create table public.user_preferences (
  user_id uuid primary key references public.profiles(id) on delete cascade,
  settings jsonb not null default '{}' check(jsonb_typeof(settings)='object'),
  updated_at timestamptz not null default now()
 );
+
 alter table public.user_preferences enable row level security;
+
 create policy own_preferences on public.user_preferences for select to authenticated using(user_id=auth.uid());
+
 grant select on public.user_preferences to authenticated;
+
 create function public.save_preferences(patch jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
 declare uid uuid=auth.uid(); result jsonb; k text;
 begin
@@ -72,8 +43,11 @@ begin
  do update set settings=user_preferences.settings||excluded.settings,updated_at=clock_timestamp() returning settings into result;
  return result;
 end $$;
+
 revoke all on function public.save_preferences(jsonb) from public,anon;
+
 grant execute on function public.save_preferences(jsonb) to authenticated;
+
 
 -- Lightweight invalidations: never broadcast question text, answers, or personal data.
 create function sj_private.notify_data_change() returns trigger language plpgsql security definer set search_path='' as $$
@@ -92,14 +66,17 @@ begin
  perform realtime.send(jsonb_build_object('table',TG_TABLE_NAME),'changed','data:admin',true);
  return null;
 end $$;
+
 do $$ declare t text; begin
  foreach t in array array['categories','subtopics','app_settings','battle_rounds','profiles','user_preferences','practice_attempts','daily_attempts','match_players','questions','admin_users'] loop
  execute format('create trigger data_changed after insert or update or delete on public.%I for each row execute function sj_private.notify_data_change()',t);
  end loop;
 end $$;
+
 create policy data_receive on realtime.messages for select to authenticated using(
  realtime.topic()='data:catalog' or realtime.topic()='data:user:'||auth.uid()::text or (realtime.topic()='data:admin' and public.is_admin())
 );
+
 
 create function public.get_practice_history(before_at timestamptz default null, before_id uuid default null) returns jsonb
 language plpgsql stable security definer set search_path='' as $$
@@ -110,6 +87,7 @@ begin
  where user_id=uid and completed_at is not null and (before_at is null or (started_at,id)<(before_at,before_id))
  order by started_at desc,id desc limit 30) r));
 end $$;
+
 create function public.get_practice_review(attempt_id uuid) returns jsonb language plpgsql stable security definer set search_path='' as $$
 declare uid uuid=sj_private.require_player(); a public.practice_attempts;
 begin
@@ -117,9 +95,13 @@ begin
  if not found then raise exception 'REVIEW_UNAVAILABLE'; end if;
  return jsonb_build_object('questions',(select jsonb_agg(q||coalesce(a.answers->(i::int-1),'{}') order by i) from jsonb_array_elements(a.questions) with ordinality t(q,i)));
 end $$;
+
 revoke all on function public.get_practice_history(timestamptz,uuid),public.get_practice_review(uuid) from public,anon;
+
 grant execute on function public.get_practice_history(timestamptz,uuid),public.get_practice_review(uuid) to authenticated;
+
 drop function public.start_practice(uuid,uuid,boolean);
+
 create or replace function public.start_practice(category_id uuid default null, subtopic_id uuid default null, timed boolean default true, exam_filter text default null, difficulty_filter text default null, question_count int default 10) returns jsonb language plpgsql security definer set search_path='' as $$
 declare uid uuid=sj_private.require_player(); aid uuid; qs jsonb;
 begin
@@ -131,8 +113,11 @@ begin
  'question',sj_private.safe_question(qs->0)||jsonb_build_object('deadline_at',case when timed then now()+make_interval(secs=>(qs->0->>'time_limit_seconds')::int) else null end));
 end $$;
 
+
 revoke all on function public.start_practice(uuid,uuid,boolean,text,text,int) from public,anon;
+
 grant execute on function public.start_practice(uuid,uuid,boolean,text,text,int) to authenticated;
+
 create or replace function public.admin_save_question(payload jsonb) returns uuid language plpgsql security definer set search_path='' as $$
 declare qid uuid=coalesce((payload->>'id')::uuid,gen_random_uuid()); before_data jsonb; opt jsonb; idx int=0; n int;
 begin
@@ -160,6 +145,7 @@ begin
  perform sj_private.audit('save','questions',qid::text,jsonb_build_object('before',before_data,'after',payload));
  return qid;
 end $$;
+
 create or replace function public.admin_import_questions(payload jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
 declare item jsonb; row_num int=0; category uuid; topic uuid; topic_name text; choice text; difficulty text; opts jsonb;
  fingerprint text=md5(payload::text); previous int; column_name text;
@@ -196,5 +182,7 @@ begin
  insert into sj_private.question_imports values(fingerprint,row_num);
  return jsonb_build_object('imported',row_num,'already_imported',false);
 end $$;
+
 revoke all on all functions in schema sj_private from public,anon,authenticated;
+
 commit;

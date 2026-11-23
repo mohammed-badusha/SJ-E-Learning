@@ -1,27 +1,19 @@
--- Replace the question bank and topic catalog. Historical attempts retain snapshots.
+-- Bootstrap retirement, 2026-11-23: Retire catalog deletion/replacement, history-reference nulling, report backfill, challenge changes and import-hash clearing. Retain report schema, safe canonical seeds and all functions.
+-- See supabase/baseline/retired-operations.json. No production SQL is implied.
+-- Initialize the canonical catalog while preserving all existing data.
 begin;
+
 
 -- Reports refer to removed questions; retain their original text for staff review.
 alter table public.question_reports add column if not exists question_snapshot text;
-update public.question_reports r set question_snapshot=q.question_text
-from public.questions q where q.id=r.question_id and r.question_snapshot is null;
+
 alter table public.question_reports alter column question_id drop not null;
+
 alter table public.question_reports drop constraint if exists question_reports_question_id_fkey;
+
 alter table public.question_reports add constraint question_reports_question_id_fkey
   foreign key (question_id) references public.questions(id) on delete set null;
 
-update public.match_questions set question_id=null where question_id is not null;
-update public.daily_challenge_questions set question_id=null where question_id is not null;
-update public.matchmaking_queue set subtopic_id=null where subtopic_id is not null;
--- Keep historical challenges and attempts but never offer retired snapshots anew.
-update public.daily_challenges set status='draft' where exists
-  (select 1 from public.daily_challenge_questions q where q.challenge_id=daily_challenges.id);
-delete from public.questions;
-delete from public.subtopics;
-
--- Remove unplayed scheduled challenges built from the retired question bank.
-delete from public.daily_challenges d where not exists
-  (select 1 from public.daily_attempts a where a.challenge_id=d.id);
 
 insert into public.categories(id,name,slug,icon,color_hex,sort_order) values
  ('668395b5-5411-5b0b-99a5-5efa80c18faf','Quantitative Aptitude','quant','calculate','#376BD6',0),
@@ -29,6 +21,7 @@ insert into public.categories(id,name,slug,icon,color_hex,sort_order) values
  ('b53dbb09-44ec-5cfa-aea5-9b5d62fcaa65','General Awareness','general-awareness','public','#B66A13',2),
  ('d2c9217b-d3a7-5a4a-9815-c33704a25aff','English','english','translate','#087E83',3)
 on conflict(slug) do nothing;
+
 
 insert into public.subtopics(category_id,name,sort_order)
 select c.id,t.name,t.position-1 from public.categories c
@@ -38,12 +31,15 @@ join (values
  ('general-awareness',array['Indian History','Indian Polity','Geography','Economics','Physics','Chemistry','Biology','Computer Awareness','Current Affairs','Static GK','Awards & Honours','Books & Authors','Important Days','Sports']),
  ('english',array['Vocabulary','Grammar','Comprehension','Synonyms & Antonyms','Idioms & Phrases','One Word Substitution','Sentence Correction','Fill in the Blanks','Cloze Test','Spelling Errors','Active & Passive Voice','Direct & Indirect Speech'])
 ) as catalog(slug,names) on c.slug=catalog.slug
-cross join lateral unnest(catalog.names) with ordinality as t(name,position);
+cross join lateral unnest(catalog.names) with ordinality as t(name,position)
+on conflict(category_id,name) do nothing;
+
 
 create or replace function sj_private.normalize_import_name(raw text) returns text
 language sql immutable set search_path='' as $$
   select regexp_replace(lower(coalesce(raw,'')),'[^a-z0-9]','','g')
 $$;
+
 
 create or replace function sj_private.name_distance(a text,b text) returns int
 language plpgsql immutable set search_path='' as $$
@@ -61,6 +57,7 @@ begin
  end loop;
  return previous[length(b)+1];
 end $$;
+
 
 create or replace function sj_private.resolve_import_name(raw text, parent uuid default null) returns uuid
 language plpgsql stable security definer set search_path='' as $$
@@ -112,6 +109,7 @@ begin
  return null;
 end $$;
 
+
 create or replace function public.admin_save_question(payload jsonb) returns uuid
 language plpgsql security definer set search_path='' as $$
 declare qid uuid=coalesce((payload->>'id')::uuid,gen_random_uuid()); before_data jsonb;
@@ -155,6 +153,7 @@ begin
  return qid;
 end $$;
 
+
 create or replace function public.admin_import_questions(payload jsonb) returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare item jsonb; row_num int=0; category uuid; topic uuid; choice text; difficulty text;
@@ -192,10 +191,9 @@ begin
  return jsonb_build_object('imported',row_num,'already_imported',false);
 end $$;
 
--- Existing import hashes referred to questions that have now been removed.
-delete from sj_private.question_imports;
 revoke all on function sj_private.normalize_import_name(text),sj_private.name_distance(text,text),
   sj_private.resolve_import_name(text,uuid) from public,anon,authenticated;
+
 create or replace function public.admin_reports() returns jsonb language plpgsql security definer set search_path='' as $$
 begin
  perform sj_private.require_admin();
@@ -204,6 +202,7 @@ begin
     from public.question_reports r left join public.questions q on q.id=r.question_id
     order by r.created_at desc limit 100) row));
 end $$;
+
 create or replace function public.get_today_challenge() returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare uid uuid=sj_private.require_player(); day date=(now() at time zone 'Asia/Kolkata')::date;
@@ -222,4 +221,5 @@ begin
    where c.id=cid and c.status in ('published','scheduled')),
    jsonb_build_object('available',false,'question_count',0));
 end $$;
+
 commit;

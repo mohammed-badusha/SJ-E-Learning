@@ -1,0 +1,255 @@
+{
+  "retired_on": "2026-11-23",
+  "production_changes": "No application data or schema changes. Approved history-only production reconciliation completed on 2026-11-23; see docs/PRODUCTION_MIGRATION_HISTORY_REPORT.md.",
+  "retired_versions": [
+    "202611100021",
+    "202611110022",
+    "202611110023"
+  ],
+  "files": [
+    {
+      "file": "202611090015_cloud_data.sql",
+      "original_sha256": "abaa388ea107aa17c0db289600e1b8d655398de125dc75957cc3203ec6478456",
+      "current_sha256": "2adcb67fe7fbfb503391a3940af988fba8be715422f7beaea8ae1830b08d59ac",
+      "reason": "Obsolete topic seed was superseded by the canonical catalog. Initialize topics once in 202611110023, without a later deletion.",
+      "removed_statements": [
+        {
+          "sha256": "be2847be3cb9a4c747be48c3baef02861db33fb4d6cd3d25bceb582ebd9d7586",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select '0c965966-8a76-5cac-bc5d-0fac4c740c9d'::uuid,id,'Percentages','Arithmetic' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_gro"
+        },
+        {
+          "sha256": "af0a476b836c70eab2e6913f71b8c4e20f12f6b5231f952646d3b0259e4ba8d1",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select 'd8a04e6b-647a-5cfa-b2f2-2fbd91ef400d'::uuid,id,'Profit & Loss','Arithmetic' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_g"
+        },
+        {
+          "sha256": "ae01b2dc60ab47f4eb302c2f7888c066fa5ce4f72c048b7ecf76be30a0d98673",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Ratio','Arithmetic' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "b6326148f9ff40471ef556c8ccf629587465b7d416eefe0ed901e7b61ad37ad1",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select '378d3bba-e539-57d4-9450-68034b1df9f7'::uuid,id,'Time & Work','Arithmetic' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_gro"
+        },
+        {
+          "sha256": "e96824cddd38317883802ae4e49bbcc4e5cc21b9123bcc9d58efdca860629621",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Speed & Distance','Arithmetic' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "89218abd39f89a3a7e029a6ddba14d45f590bc79aa90f3f5318e58e46fc7e368",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'SI/CI','Arithmetic' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "60797c447f29e6982550fdb6fd5e17a5a816ef7887e80045df95067ccae038e7",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Averages','Arithmetic' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "f762563a14ad6ee8e1a7d9cf5c7741ad8550ecef1f408c2a2bcda40f236b4781",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Number Systems','Arithmetic' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "3c427e68edd4ac2e187c61159cf8e634ce22db3db72232ba0baa3b31021b4b39",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Algebra','Advanced Maths' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "175cfb14423ce739684069fb64da7585357758577cd1b3c5dec799fd11d0cadc",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Geometry','Advanced Maths' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "7e70132f6330629a946f0f17c35ec59df95b321946bcae1f0ae4e39772b4dc57",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Trigonometry','Advanced Maths' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "5c6e50aaff96f7f5f69ab4be7d2bed3069696287a5568a5e8860089f0d384db5",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Mensuration','Advanced Maths' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "b1ec86e2dd7695789536b9c554374285b391725df62da4ccb40355bc26520e8d",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Data Interpretation','Advanced Maths' from public.categories where slug='quant' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "c1a44d54f79b8c72df2507541f852e710d1ffbc127080ad9108af153156eef12",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Coding-Decoding','Verbal' from public.categories where slug='reasoning' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "ad814c14cd551a92e73e8066791830c5a9439b76ac345e4566ca3e62d089640a",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Blood Relations','Verbal' from public.categories where slug='reasoning' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "a96246036c698c5853c8dbe99f3db7d95ef1430807fdc8436f3698070ad1dbe6",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Direction','Verbal' from public.categories where slug='reasoning' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "782ed81b0d31677247fc4304a9a2ec8d020b9c7121bc06b9873c96504621d7d3",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Syllogisms','Verbal' from public.categories where slug='reasoning' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "d6a2b6c581af79b0cdbb28d169f127e8d4d57451f6d11bb84ef2d350481fbf9b",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Analogies','Verbal' from public.categories where slug='reasoning' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "9d18f3410f8b1c36dfb293f7bd5893aa38db6187932748a54b8283d8ce83c0d4",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Series','Verbal' from public.categories where slug='reasoning' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "5a4a4ba08f308e27365882d8cea346ab610d6ac1ad8d930d9e55bb2301636843",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Mirror Images','Non-Verbal' from public.categories where slug='reasoning' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "16df2b6fb52aa38c9bb05dc83da201b68768c467dfab709a51098f6899b7359e",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Paper Folding','Non-Verbal' from public.categories where slug='reasoning' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "3bc0f136043e12a4d3b7b88faefe414159e0e6fdb185751d9091f4859cf5729a",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Puzzles','Non-Verbal' from public.categories where slug='reasoning' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "7200e6ee3b827ff0ec1d76e41ffd58a98d50461fb365c54e9f2b08ad58d283c4",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Seating Arrangements','Non-Verbal' from public.categories where slug='reasoning' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "70e782801084cc4fffc3d82d6136fd3c6d644dc3fcfd057f75efd9e3cd1d8480",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Static GK','General Awareness' from public.categories where slug='general-awareness' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "fbde9a4dd907ff0219ff04e90995820474c71e93656fc2c2707c266c4d883ea6",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'History','General Awareness' from public.categories where slug='general-awareness' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "9fb03a7b04cc8fd58fb81d2827e9a1b4a133139d43a2113395f01840f4a8671c",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Polity','General Awareness' from public.categories where slug='general-awareness' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "1f06c8a2a7ac54c5b7f1fefd7c952daf68bf6dc1671a9bdd018764cb90fb8525",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select 'c48ff9f3-c397-56fe-8ffd-e8af52ca6db0'::uuid,id,'Geography','General Awareness' from public.categories where slug='general-awareness' on conflict(category_id,name) do update set topic_group=e"
+        },
+        {
+          "sha256": "ec4ff94b9fe1eb4a4ff63838c482a5bdd4f83acdb5a49fe00c4e116066fcece5",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Economics','General Awareness' from public.categories where slug='general-awareness' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "f200ea44e867d4a605f46f891fd1edfdaf29d6f2f01263da889bbdbe25a1b735",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Computer Awareness','General Awareness' from public.categories where slug='general-awareness' on conflict(category_id,name) do update set topic_group=excluded.topic_grou"
+        },
+        {
+          "sha256": "5e658875ae570c8f32f9a432d591e086555209d2bf8d1f760262b907f8087677",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Current Affairs','General Awareness' from public.categories where slug='general-awareness' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "0e2ec71507edc687e5609a11d13a802cc1642bc4d2552416714276c669e024d1",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Physics','General Science' from public.categories where slug='general-awareness' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "c7dfa9bb4a81dba0cd054c33d86db7d12de6c9eebf8f511ebde17d5f7476225f",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Chemistry','General Science' from public.categories where slug='general-awareness' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "eead22802a8410068b0f9e4ad79496172644ffd0289ecdc56a1b0a4d6e58cc9e",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Biology','General Science' from public.categories where slug='general-awareness' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "f0ec55b7b30c3900a6ea1add42cb45f02bbb125842cd4f84f5429e27fee1bad4",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Grammar rules','English' from public.categories where slug='english' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "980578dfd06f1380dc01d8733122eb0e120b8a4f6cbbc1f4770c02adbf5f0a9a",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select '15ce5c00-e6c7-57c7-90b8-666779e61e99'::uuid,id,'Vocabulary','English' from public.categories where slug='english' on conflict(category_id,name) do update set topic_group=excluded.topic_group"
+        },
+        {
+          "sha256": "9cdcdd38e676e7a69f664d81bb774f99e868122834dcfcb592e51a62ac624255",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Idioms & Phrases','English' from public.categories where slug='english' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "db10798601c834d3380cfd533d9969d94f7affb13e7e4c5a08fef9a0edf8853a",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'One Word Substitution','English' from public.categories where slug='english' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "0c6f657ecc545ab38c7bfe9e0367874bd484fa55cb52db8fc8570aa7c7c7a36d",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Synonyms/Antonyms','English' from public.categories where slug='english' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "dab9eed6f5feeeddecaf85eb20b429860aa12ca62252ea3c0707d3911ea78729",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Cloze Test','English' from public.categories where slug='english' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        },
+        {
+          "sha256": "927bbbefa8efa36d4b9a11700e86a425d0251f7e4f30a3c082f8e4cc75130370",
+          "summary": "insert into public.subtopics(id,category_id,name,topic_group) select gen_random_uuid(),id,'Reading Comprehension','English' from public.categories where slug='english' on conflict(category_id,name) do update set topic_group=excluded.topic_group;"
+        }
+      ]
+    },
+    {
+      "file": "202611100021_battle_trophies.sql",
+      "original_sha256": "666027363cb71a5df3884e3ec853aaa47616ef62f4ec8e702c17e787130d52de",
+      "current_sha256": "be59b2f892b02943972fc6aeca3258577a28bdec19737e7893254722ede7d36d",
+      "reason": "Retire the one-time rating reset. Preserve existing ratings and match baselines; retain trophy schema, defaults, constraints and payout functions.",
+      "removed_statements": [
+        {
+          "sha256": "4afec6a6d7d52ef46ceb2905870bf195e8268db5afc3e8828a72f0a6d4a7910d",
+          "summary": "update public.profiles set rating=0 where rating<>0;"
+        },
+        {
+          "sha256": "15fc7badad6f49dd435d3e7d3ae2cab831e4c0685860a6819cdfd5db0b5ceda0",
+          "summary": "update public.matchmaking_queue set rating=0 where rating<>0;"
+        },
+        {
+          "sha256": "504f697c58fc14d0bc21ff4c89b75a55339116271ba17ffc7cc081941ed330a5",
+          "summary": "update public.match_players set rating_before=0 where match_id in (select id from public.matches where status in ('pending','in_progress'));"
+        }
+      ]
+    },
+    {
+      "file": "202611110022_shared_player_portraits.sql",
+      "original_sha256": "b88bb46d91df75134dc79b9642e1521336c92452d9074348d5d90d868a28fa45",
+      "current_sha256": "b775fb9f4e514055a5bd3425a8a599f4b11e9173af42b02ac38fcd3e9d911636",
+      "reason": "Retire the historical Google-avatar backfill. NULL is a supported initials choice; retain new-user photo handling and portrait APIs.",
+      "removed_statements": [
+        {
+          "sha256": "75cce2e49dab58fa7030bd7cfe257e15785778fa3b45eb598152e2d5c372331f",
+          "summary": "update public.profiles p set avatar_url=coalesce(nullif(u.raw_user_meta_data->>'avatar_url',''),nullif(u.raw_user_meta_data->>'picture','')) from auth.users u where p.auth_user_id=u.id and p.avatar_url is null and coalesce(nullif(u.raw_user_meta_data->>'avatar"
+        }
+      ]
+    },
+    {
+      "file": "202611110023_question_catalog_reset.sql",
+      "original_sha256": "83891fa4996db2cb07ba89bb63418ceaf23de727f641cf4f96d4f08fdaca4311",
+      "current_sha256": "74ca092ba7ecfc8f50c056708107e705120ee71954569e23a1478b92fd49bdbb",
+      "reason": "Retire catalog deletion/replacement, history-reference nulling, report backfill, challenge changes and import-hash clearing. Retain report schema, safe canonical seeds and all functions.",
+      "removed_statements": [
+        {
+          "sha256": "15ad28de4f9ff1698b7b719d0bd892f94737dd1e96af094e527a724a3c2cf889",
+          "summary": "update public.question_reports r set question_snapshot=q.question_text from public.questions q where q.id=r.question_id and r.question_snapshot is null;"
+        },
+        {
+          "sha256": "19d838737198da7211f4406dfe31b48cab1a8f62abee6fa868b488dbf56d5ae0",
+          "summary": "update public.match_questions set question_id=null where question_id is not null;"
+        },
+        {
+          "sha256": "a63ee837be5c3f8d30a429c1a1ecce20d708c88917357fd908cd78ec54216279",
+          "summary": "update public.daily_challenge_questions set question_id=null where question_id is not null;"
+        },
+        {
+          "sha256": "835da2ab7f315c8d7667baa4ba7238034d72621e2c9df6017318a0a808db8573",
+          "summary": "update public.matchmaking_queue set subtopic_id=null where subtopic_id is not null;"
+        },
+        {
+          "sha256": "fbeae1b00b2d1303c37102cdeb7e40f1af399f9dfe944b8362d98d6634c5e9ca",
+          "summary": "update public.daily_challenges set status='draft' where exists (select 1 from public.daily_challenge_questions q where q.challenge_id=daily_challenges.id);"
+        },
+        {
+          "sha256": "31487cf6c12ecf81648f31989b5acc88f2057cf1830ad6338056a97e3c08932f",
+          "summary": "delete from public.questions;"
+        },
+        {
+          "sha256": "c9269d7ef86d1589fedf511b9d224540323b3532afafc7025bbd4936ccdca42b",
+          "summary": "delete from public.subtopics;"
+        },
+        {
+          "sha256": "7f0beb5a45b3af7dcb646af3d8e3cb4623b98c11abeb6b5a81da3226affa5e17",
+          "summary": "delete from public.daily_challenges d where not exists (select 1 from public.daily_attempts a where a.challenge_id=d.id);"
+        },
+        {
+          "sha256": "1d79b807b5e05501ff3307fd60e87f7744a2af5563314481a030b69a81f3b3a6",
+          "summary": "delete from sj_private.question_imports;"
+        }
+      ]
+    }
+  ]
+}

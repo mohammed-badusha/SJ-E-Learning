@@ -1,20 +1,24 @@
+-- Bootstrap retirement, 2026-11-23: Retire the one-time rating reset. Preserve existing ratings and match baselines; retain trophy schema, defaults, constraints and payout functions.
+-- See supabase/baseline/retired-operations.json. No production SQL is implied.
 begin;
 
--- Reset all players to zero as requested. The old rating column remains a
--- compatibility source for matchmaking; trophies is its stored alias.
+
+-- New profiles start at zero; existing ratings and match baselines are preserved.
+-- Trophies remains a stored alias of rating.
 alter table public.profiles alter column rating set default 0;
-update public.profiles set rating=0 where rating<>0;
-update public.matchmaking_queue set rating=0 where rating<>0;
-update public.match_players set rating_before=0
-where match_id in (select id from public.matches where status in ('pending','in_progress'));
+
 alter table public.profiles add column trophies integer generated always as (rating) stored;
+
 alter table public.profiles add constraint profiles_trophies_nonnegative check (trophies >= 0);
+
 grant select(trophies) on public.profiles to authenticated;
+
 
 create function sj_private.trophy_delta(outcome numeric) returns integer
 language sql immutable set search_path='' as $$
   select case outcome when 1 then 15 when 0 then -5 else 0 end;
 $$;
+
 
 -- Battle points select the winner; the trophy payout is fixed for both live
 -- and bot matches. The completed/abandoned guard makes finalization idempotent.
@@ -47,6 +51,7 @@ begin
  perform sj_private.emit(mid,'match_end',jsonb_build_object('match_id',mid));
 end $$;
 
+
 -- The account and all-time ranking now expose the trophy count explicitly.
 create or replace function public.get_leaderboard(type text default 'all_time', category_id uuid default null, result_limit int default 100) returns jsonb language plpgsql security definer set search_path='' as $$
 declare uid uuid=sj_private.require_player(); rows jsonb;
@@ -66,6 +71,8 @@ begin
  return jsonb_build_object('rows',rows);
 end $$;
 
+
 revoke all on function sj_private.trophy_delta(numeric) from public,anon,authenticated;
+
 
 commit;

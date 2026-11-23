@@ -1,0 +1,5648 @@
+{
+  "version": "202611230043",
+  "tables": [
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.admin_users",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.app_settings",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.audit_logs",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.badges",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.battle_rounds",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.bot_plans",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=r/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.categories",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.daily_attempt_answers",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.daily_attempts",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.daily_challenge_questions",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.daily_challenges",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.match_answers",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.match_players",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.match_questions",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.matches",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.matchmaking_queue",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.player_bot_cycles",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.player_question_cycles",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.practice_attempts",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.profiles",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.question_options",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.question_reports",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.questions",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=r/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.subtopics",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.user_badges",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.user_category_stats",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "public.user_preferences",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "sj_private.bot_names",
+      "rls": true
+    },
+    {
+      "acl": null,
+      "forced_rls": false,
+      "kind": "r",
+      "name": "sj_private.daily_question_cycle",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "sj_private.player_photos",
+      "rls": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres}",
+      "forced_rls": false,
+      "kind": "r",
+      "name": "sj_private.question_imports",
+      "rls": true
+    },
+    {
+      "acl": null,
+      "forced_rls": false,
+      "kind": "r",
+      "name": "sj_private.question_pool_versions",
+      "rls": true
+    },
+    {
+      "acl": null,
+      "forced_rls": false,
+      "kind": "r",
+      "name": "sj_private.rate_limits",
+      "rls": true
+    }
+  ],
+  "columns": [
+    {
+      "acl": null,
+      "default": "gen_random_uuid()",
+      "generated": "",
+      "name": "id",
+      "not_null": true,
+      "table": "public.admin_users",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "email",
+      "not_null": true,
+      "table": "public.admin_users",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "user_id",
+      "not_null": false,
+      "table": "public.admin_users",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "role",
+      "not_null": true,
+      "table": "public.admin_users",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "true",
+      "generated": "",
+      "name": "is_active",
+      "not_null": true,
+      "table": "public.admin_users",
+      "type": "boolean"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "created_by",
+      "not_null": false,
+      "table": "public.admin_users",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "created_at",
+      "not_null": true,
+      "table": "public.admin_users",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "updated_at",
+      "not_null": true,
+      "table": "public.admin_users",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "key",
+      "not_null": true,
+      "table": "public.app_settings",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "value",
+      "not_null": true,
+      "table": "public.app_settings",
+      "type": "jsonb"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "created_at",
+      "not_null": true,
+      "table": "public.app_settings",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "updated_at",
+      "not_null": true,
+      "table": "public.app_settings",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "gen_random_uuid()",
+      "generated": "",
+      "name": "id",
+      "not_null": true,
+      "table": "public.audit_logs",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "admin_id",
+      "not_null": false,
+      "table": "public.audit_logs",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "action",
+      "not_null": true,
+      "table": "public.audit_logs",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "entity",
+      "not_null": true,
+      "table": "public.audit_logs",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "entity_id",
+      "not_null": false,
+      "table": "public.audit_logs",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "diff",
+      "not_null": false,
+      "table": "public.audit_logs",
+      "type": "jsonb"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "created_at",
+      "not_null": true,
+      "table": "public.audit_logs",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "gen_random_uuid()",
+      "generated": "",
+      "name": "id",
+      "not_null": true,
+      "table": "public.badges",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "slug",
+      "not_null": true,
+      "table": "public.badges",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "name",
+      "not_null": true,
+      "table": "public.badges",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "milestone",
+      "not_null": true,
+      "table": "public.badges",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "round_index",
+      "not_null": true,
+      "table": "public.battle_rounds",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "subject_slug",
+      "not_null": true,
+      "table": "public.battle_rounds",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "duration_seconds",
+      "not_null": true,
+      "table": "public.battle_rounds",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "gen_random_uuid()",
+      "generated": "",
+      "name": "id",
+      "not_null": true,
+      "table": "public.bot_plans",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "match_id",
+      "not_null": true,
+      "table": "public.bot_plans",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "question_index",
+      "not_null": true,
+      "table": "public.bot_plans",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "will_be_correct",
+      "not_null": true,
+      "table": "public.bot_plans",
+      "type": "boolean"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "response_ms",
+      "not_null": true,
+      "table": "public.bot_plans",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "gen_random_uuid()",
+      "generated": "",
+      "name": "id",
+      "not_null": true,
+      "table": "public.categories",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "name",
+      "not_null": true,
+      "table": "public.categories",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "slug",
+      "not_null": true,
+      "table": "public.categories",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "'public'::text",
+      "generated": "",
+      "name": "icon",
+      "not_null": true,
+      "table": "public.categories",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "'#5B4CFF'::text",
+      "generated": "",
+      "name": "color_hex",
+      "not_null": true,
+      "table": "public.categories",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "0",
+      "generated": "",
+      "name": "sort_order",
+      "not_null": true,
+      "table": "public.categories",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "true",
+      "generated": "",
+      "name": "is_active",
+      "not_null": true,
+      "table": "public.categories",
+      "type": "boolean"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "created_at",
+      "not_null": true,
+      "table": "public.categories",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "updated_at",
+      "not_null": true,
+      "table": "public.categories",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "gen_random_uuid()",
+      "generated": "",
+      "name": "id",
+      "not_null": true,
+      "table": "public.daily_attempt_answers",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "attempt_id",
+      "not_null": true,
+      "table": "public.daily_attempt_answers",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "question_index",
+      "not_null": true,
+      "table": "public.daily_attempt_answers",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "option_id",
+      "not_null": false,
+      "table": "public.daily_attempt_answers",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "is_correct",
+      "not_null": true,
+      "table": "public.daily_attempt_answers",
+      "type": "boolean"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "response_ms",
+      "not_null": true,
+      "table": "public.daily_attempt_answers",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "points",
+      "not_null": true,
+      "table": "public.daily_attempt_answers",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "clock_timestamp()",
+      "generated": "",
+      "name": "answered_at",
+      "not_null": false,
+      "table": "public.daily_attempt_answers",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "gen_random_uuid()",
+      "generated": "",
+      "name": "id",
+      "not_null": true,
+      "table": "public.daily_attempts",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "challenge_id",
+      "not_null": true,
+      "table": "public.daily_attempts",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "user_id",
+      "not_null": true,
+      "table": "public.daily_attempts",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": "0",
+      "generated": "",
+      "name": "score",
+      "not_null": true,
+      "table": "public.daily_attempts",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "0",
+      "generated": "",
+      "name": "correct_count",
+      "not_null": true,
+      "table": "public.daily_attempts",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "0",
+      "generated": "",
+      "name": "total_time_ms",
+      "not_null": true,
+      "table": "public.daily_attempts",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "started_at",
+      "not_null": true,
+      "table": "public.daily_attempts",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "completed_at",
+      "not_null": false,
+      "table": "public.daily_attempts",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "xp_gained",
+      "not_null": false,
+      "table": "public.daily_attempts",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "gen_random_uuid()",
+      "generated": "",
+      "name": "id",
+      "not_null": true,
+      "table": "public.daily_challenge_questions",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "challenge_id",
+      "not_null": true,
+      "table": "public.daily_challenge_questions",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "question_index",
+      "not_null": true,
+      "table": "public.daily_challenge_questions",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "question_id",
+      "not_null": false,
+      "table": "public.daily_challenge_questions",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "snapshot",
+      "not_null": true,
+      "table": "public.daily_challenge_questions",
+      "type": "jsonb"
+    },
+    {
+      "acl": null,
+      "default": "gen_random_uuid()",
+      "generated": "",
+      "name": "id",
+      "not_null": true,
+      "table": "public.daily_challenges",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "challenge_date",
+      "not_null": true,
+      "table": "public.daily_challenges",
+      "type": "date"
+    },
+    {
+      "acl": null,
+      "default": "'Your daily four'::text",
+      "generated": "",
+      "name": "title",
+      "not_null": true,
+      "table": "public.daily_challenges",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "'scheduled'::text",
+      "generated": "",
+      "name": "status",
+      "not_null": true,
+      "table": "public.daily_challenges",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "created_by",
+      "not_null": false,
+      "table": "public.daily_challenges",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "created_at",
+      "not_null": true,
+      "table": "public.daily_challenges",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "updated_at",
+      "not_null": true,
+      "table": "public.daily_challenges",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "1",
+      "generated": "",
+      "name": "rules_version",
+      "not_null": true,
+      "table": "public.daily_challenges",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "gen_random_uuid()",
+      "generated": "",
+      "name": "id",
+      "not_null": true,
+      "table": "public.match_answers",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "match_id",
+      "not_null": true,
+      "table": "public.match_answers",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "question_index",
+      "not_null": true,
+      "table": "public.match_answers",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "user_id",
+      "not_null": true,
+      "table": "public.match_answers",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "option_id",
+      "not_null": false,
+      "table": "public.match_answers",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "is_correct",
+      "not_null": true,
+      "table": "public.match_answers",
+      "type": "boolean"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "response_ms",
+      "not_null": true,
+      "table": "public.match_answers",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "points",
+      "not_null": true,
+      "table": "public.match_answers",
+      "type": "numeric(12,4)"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "answered_at",
+      "not_null": true,
+      "table": "public.match_answers",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "gen_random_uuid()",
+      "generated": "",
+      "name": "id",
+      "not_null": true,
+      "table": "public.match_players",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "match_id",
+      "not_null": true,
+      "table": "public.match_players",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "user_id",
+      "not_null": true,
+      "table": "public.match_players",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": "0",
+      "generated": "",
+      "name": "score",
+      "not_null": true,
+      "table": "public.match_players",
+      "type": "numeric(12,4)"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "rating_before",
+      "not_null": true,
+      "table": "public.match_players",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "rating_after",
+      "not_null": false,
+      "table": "public.match_players",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "0",
+      "generated": "",
+      "name": "xp_gained",
+      "not_null": true,
+      "table": "public.match_players",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "result",
+      "not_null": false,
+      "table": "public.match_players",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "heartbeat_at",
+      "not_null": true,
+      "table": "public.match_players",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "created_at",
+      "not_null": true,
+      "table": "public.match_players",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "updated_at",
+      "not_null": true,
+      "table": "public.match_players",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "device_id",
+      "not_null": false,
+      "table": "public.match_players",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "gen_random_uuid()",
+      "generated": "",
+      "name": "id",
+      "not_null": true,
+      "table": "public.match_questions",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "match_id",
+      "not_null": true,
+      "table": "public.match_questions",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "question_index",
+      "not_null": true,
+      "table": "public.match_questions",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "question_id",
+      "not_null": false,
+      "table": "public.match_questions",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "snapshot",
+      "not_null": true,
+      "table": "public.match_questions",
+      "type": "jsonb"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "option_order",
+      "not_null": true,
+      "table": "public.match_questions",
+      "type": "jsonb"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "started_at",
+      "not_null": false,
+      "table": "public.match_questions",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "deadline_at",
+      "not_null": false,
+      "table": "public.match_questions",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "revealed_at",
+      "not_null": false,
+      "table": "public.match_questions",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "created_at",
+      "not_null": true,
+      "table": "public.match_questions",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "updated_at",
+      "not_null": true,
+      "table": "public.match_questions",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "gen_random_uuid()",
+      "generated": "",
+      "name": "id",
+      "not_null": true,
+      "table": "public.matches",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "category_id",
+      "not_null": false,
+      "table": "public.matches",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "mode",
+      "not_null": true,
+      "table": "public.matches",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "'pending'::text",
+      "generated": "",
+      "name": "status",
+      "not_null": true,
+      "table": "public.matches",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "player1_id",
+      "not_null": true,
+      "table": "public.matches",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "player2_id",
+      "not_null": true,
+      "table": "public.matches",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "winner_id",
+      "not_null": false,
+      "table": "public.matches",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": "0",
+      "generated": "",
+      "name": "current_question_index",
+      "not_null": true,
+      "table": "public.matches",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "'countdown'::text",
+      "generated": "",
+      "name": "phase",
+      "not_null": true,
+      "table": "public.matches",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "next_tick_at",
+      "not_null": true,
+      "table": "public.matches",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "started_at",
+      "not_null": false,
+      "table": "public.matches",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "ended_at",
+      "not_null": false,
+      "table": "public.matches",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "created_at",
+      "not_null": true,
+      "table": "public.matches",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "updated_at",
+      "not_null": true,
+      "table": "public.matches",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "1",
+      "generated": "",
+      "name": "rules_version",
+      "not_null": true,
+      "table": "public.matches",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "bot_style",
+      "not_null": false,
+      "table": "public.matches",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "user_id",
+      "not_null": true,
+      "table": "public.matchmaking_queue",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "category_id",
+      "not_null": false,
+      "table": "public.matchmaking_queue",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "subtopic_id",
+      "not_null": false,
+      "table": "public.matchmaking_queue",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "rating",
+      "not_null": true,
+      "table": "public.matchmaking_queue",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "joined_at",
+      "not_null": true,
+      "table": "public.matchmaking_queue",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "user_id",
+      "not_null": true,
+      "table": "public.player_bot_cycles",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": "'{}'::uuid[]",
+      "generated": "",
+      "name": "bot_ids",
+      "not_null": true,
+      "table": "public.player_bot_cycles",
+      "type": "uuid[]"
+    },
+    {
+      "acl": null,
+      "default": "0",
+      "generated": "",
+      "name": "next_index",
+      "not_null": true,
+      "table": "public.player_bot_cycles",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "updated_at",
+      "not_null": true,
+      "table": "public.player_bot_cycles",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "user_id",
+      "not_null": true,
+      "table": "public.player_question_cycles",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "category_id",
+      "not_null": true,
+      "table": "public.player_question_cycles",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": "'{}'::uuid[]",
+      "generated": "",
+      "name": "question_ids",
+      "not_null": true,
+      "table": "public.player_question_cycles",
+      "type": "uuid[]"
+    },
+    {
+      "acl": null,
+      "default": "0",
+      "generated": "",
+      "name": "next_index",
+      "not_null": true,
+      "table": "public.player_question_cycles",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "'-1'::integer",
+      "generated": "",
+      "name": "catalog_revision",
+      "not_null": true,
+      "table": "public.player_question_cycles",
+      "type": "bigint"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "created_at",
+      "not_null": true,
+      "table": "public.player_question_cycles",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "updated_at",
+      "not_null": true,
+      "table": "public.player_question_cycles",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "gen_random_uuid()",
+      "generated": "",
+      "name": "id",
+      "not_null": true,
+      "table": "public.practice_attempts",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "user_id",
+      "not_null": true,
+      "table": "public.practice_attempts",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "timed",
+      "not_null": true,
+      "table": "public.practice_attempts",
+      "type": "boolean"
+    },
+    {
+      "acl": null,
+      "default": "0",
+      "generated": "",
+      "name": "score",
+      "not_null": true,
+      "table": "public.practice_attempts",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "0",
+      "generated": "",
+      "name": "correct_count",
+      "not_null": true,
+      "table": "public.practice_attempts",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "questions",
+      "not_null": true,
+      "table": "public.practice_attempts",
+      "type": "jsonb"
+    },
+    {
+      "acl": null,
+      "default": "0",
+      "generated": "",
+      "name": "current_index",
+      "not_null": true,
+      "table": "public.practice_attempts",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "current_started_at",
+      "not_null": true,
+      "table": "public.practice_attempts",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "'[]'::jsonb",
+      "generated": "",
+      "name": "answers",
+      "not_null": true,
+      "table": "public.practice_attempts",
+      "type": "jsonb"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "started_at",
+      "not_null": true,
+      "table": "public.practice_attempts",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "completed_at",
+      "not_null": false,
+      "table": "public.practice_attempts",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": "{authenticated=r/postgres}",
+      "default": "gen_random_uuid()",
+      "generated": "",
+      "name": "id",
+      "not_null": true,
+      "table": "public.profiles",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "auth_user_id",
+      "not_null": false,
+      "table": "public.profiles",
+      "type": "uuid"
+    },
+    {
+      "acl": "{authenticated=r/postgres}",
+      "default": "''::text",
+      "generated": "",
+      "name": "full_name",
+      "not_null": true,
+      "table": "public.profiles",
+      "type": "text"
+    },
+    {
+      "acl": "{authenticated=r/postgres}",
+      "default": null,
+      "generated": "",
+      "name": "phone",
+      "not_null": false,
+      "table": "public.profiles",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "email",
+      "not_null": false,
+      "table": "public.profiles",
+      "type": "text"
+    },
+    {
+      "acl": "{authenticated=r/postgres}",
+      "default": "false",
+      "generated": "",
+      "name": "profile_completed",
+      "not_null": true,
+      "table": "public.profiles",
+      "type": "boolean"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "username",
+      "not_null": false,
+      "table": "public.profiles",
+      "type": "text"
+    },
+    {
+      "acl": "{authenticated=r/postgres}",
+      "default": null,
+      "generated": "",
+      "name": "avatar_url",
+      "not_null": false,
+      "table": "public.profiles",
+      "type": "text"
+    },
+    {
+      "acl": "{authenticated=r/postgres}",
+      "default": null,
+      "generated": "",
+      "name": "target_exam",
+      "not_null": false,
+      "table": "public.profiles",
+      "type": "text"
+    },
+    {
+      "acl": "{authenticated=r/postgres}",
+      "default": "0",
+      "generated": "",
+      "name": "rating",
+      "not_null": true,
+      "table": "public.profiles",
+      "type": "integer"
+    },
+    {
+      "acl": "{authenticated=r/postgres}",
+      "default": "0",
+      "generated": "",
+      "name": "xp",
+      "not_null": true,
+      "table": "public.profiles",
+      "type": "integer"
+    },
+    {
+      "acl": "{authenticated=r/postgres}",
+      "default": "1",
+      "generated": "",
+      "name": "level",
+      "not_null": true,
+      "table": "public.profiles",
+      "type": "integer"
+    },
+    {
+      "acl": "{authenticated=r/postgres}",
+      "default": "0",
+      "generated": "",
+      "name": "current_streak",
+      "not_null": true,
+      "table": "public.profiles",
+      "type": "integer"
+    },
+    {
+      "acl": "{authenticated=r/postgres}",
+      "default": "0",
+      "generated": "",
+      "name": "best_streak",
+      "not_null": true,
+      "table": "public.profiles",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "last_daily_date",
+      "not_null": false,
+      "table": "public.profiles",
+      "type": "date"
+    },
+    {
+      "acl": null,
+      "default": "1",
+      "generated": "",
+      "name": "streak_freezes",
+      "not_null": true,
+      "table": "public.profiles",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "freeze_week",
+      "not_null": false,
+      "table": "public.profiles",
+      "type": "date"
+    },
+    {
+      "acl": null,
+      "default": "false",
+      "generated": "",
+      "name": "is_bot",
+      "not_null": true,
+      "table": "public.profiles",
+      "type": "boolean"
+    },
+    {
+      "acl": "{authenticated=r/postgres}",
+      "default": "false",
+      "generated": "",
+      "name": "is_banned",
+      "not_null": true,
+      "table": "public.profiles",
+      "type": "boolean"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "fcm_token",
+      "not_null": false,
+      "table": "public.profiles",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "true",
+      "generated": "",
+      "name": "notifications_enabled",
+      "not_null": true,
+      "table": "public.profiles",
+      "type": "boolean"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "created_at",
+      "not_null": true,
+      "table": "public.profiles",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "updated_at",
+      "not_null": true,
+      "table": "public.profiles",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "deleted_at",
+      "not_null": false,
+      "table": "public.profiles",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": "{authenticated=r/postgres}",
+      "default": "rating",
+      "generated": "s",
+      "name": "trophies",
+      "not_null": false,
+      "table": "public.profiles",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "0",
+      "generated": "",
+      "name": "avatar_revision",
+      "not_null": true,
+      "table": "public.profiles",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "gen_random_uuid()",
+      "generated": "",
+      "name": "id",
+      "not_null": true,
+      "table": "public.question_options",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "question_id",
+      "not_null": true,
+      "table": "public.question_options",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "option_text",
+      "not_null": true,
+      "table": "public.question_options",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "image_url",
+      "not_null": false,
+      "table": "public.question_options",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "false",
+      "generated": "",
+      "name": "is_correct",
+      "not_null": true,
+      "table": "public.question_options",
+      "type": "boolean"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "sort_order",
+      "not_null": true,
+      "table": "public.question_options",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "created_at",
+      "not_null": true,
+      "table": "public.question_options",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "updated_at",
+      "not_null": true,
+      "table": "public.question_options",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "gen_random_uuid()",
+      "generated": "",
+      "name": "id",
+      "not_null": true,
+      "table": "public.question_reports",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "question_id",
+      "not_null": false,
+      "table": "public.question_reports",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "user_id",
+      "not_null": false,
+      "table": "public.question_reports",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "reason",
+      "not_null": true,
+      "table": "public.question_reports",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "note",
+      "not_null": false,
+      "table": "public.question_reports",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "'open'::text",
+      "generated": "",
+      "name": "status",
+      "not_null": true,
+      "table": "public.question_reports",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "resolved_by",
+      "not_null": false,
+      "table": "public.question_reports",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "created_at",
+      "not_null": true,
+      "table": "public.question_reports",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "updated_at",
+      "not_null": true,
+      "table": "public.question_reports",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "question_snapshot",
+      "not_null": false,
+      "table": "public.question_reports",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "gen_random_uuid()",
+      "generated": "",
+      "name": "id",
+      "not_null": true,
+      "table": "public.questions",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "category_id",
+      "not_null": true,
+      "table": "public.questions",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "subtopic_id",
+      "not_null": false,
+      "table": "public.questions",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "question_text",
+      "not_null": true,
+      "table": "public.questions",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "image_url",
+      "not_null": false,
+      "table": "public.questions",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "'medium'::text",
+      "generated": "",
+      "name": "difficulty",
+      "not_null": true,
+      "table": "public.questions",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "15",
+      "generated": "",
+      "name": "time_limit_seconds",
+      "not_null": true,
+      "table": "public.questions",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "explanation",
+      "not_null": true,
+      "table": "public.questions",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "'draft'::text",
+      "generated": "",
+      "name": "status",
+      "not_null": true,
+      "table": "public.questions",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "0",
+      "generated": "",
+      "name": "times_shown",
+      "not_null": true,
+      "table": "public.questions",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "0",
+      "generated": "",
+      "name": "times_correct",
+      "not_null": true,
+      "table": "public.questions",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "created_by",
+      "not_null": false,
+      "table": "public.questions",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "created_at",
+      "not_null": true,
+      "table": "public.questions",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "updated_at",
+      "not_null": true,
+      "table": "public.questions",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "exam",
+      "not_null": false,
+      "table": "public.questions",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "gen_random_uuid()",
+      "generated": "",
+      "name": "id",
+      "not_null": true,
+      "table": "public.subtopics",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "category_id",
+      "not_null": true,
+      "table": "public.subtopics",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "name",
+      "not_null": true,
+      "table": "public.subtopics",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "0",
+      "generated": "",
+      "name": "sort_order",
+      "not_null": true,
+      "table": "public.subtopics",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "true",
+      "generated": "",
+      "name": "is_active",
+      "not_null": true,
+      "table": "public.subtopics",
+      "type": "boolean"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "created_at",
+      "not_null": true,
+      "table": "public.subtopics",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "updated_at",
+      "not_null": true,
+      "table": "public.subtopics",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "topic_group",
+      "not_null": false,
+      "table": "public.subtopics",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "gen_random_uuid()",
+      "generated": "",
+      "name": "id",
+      "not_null": true,
+      "table": "public.user_badges",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "user_id",
+      "not_null": true,
+      "table": "public.user_badges",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "badge_id",
+      "not_null": true,
+      "table": "public.user_badges",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "created_at",
+      "not_null": true,
+      "table": "public.user_badges",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "gen_random_uuid()",
+      "generated": "",
+      "name": "id",
+      "not_null": true,
+      "table": "public.user_category_stats",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "user_id",
+      "not_null": true,
+      "table": "public.user_category_stats",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "category_id",
+      "not_null": true,
+      "table": "public.user_category_stats",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": "0",
+      "generated": "",
+      "name": "played",
+      "not_null": true,
+      "table": "public.user_category_stats",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "0",
+      "generated": "",
+      "name": "correct",
+      "not_null": true,
+      "table": "public.user_category_stats",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "0",
+      "generated": "",
+      "name": "total_time_ms",
+      "not_null": true,
+      "table": "public.user_category_stats",
+      "type": "bigint"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "user_id",
+      "not_null": true,
+      "table": "public.user_preferences",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": "'{}'::jsonb",
+      "generated": "",
+      "name": "settings",
+      "not_null": true,
+      "table": "public.user_preferences",
+      "type": "jsonb"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "updated_at",
+      "not_null": true,
+      "table": "public.user_preferences",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "name",
+      "not_null": true,
+      "table": "sj_private.bot_names",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "'#5B4CFF'::text",
+      "generated": "",
+      "name": "avatar_color",
+      "not_null": true,
+      "table": "sj_private.bot_names",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "8",
+      "generated": "",
+      "name": "experience_level",
+      "not_null": true,
+      "table": "sj_private.bot_names",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "'Balanced'::text",
+      "generated": "",
+      "name": "play_style",
+      "not_null": true,
+      "table": "sj_private.bot_names",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "true",
+      "generated": "",
+      "name": "singleton",
+      "not_null": true,
+      "table": "sj_private.daily_question_cycle",
+      "type": "boolean"
+    },
+    {
+      "acl": null,
+      "default": "'{}'::uuid[]",
+      "generated": "",
+      "name": "question_ids",
+      "not_null": true,
+      "table": "sj_private.daily_question_cycle",
+      "type": "uuid[]"
+    },
+    {
+      "acl": null,
+      "default": "0",
+      "generated": "",
+      "name": "next_index",
+      "not_null": true,
+      "table": "sj_private.daily_question_cycle",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": "'-1'::integer",
+      "generated": "",
+      "name": "catalog_revision",
+      "not_null": true,
+      "table": "sj_private.daily_question_cycle",
+      "type": "bigint"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "updated_at",
+      "not_null": true,
+      "table": "sj_private.daily_question_cycle",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "owner_id",
+      "not_null": true,
+      "table": "sj_private.player_photos",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": "gen_random_uuid()",
+      "generated": "",
+      "name": "photo_id",
+      "not_null": true,
+      "table": "sj_private.player_photos",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "thumbnail",
+      "not_null": true,
+      "table": "sj_private.player_photos",
+      "type": "bytea"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "batch_hash",
+      "not_null": true,
+      "table": "sj_private.question_imports",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "item_count",
+      "not_null": true,
+      "table": "sj_private.question_imports",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "category_id",
+      "not_null": true,
+      "table": "sj_private.question_pool_versions",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": "0",
+      "generated": "",
+      "name": "revision",
+      "not_null": true,
+      "table": "sj_private.question_pool_versions",
+      "type": "bigint"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "user_id",
+      "not_null": true,
+      "table": "sj_private.rate_limits",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "default": null,
+      "generated": "",
+      "name": "action",
+      "not_null": true,
+      "table": "sj_private.rate_limits",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "default": "now()",
+      "generated": "",
+      "name": "window_at",
+      "not_null": true,
+      "table": "sj_private.rate_limits",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "default": "1",
+      "generated": "",
+      "name": "count",
+      "not_null": true,
+      "table": "sj_private.rate_limits",
+      "type": "integer"
+    }
+  ],
+  "constraints": [
+    {
+      "definition": "FOREIGN KEY (created_by) REFERENCES profiles(id) ON DELETE SET NULL",
+      "name": "admin_users_created_by_fkey",
+      "table": "public.admin_users",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((email = lower(TRIM(BOTH FROM email))))",
+      "name": "admin_users_email_check",
+      "table": "public.admin_users",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (email)",
+      "name": "admin_users_email_key",
+      "table": "public.admin_users",
+      "type": "u",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "admin_users_pkey",
+      "table": "public.admin_users",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((role = ANY (ARRAY['super_admin'::text, 'editor'::text, 'viewer'::text])))",
+      "name": "admin_users_role_check",
+      "table": "public.admin_users",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE SET NULL",
+      "name": "admin_users_user_id_fkey",
+      "table": "public.admin_users",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (key)",
+      "name": "app_settings_pkey",
+      "table": "public.app_settings",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (admin_id) REFERENCES profiles(id) ON DELETE SET NULL",
+      "name": "audit_logs_admin_id_fkey",
+      "table": "public.audit_logs",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "audit_logs_pkey",
+      "table": "public.audit_logs",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "badges_pkey",
+      "table": "public.badges",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (slug)",
+      "name": "badges_slug_key",
+      "table": "public.badges",
+      "type": "u",
+      "validated": true
+    },
+    {
+      "definition": "CHECK (((duration_seconds >= 5) AND (duration_seconds <= 120)))",
+      "name": "battle_rounds_duration_seconds_check",
+      "table": "public.battle_rounds",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (round_index)",
+      "name": "battle_rounds_pkey",
+      "table": "public.battle_rounds",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "CHECK (((round_index >= 0) AND (round_index <= 3)))",
+      "name": "battle_rounds_round_index_check",
+      "table": "public.battle_rounds",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (subject_slug)",
+      "name": "battle_rounds_subject_slug_key",
+      "table": "public.battle_rounds",
+      "type": "u",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (match_id) REFERENCES matches(id)",
+      "name": "bot_plans_match_id_fkey",
+      "table": "public.bot_plans",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (match_id, question_index)",
+      "name": "bot_plans_match_id_question_index_key",
+      "table": "public.bot_plans",
+      "type": "u",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "bot_plans_pkey",
+      "table": "public.bot_plans",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((color_hex ~ '^#[0-9a-fA-F]{6}$'::text))",
+      "name": "categories_color_hex_check",
+      "table": "public.categories",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "categories_pkey",
+      "table": "public.categories",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (slug)",
+      "name": "categories_slug_key",
+      "table": "public.categories",
+      "type": "u",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (attempt_id) REFERENCES daily_attempts(id) ON DELETE CASCADE",
+      "name": "daily_attempt_answers_attempt_id_fkey",
+      "table": "public.daily_attempt_answers",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (attempt_id, question_index)",
+      "name": "daily_attempt_answers_attempt_id_question_index_key",
+      "table": "public.daily_attempt_answers",
+      "type": "u",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "daily_attempt_answers_pkey",
+      "table": "public.daily_attempt_answers",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (challenge_id) REFERENCES daily_challenges(id)",
+      "name": "daily_attempts_challenge_id_fkey",
+      "table": "public.daily_attempts",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (challenge_id, user_id)",
+      "name": "daily_attempts_challenge_id_user_id_key",
+      "table": "public.daily_attempts",
+      "type": "u",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "daily_attempts_pkey",
+      "table": "public.daily_attempts",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE",
+      "name": "daily_attempts_user_id_fkey",
+      "table": "public.daily_attempts",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "CHECK (((xp_gained >= 0) AND (xp_gained <= 24)))",
+      "name": "daily_attempts_xp_gained_check",
+      "table": "public.daily_attempts",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (challenge_id) REFERENCES daily_challenges(id) ON DELETE CASCADE",
+      "name": "daily_challenge_questions_challenge_id_fkey",
+      "table": "public.daily_challenge_questions",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (challenge_id, question_index)",
+      "name": "daily_challenge_questions_challenge_id_question_index_key",
+      "table": "public.daily_challenge_questions",
+      "type": "u",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "daily_challenge_questions_pkey",
+      "table": "public.daily_challenge_questions",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (question_id) REFERENCES questions(id)",
+      "name": "daily_challenge_questions_question_id_fkey",
+      "table": "public.daily_challenge_questions",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+      "name": "validate_four_question_daily_questions",
+      "table": "public.daily_challenge_questions",
+      "type": "t",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (challenge_date)",
+      "name": "daily_challenges_challenge_date_key",
+      "table": "public.daily_challenges",
+      "type": "u",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (created_by) REFERENCES profiles(id)",
+      "name": "daily_challenges_created_by_fkey",
+      "table": "public.daily_challenges",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "daily_challenges_pkey",
+      "table": "public.daily_challenges",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((rules_version = ANY (ARRAY[1, 2])))",
+      "name": "daily_challenges_rules_version_check",
+      "table": "public.daily_challenges",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((status = ANY (ARRAY['draft'::text, 'scheduled'::text, 'published'::text])))",
+      "name": "daily_challenges_status_check",
+      "table": "public.daily_challenges",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+      "name": "validate_four_question_daily_parent",
+      "table": "public.daily_challenges",
+      "type": "t",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (match_id, question_index) REFERENCES match_questions(match_id, question_index)",
+      "name": "match_answers_match_id_question_index_fkey",
+      "table": "public.match_answers",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (match_id, question_index, user_id)",
+      "name": "match_answers_match_id_question_index_user_id_key",
+      "table": "public.match_answers",
+      "type": "u",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "match_answers_pkey",
+      "table": "public.match_answers",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (user_id) REFERENCES profiles(id)",
+      "name": "match_answers_user_id_fkey",
+      "table": "public.match_answers",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE",
+      "name": "match_players_match_id_fkey",
+      "table": "public.match_players",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (match_id, user_id)",
+      "name": "match_players_match_id_user_id_key",
+      "table": "public.match_players",
+      "type": "u",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "match_players_pkey",
+      "table": "public.match_players",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((result = ANY (ARRAY['win'::text, 'loss'::text, 'draw'::text])))",
+      "name": "match_players_result_check",
+      "table": "public.match_players",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (user_id) REFERENCES profiles(id)",
+      "name": "match_players_user_id_fkey",
+      "table": "public.match_players",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE",
+      "name": "match_questions_match_id_fkey",
+      "table": "public.match_questions",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (match_id, question_index)",
+      "name": "match_questions_match_id_question_index_key",
+      "table": "public.match_questions",
+      "type": "u",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "match_questions_pkey",
+      "table": "public.match_questions",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (question_id) REFERENCES questions(id)",
+      "name": "match_questions_question_id_fkey",
+      "table": "public.match_questions",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (category_id) REFERENCES categories(id)",
+      "name": "matches_category_id_fkey",
+      "table": "public.matches",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((player1_id <> player2_id))",
+      "name": "matches_check",
+      "table": "public.matches",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((mode = ANY (ARRAY['live'::text, 'bot'::text])))",
+      "name": "matches_mode_check",
+      "table": "public.matches",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "matches_pkey",
+      "table": "public.matches",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (player1_id) REFERENCES profiles(id)",
+      "name": "matches_player1_id_fkey",
+      "table": "public.matches",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (player2_id) REFERENCES profiles(id)",
+      "name": "matches_player2_id_fkey",
+      "table": "public.matches",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((status = ANY (ARRAY['pending'::text, 'in_progress'::text, 'completed'::text, 'abandoned'::text])))",
+      "name": "matches_status_check",
+      "table": "public.matches",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (winner_id) REFERENCES profiles(id)",
+      "name": "matches_winner_id_fkey",
+      "table": "public.matches",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (category_id) REFERENCES categories(id)",
+      "name": "matchmaking_queue_category_id_fkey",
+      "table": "public.matchmaking_queue",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (user_id)",
+      "name": "matchmaking_queue_pkey",
+      "table": "public.matchmaking_queue",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (subtopic_id, category_id) REFERENCES subtopics(id, category_id)",
+      "name": "matchmaking_queue_subtopic_id_category_id_fkey",
+      "table": "public.matchmaking_queue",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE",
+      "name": "matchmaking_queue_user_id_fkey",
+      "table": "public.matchmaking_queue",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "CHECK (((next_index >= 0) AND (next_index <= cardinality(bot_ids))))",
+      "name": "player_bot_cycles_check",
+      "table": "public.player_bot_cycles",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (user_id)",
+      "name": "player_bot_cycles_pkey",
+      "table": "public.player_bot_cycles",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE",
+      "name": "player_bot_cycles_user_id_fkey",
+      "table": "public.player_bot_cycles",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE",
+      "name": "player_question_cycles_category_id_fkey",
+      "table": "public.player_question_cycles",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "CHECK (((next_index >= 0) AND (next_index <= cardinality(question_ids))))",
+      "name": "player_question_cycles_check",
+      "table": "public.player_question_cycles",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (user_id, category_id)",
+      "name": "player_question_cycles_pkey",
+      "table": "public.player_question_cycles",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE",
+      "name": "player_question_cycles_user_id_fkey",
+      "table": "public.player_question_cycles",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "practice_attempts_pkey",
+      "table": "public.practice_attempts",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE",
+      "name": "practice_attempts_user_id_fkey",
+      "table": "public.practice_attempts",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "CHECK (((is_bot AND (auth_user_id IS NULL)) OR ((NOT is_bot) AND (auth_user_id IS NOT NULL) AND (auth_user_id = id)) OR ((deleted_at IS NOT NULL) AND (auth_user_id IS NULL) AND (phone IS NULL) AND (email IS NULL) AND (NOT profile_completed))))",
+      "name": "profile_identity",
+      "table": "public.profiles",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (auth_user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+      "name": "profiles_auth_user_id_fkey",
+      "table": "public.profiles",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (auth_user_id)",
+      "name": "profiles_auth_user_id_key",
+      "table": "public.profiles",
+      "type": "u",
+      "validated": true
+    },
+    {
+      "definition": "CHECK (((NOT profile_completed) OR (((length(TRIM(BOTH FROM full_name)) >= 2) AND (length(TRIM(BOTH FROM full_name)) <= 50)) AND ((phone IS NOT NULL) OR is_bot))))",
+      "name": "profiles_check1",
+      "table": "public.profiles",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((phone ~ '^\\+91[6-9][0-9]{9}$'::text))",
+      "name": "profiles_phone_check",
+      "table": "public.profiles",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (phone)",
+      "name": "profiles_phone_key",
+      "table": "public.profiles",
+      "type": "u",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "profiles_pkey",
+      "table": "public.profiles",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((rating >= 0))",
+      "name": "profiles_rating_check",
+      "table": "public.profiles",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((trophies >= 0))",
+      "name": "profiles_trophies_nonnegative",
+      "table": "public.profiles",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (username)",
+      "name": "profiles_username_key",
+      "table": "public.profiles",
+      "type": "u",
+      "validated": true
+    },
+    {
+      "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+      "name": "option_integrity",
+      "table": "public.question_options",
+      "type": "t",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "question_options_pkey",
+      "table": "public.question_options",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE",
+      "name": "question_options_question_id_fkey",
+      "table": "public.question_options",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (question_id, sort_order)",
+      "name": "question_options_question_id_sort_order_key",
+      "table": "public.question_options",
+      "type": "u",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "question_reports_pkey",
+      "table": "public.question_reports",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE SET NULL",
+      "name": "question_reports_question_id_fkey",
+      "table": "public.question_reports",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (resolved_by) REFERENCES profiles(id)",
+      "name": "question_reports_resolved_by_fkey",
+      "table": "public.question_reports",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((status = ANY (ARRAY['open'::text, 'resolved'::text, 'dismissed'::text])))",
+      "name": "question_reports_status_check",
+      "table": "public.question_reports",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE SET NULL",
+      "name": "question_reports_user_id_fkey",
+      "table": "public.question_reports",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+      "name": "published_integrity",
+      "table": "public.questions",
+      "type": "t",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (category_id) REFERENCES categories(id)",
+      "name": "questions_category_id_fkey",
+      "table": "public.questions",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (created_by) REFERENCES profiles(id) ON DELETE SET NULL",
+      "name": "questions_created_by_fkey",
+      "table": "public.questions",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((difficulty = ANY (ARRAY['easy'::text, 'medium'::text, 'hard'::text])))",
+      "name": "questions_difficulty_check",
+      "table": "public.questions",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "questions_pkey",
+      "table": "public.questions",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((length(TRIM(BOTH FROM question_text)) > 3))",
+      "name": "questions_question_text_check",
+      "table": "public.questions",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((status = ANY (ARRAY['draft'::text, 'published'::text, 'archived'::text])))",
+      "name": "questions_status_check",
+      "table": "public.questions",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (subtopic_id, category_id) REFERENCES subtopics(id, category_id)",
+      "name": "questions_subtopic_id_category_id_fkey",
+      "table": "public.questions",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "CHECK (((time_limit_seconds >= 5) AND (time_limit_seconds <= 120)))",
+      "name": "questions_time_limit_seconds_check",
+      "table": "public.questions",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (category_id) REFERENCES categories(id)",
+      "name": "subtopics_category_id_fkey",
+      "table": "public.subtopics",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (category_id, name)",
+      "name": "subtopics_category_id_name_key",
+      "table": "public.subtopics",
+      "type": "u",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (id, category_id)",
+      "name": "subtopics_id_category_id_key",
+      "table": "public.subtopics",
+      "type": "u",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "subtopics_pkey",
+      "table": "public.subtopics",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (badge_id) REFERENCES badges(id)",
+      "name": "user_badges_badge_id_fkey",
+      "table": "public.user_badges",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "user_badges_pkey",
+      "table": "public.user_badges",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (user_id, badge_id)",
+      "name": "user_badges_user_id_badge_id_key",
+      "table": "public.user_badges",
+      "type": "u",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE",
+      "name": "user_badges_user_id_fkey",
+      "table": "public.user_badges",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (category_id) REFERENCES categories(id)",
+      "name": "user_category_stats_category_id_fkey",
+      "table": "public.user_category_stats",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (id)",
+      "name": "user_category_stats_pkey",
+      "table": "public.user_category_stats",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (user_id, category_id)",
+      "name": "user_category_stats_user_id_category_id_key",
+      "table": "public.user_category_stats",
+      "type": "u",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE",
+      "name": "user_category_stats_user_id_fkey",
+      "table": "public.user_category_stats",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (user_id)",
+      "name": "user_preferences_pkey",
+      "table": "public.user_preferences",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((jsonb_typeof(settings) = 'object'::text))",
+      "name": "user_preferences_settings_check",
+      "table": "public.user_preferences",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE",
+      "name": "user_preferences_user_id_fkey",
+      "table": "public.user_preferences",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((avatar_color ~ '^#[0-9A-Fa-f]{6}$'::text))",
+      "name": "bot_names_avatar_color_check",
+      "table": "sj_private.bot_names",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "CHECK (((experience_level >= 8) AND (experience_level <= 35)))",
+      "name": "bot_names_experience_level_check",
+      "table": "sj_private.bot_names",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (name)",
+      "name": "bot_names_pkey",
+      "table": "sj_private.bot_names",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "CHECK ((play_style = ANY (ARRAY['Speedster'::text, 'Analytical'::text, 'Balanced'::text, 'Wildcard'::text])))",
+      "name": "bot_names_play_style_check",
+      "table": "sj_private.bot_names",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "CHECK (((next_index >= 0) AND (next_index <= cardinality(question_ids))))",
+      "name": "daily_question_cycle_check",
+      "table": "sj_private.daily_question_cycle",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (singleton)",
+      "name": "daily_question_cycle_pkey",
+      "table": "sj_private.daily_question_cycle",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "CHECK (singleton)",
+      "name": "daily_question_cycle_singleton_check",
+      "table": "sj_private.daily_question_cycle",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (owner_id) REFERENCES profiles(id) ON DELETE CASCADE",
+      "name": "player_photos_owner_id_fkey",
+      "table": "sj_private.player_photos",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "UNIQUE (photo_id)",
+      "name": "player_photos_photo_id_key",
+      "table": "sj_private.player_photos",
+      "type": "u",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (owner_id)",
+      "name": "player_photos_pkey",
+      "table": "sj_private.player_photos",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "CHECK (((octet_length(thumbnail) >= 24) AND (octet_length(thumbnail) <= 180000)))",
+      "name": "player_photos_thumbnail_check",
+      "table": "sj_private.player_photos",
+      "type": "c",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (batch_hash)",
+      "name": "question_imports_pkey",
+      "table": "sj_private.question_imports",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE",
+      "name": "question_pool_versions_category_id_fkey",
+      "table": "sj_private.question_pool_versions",
+      "type": "f",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (category_id)",
+      "name": "question_pool_versions_pkey",
+      "table": "sj_private.question_pool_versions",
+      "type": "p",
+      "validated": true
+    },
+    {
+      "definition": "PRIMARY KEY (user_id, action)",
+      "name": "rate_limits_pkey",
+      "table": "sj_private.rate_limits",
+      "type": "p",
+      "validated": true
+    }
+  ],
+  "indexes": [
+    {
+      "definition": "CREATE INDEX admin_active_email ON public.admin_users USING btree (email) WHERE is_active",
+      "name": "public.admin_active_email",
+      "table": "public.admin_users"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX admin_users_email_key ON public.admin_users USING btree (email)",
+      "name": "public.admin_users_email_key",
+      "table": "public.admin_users"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX admin_users_pkey ON public.admin_users USING btree (id)",
+      "name": "public.admin_users_pkey",
+      "table": "public.admin_users"
+    },
+    {
+      "definition": "CREATE INDEX answers_match ON public.match_answers USING btree (match_id)",
+      "name": "public.answers_match",
+      "table": "public.match_answers"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX app_settings_pkey ON public.app_settings USING btree (key)",
+      "name": "public.app_settings_pkey",
+      "table": "public.app_settings"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX audit_logs_pkey ON public.audit_logs USING btree (id)",
+      "name": "public.audit_logs_pkey",
+      "table": "public.audit_logs"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX badges_pkey ON public.badges USING btree (id)",
+      "name": "public.badges_pkey",
+      "table": "public.badges"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX badges_slug_key ON public.badges USING btree (slug)",
+      "name": "public.badges_slug_key",
+      "table": "public.badges"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX battle_rounds_pkey ON public.battle_rounds USING btree (round_index)",
+      "name": "public.battle_rounds_pkey",
+      "table": "public.battle_rounds"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX battle_rounds_subject_slug_key ON public.battle_rounds USING btree (subject_slug)",
+      "name": "public.battle_rounds_subject_slug_key",
+      "table": "public.battle_rounds"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX bot_plans_match_id_question_index_key ON public.bot_plans USING btree (match_id, question_index)",
+      "name": "public.bot_plans_match_id_question_index_key",
+      "table": "public.bot_plans"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX bot_plans_pkey ON public.bot_plans USING btree (id)",
+      "name": "public.bot_plans_pkey",
+      "table": "public.bot_plans"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX categories_pkey ON public.categories USING btree (id)",
+      "name": "public.categories_pkey",
+      "table": "public.categories"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX categories_slug_key ON public.categories USING btree (slug)",
+      "name": "public.categories_slug_key",
+      "table": "public.categories"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX daily_attempt_answers_attempt_id_question_index_key ON public.daily_attempt_answers USING btree (attempt_id, question_index)",
+      "name": "public.daily_attempt_answers_attempt_id_question_index_key",
+      "table": "public.daily_attempt_answers"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX daily_attempt_answers_pkey ON public.daily_attempt_answers USING btree (id)",
+      "name": "public.daily_attempt_answers_pkey",
+      "table": "public.daily_attempt_answers"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX daily_attempts_challenge_id_user_id_key ON public.daily_attempts USING btree (challenge_id, user_id)",
+      "name": "public.daily_attempts_challenge_id_user_id_key",
+      "table": "public.daily_attempts"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX daily_attempts_pkey ON public.daily_attempts USING btree (id)",
+      "name": "public.daily_attempts_pkey",
+      "table": "public.daily_attempts"
+    },
+    {
+      "definition": "CREATE INDEX daily_attempts_ranking ON public.daily_attempts USING btree (challenge_id, score DESC, total_time_ms)",
+      "name": "public.daily_attempts_ranking",
+      "table": "public.daily_attempts"
+    },
+    {
+      "definition": "CREATE INDEX daily_attempts_user ON public.daily_attempts USING btree (user_id)",
+      "name": "public.daily_attempts_user",
+      "table": "public.daily_attempts"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX daily_challenge_questions_challenge_id_question_index_key ON public.daily_challenge_questions USING btree (challenge_id, question_index)",
+      "name": "public.daily_challenge_questions_challenge_id_question_index_key",
+      "table": "public.daily_challenge_questions"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX daily_challenge_questions_pkey ON public.daily_challenge_questions USING btree (id)",
+      "name": "public.daily_challenge_questions_pkey",
+      "table": "public.daily_challenge_questions"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX daily_challenges_challenge_date_key ON public.daily_challenges USING btree (challenge_date)",
+      "name": "public.daily_challenges_challenge_date_key",
+      "table": "public.daily_challenges"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX daily_challenges_pkey ON public.daily_challenges USING btree (id)",
+      "name": "public.daily_challenges_pkey",
+      "table": "public.daily_challenges"
+    },
+    {
+      "definition": "CREATE INDEX daily_owner_history ON public.daily_attempts USING btree (user_id, started_at DESC, id)",
+      "name": "public.daily_owner_history",
+      "table": "public.daily_attempts"
+    },
+    {
+      "definition": "CREATE INDEX daily_questions_question ON public.daily_challenge_questions USING btree (question_id)",
+      "name": "public.daily_questions_question",
+      "table": "public.daily_challenge_questions"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX match_answers_match_id_question_index_user_id_key ON public.match_answers USING btree (match_id, question_index, user_id)",
+      "name": "public.match_answers_match_id_question_index_user_id_key",
+      "table": "public.match_answers"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX match_answers_pkey ON public.match_answers USING btree (id)",
+      "name": "public.match_answers_pkey",
+      "table": "public.match_answers"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX match_players_match_id_user_id_key ON public.match_players USING btree (match_id, user_id)",
+      "name": "public.match_players_match_id_user_id_key",
+      "table": "public.match_players"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX match_players_pkey ON public.match_players USING btree (id)",
+      "name": "public.match_players_pkey",
+      "table": "public.match_players"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX match_questions_match_id_question_index_key ON public.match_questions USING btree (match_id, question_index)",
+      "name": "public.match_questions_match_id_question_index_key",
+      "table": "public.match_questions"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX match_questions_pkey ON public.match_questions USING btree (id)",
+      "name": "public.match_questions_pkey",
+      "table": "public.match_questions"
+    },
+    {
+      "definition": "CREATE INDEX match_questions_question ON public.match_questions USING btree (question_id)",
+      "name": "public.match_questions_question",
+      "table": "public.match_questions"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX matches_pkey ON public.matches USING btree (id)",
+      "name": "public.matches_pkey",
+      "table": "public.matches"
+    },
+    {
+      "definition": "CREATE INDEX matches_player1 ON public.matches USING btree (player1_id, status)",
+      "name": "public.matches_player1",
+      "table": "public.matches"
+    },
+    {
+      "definition": "CREATE INDEX matches_player1_history ON public.matches USING btree (player1_id, created_at DESC, id)",
+      "name": "public.matches_player1_history",
+      "table": "public.matches"
+    },
+    {
+      "definition": "CREATE INDEX matches_player2 ON public.matches USING btree (player2_id, status)",
+      "name": "public.matches_player2",
+      "table": "public.matches"
+    },
+    {
+      "definition": "CREATE INDEX matches_player2_history ON public.matches USING btree (player2_id, created_at DESC, id)",
+      "name": "public.matches_player2_history",
+      "table": "public.matches"
+    },
+    {
+      "definition": "CREATE INDEX matches_tick ON public.matches USING btree (next_tick_at) WHERE (status = ANY (ARRAY['pending'::text, 'in_progress'::text]))",
+      "name": "public.matches_tick",
+      "table": "public.matches"
+    },
+    {
+      "definition": "CREATE INDEX matches_weekly_leaderboard ON public.matches USING btree (ended_at, id) INCLUDE (category_id) WHERE (status = 'completed'::text)",
+      "name": "public.matches_weekly_leaderboard",
+      "table": "public.matches"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX matchmaking_queue_pkey ON public.matchmaking_queue USING btree (user_id)",
+      "name": "public.matchmaking_queue_pkey",
+      "table": "public.matchmaking_queue"
+    },
+    {
+      "definition": "CREATE INDEX options_question ON public.question_options USING btree (question_id)",
+      "name": "public.options_question",
+      "table": "public.question_options"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX player_bot_cycles_pkey ON public.player_bot_cycles USING btree (user_id)",
+      "name": "public.player_bot_cycles_pkey",
+      "table": "public.player_bot_cycles"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX player_question_cycles_pkey ON public.player_question_cycles USING btree (user_id, category_id)",
+      "name": "public.player_question_cycles_pkey",
+      "table": "public.player_question_cycles"
+    },
+    {
+      "definition": "CREATE INDEX players_user ON public.match_players USING btree (user_id, created_at DESC)",
+      "name": "public.players_user",
+      "table": "public.match_players"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX practice_attempts_pkey ON public.practice_attempts USING btree (id)",
+      "name": "public.practice_attempts_pkey",
+      "table": "public.practice_attempts"
+    },
+    {
+      "definition": "CREATE INDEX practice_owner_history ON public.practice_attempts USING btree (user_id, started_at DESC, id)",
+      "name": "public.practice_owner_history",
+      "table": "public.practice_attempts"
+    },
+    {
+      "definition": "CREATE INDEX practice_user ON public.practice_attempts USING btree (user_id, started_at DESC)",
+      "name": "public.practice_user",
+      "table": "public.practice_attempts"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX profiles_auth_user_id_key ON public.profiles USING btree (auth_user_id)",
+      "name": "public.profiles_auth_user_id_key",
+      "table": "public.profiles"
+    },
+    {
+      "definition": "CREATE INDEX profiles_available_bots ON public.profiles USING btree (id) WHERE (is_bot AND (NOT is_banned) AND (deleted_at IS NULL))",
+      "name": "public.profiles_available_bots",
+      "table": "public.profiles"
+    },
+    {
+      "definition": "CREATE INDEX profiles_eligible_rating ON public.profiles USING btree (rating DESC, id) WHERE (profile_completed AND (NOT is_bot) AND (NOT is_banned) AND (deleted_at IS NULL))",
+      "name": "public.profiles_eligible_rating",
+      "table": "public.profiles"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX profiles_phone_key ON public.profiles USING btree (phone)",
+      "name": "public.profiles_phone_key",
+      "table": "public.profiles"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX profiles_pkey ON public.profiles USING btree (id)",
+      "name": "public.profiles_pkey",
+      "table": "public.profiles"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX profiles_username_key ON public.profiles USING btree (username)",
+      "name": "public.profiles_username_key",
+      "table": "public.profiles"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX question_options_pkey ON public.question_options USING btree (id)",
+      "name": "public.question_options_pkey",
+      "table": "public.question_options"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX question_options_question_id_sort_order_key ON public.question_options USING btree (question_id, sort_order)",
+      "name": "public.question_options_question_id_sort_order_key",
+      "table": "public.question_options"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX question_reports_pkey ON public.question_reports USING btree (id)",
+      "name": "public.question_reports_pkey",
+      "table": "public.question_reports"
+    },
+    {
+      "definition": "CREATE INDEX questions_bank_visible_page ON public.questions USING btree (category_id, id) WHERE (status <> 'archived'::text)",
+      "name": "public.questions_bank_visible_page",
+      "table": "public.questions"
+    },
+    {
+      "definition": "CREATE INDEX questions_exam_pool ON public.questions USING btree (exam, category_id, difficulty, id) WHERE (status = 'published'::text)",
+      "name": "public.questions_exam_pool",
+      "table": "public.questions"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX questions_pkey ON public.questions USING btree (id)",
+      "name": "public.questions_pkey",
+      "table": "public.questions"
+    },
+    {
+      "definition": "CREATE INDEX questions_selection ON public.questions USING btree (category_id, status, difficulty)",
+      "name": "public.questions_selection",
+      "table": "public.questions"
+    },
+    {
+      "definition": "CREATE INDEX questions_subtopic ON public.questions USING btree (subtopic_id, status)",
+      "name": "public.questions_subtopic",
+      "table": "public.questions"
+    },
+    {
+      "definition": "CREATE INDEX queue_age ON public.matchmaking_queue USING btree (joined_at)",
+      "name": "public.queue_age",
+      "table": "public.matchmaking_queue"
+    },
+    {
+      "definition": "CREATE INDEX queue_matching ON public.matchmaking_queue USING btree (category_id, rating, joined_at)",
+      "name": "public.queue_matching",
+      "table": "public.matchmaking_queue"
+    },
+    {
+      "definition": "CREATE INDEX reports_status ON public.question_reports USING btree (status, question_id)",
+      "name": "public.reports_status",
+      "table": "public.question_reports"
+    },
+    {
+      "definition": "CREATE INDEX stats_category ON public.user_category_stats USING btree (category_id)",
+      "name": "public.stats_category",
+      "table": "public.user_category_stats"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX subtopics_category_id_name_key ON public.subtopics USING btree (category_id, name)",
+      "name": "public.subtopics_category_id_name_key",
+      "table": "public.subtopics"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX subtopics_id_category_id_key ON public.subtopics USING btree (id, category_id)",
+      "name": "public.subtopics_id_category_id_key",
+      "table": "public.subtopics"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX subtopics_pkey ON public.subtopics USING btree (id)",
+      "name": "public.subtopics_pkey",
+      "table": "public.subtopics"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX user_badges_pkey ON public.user_badges USING btree (id)",
+      "name": "public.user_badges_pkey",
+      "table": "public.user_badges"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX user_badges_user_id_badge_id_key ON public.user_badges USING btree (user_id, badge_id)",
+      "name": "public.user_badges_user_id_badge_id_key",
+      "table": "public.user_badges"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX user_category_stats_pkey ON public.user_category_stats USING btree (id)",
+      "name": "public.user_category_stats_pkey",
+      "table": "public.user_category_stats"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX user_category_stats_user_id_category_id_key ON public.user_category_stats USING btree (user_id, category_id)",
+      "name": "public.user_category_stats_user_id_category_id_key",
+      "table": "public.user_category_stats"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX user_preferences_pkey ON public.user_preferences USING btree (user_id)",
+      "name": "public.user_preferences_pkey",
+      "table": "public.user_preferences"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX bot_names_pkey ON sj_private.bot_names USING btree (name)",
+      "name": "sj_private.bot_names_pkey",
+      "table": "sj_private.bot_names"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX daily_question_cycle_pkey ON sj_private.daily_question_cycle USING btree (singleton)",
+      "name": "sj_private.daily_question_cycle_pkey",
+      "table": "sj_private.daily_question_cycle"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX player_photos_photo_id_key ON sj_private.player_photos USING btree (photo_id)",
+      "name": "sj_private.player_photos_photo_id_key",
+      "table": "sj_private.player_photos"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX player_photos_pkey ON sj_private.player_photos USING btree (owner_id)",
+      "name": "sj_private.player_photos_pkey",
+      "table": "sj_private.player_photos"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX question_imports_pkey ON sj_private.question_imports USING btree (batch_hash)",
+      "name": "sj_private.question_imports_pkey",
+      "table": "sj_private.question_imports"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX question_pool_versions_pkey ON sj_private.question_pool_versions USING btree (category_id)",
+      "name": "sj_private.question_pool_versions_pkey",
+      "table": "sj_private.question_pool_versions"
+    },
+    {
+      "definition": "CREATE UNIQUE INDEX rate_limits_pkey ON sj_private.rate_limits USING btree (user_id, action)",
+      "name": "sj_private.rate_limits_pkey",
+      "table": "sj_private.rate_limits"
+    }
+  ],
+  "triggers": [
+    {
+      "definition": "CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION sj_private.new_user()",
+      "enabled": "O",
+      "name": "on_auth_user_created",
+      "table": "auth.users"
+    },
+    {
+      "definition": "CREATE TRIGGER data_changed AFTER INSERT OR DELETE OR UPDATE ON public.admin_users FOR EACH ROW EXECUTE FUNCTION sj_private.notify_data_change()",
+      "enabled": "O",
+      "name": "data_changed",
+      "table": "public.admin_users"
+    },
+    {
+      "definition": "CREATE TRIGGER touch_updated BEFORE UPDATE ON public.admin_users FOR EACH ROW EXECUTE FUNCTION sj_private.touch_updated_at()",
+      "enabled": "O",
+      "name": "touch_updated",
+      "table": "public.admin_users"
+    },
+    {
+      "definition": "CREATE TRIGGER data_changed AFTER INSERT OR DELETE OR UPDATE ON public.app_settings FOR EACH ROW EXECUTE FUNCTION sj_private.notify_data_change()",
+      "enabled": "O",
+      "name": "data_changed",
+      "table": "public.app_settings"
+    },
+    {
+      "definition": "CREATE TRIGGER touch_updated BEFORE UPDATE ON public.app_settings FOR EACH ROW EXECUTE FUNCTION sj_private.touch_updated_at()",
+      "enabled": "O",
+      "name": "touch_updated",
+      "table": "public.app_settings"
+    },
+    {
+      "definition": "CREATE TRIGGER data_changed AFTER INSERT OR DELETE OR UPDATE ON public.battle_rounds FOR EACH ROW EXECUTE FUNCTION sj_private.notify_data_change()",
+      "enabled": "O",
+      "name": "data_changed",
+      "table": "public.battle_rounds"
+    },
+    {
+      "definition": "CREATE TRIGGER categories_pool_changed AFTER INSERT OR UPDATE OF is_active ON public.categories FOR EACH ROW EXECUTE FUNCTION sj_private.bump_question_pool()",
+      "enabled": "O",
+      "name": "categories_pool_changed",
+      "table": "public.categories"
+    },
+    {
+      "definition": "CREATE TRIGGER data_changed AFTER INSERT OR DELETE OR UPDATE ON public.categories FOR EACH ROW EXECUTE FUNCTION sj_private.notify_data_change()",
+      "enabled": "O",
+      "name": "data_changed",
+      "table": "public.categories"
+    },
+    {
+      "definition": "CREATE TRIGGER touch_updated BEFORE UPDATE ON public.categories FOR EACH ROW EXECUTE FUNCTION sj_private.touch_updated_at()",
+      "enabled": "O",
+      "name": "touch_updated",
+      "table": "public.categories"
+    },
+    {
+      "definition": "CREATE TRIGGER daily_standings_changed AFTER UPDATE OF completed_at ON public.daily_attempts FOR EACH STATEMENT EXECUTE FUNCTION sj_private.notify_standings()",
+      "enabled": "O",
+      "name": "daily_standings_changed",
+      "table": "public.daily_attempts"
+    },
+    {
+      "definition": "CREATE TRIGGER data_changed AFTER INSERT OR DELETE OR UPDATE ON public.daily_attempts FOR EACH ROW EXECUTE FUNCTION sj_private.notify_data_change()",
+      "enabled": "O",
+      "name": "data_changed",
+      "table": "public.daily_attempts"
+    },
+    {
+      "definition": "CREATE TRIGGER maintenance_daily BEFORE INSERT ON public.daily_attempts FOR EACH ROW EXECUTE FUNCTION sj_private.enforce_maintenance()",
+      "enabled": "O",
+      "name": "maintenance_daily",
+      "table": "public.daily_attempts"
+    },
+    {
+      "definition": "CREATE CONSTRAINT TRIGGER validate_four_question_daily_questions AFTER INSERT OR DELETE OR UPDATE ON public.daily_challenge_questions DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION sj_private.validate_four_question_daily()",
+      "enabled": "O",
+      "name": "validate_four_question_daily_questions",
+      "table": "public.daily_challenge_questions"
+    },
+    {
+      "definition": "CREATE TRIGGER daily_catalog_changed AFTER INSERT OR DELETE OR UPDATE ON public.daily_challenges FOR EACH ROW EXECUTE FUNCTION sj_private.notify_data_change()",
+      "enabled": "O",
+      "name": "daily_catalog_changed",
+      "table": "public.daily_challenges"
+    },
+    {
+      "definition": "CREATE TRIGGER touch_updated BEFORE UPDATE ON public.daily_challenges FOR EACH ROW EXECUTE FUNCTION sj_private.touch_updated_at()",
+      "enabled": "O",
+      "name": "touch_updated",
+      "table": "public.daily_challenges"
+    },
+    {
+      "definition": "CREATE CONSTRAINT TRIGGER validate_four_question_daily_parent AFTER INSERT OR UPDATE ON public.daily_challenges DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION sj_private.validate_four_question_daily()",
+      "enabled": "O",
+      "name": "validate_four_question_daily_parent",
+      "table": "public.daily_challenges"
+    },
+    {
+      "definition": "CREATE TRIGGER bot_answered AFTER INSERT ON public.match_answers FOR EACH ROW EXECUTE FUNCTION sj_private.notify_bot_answer()",
+      "enabled": "O",
+      "name": "bot_answered",
+      "table": "public.match_answers"
+    },
+    {
+      "definition": "CREATE TRIGGER data_changed AFTER INSERT OR DELETE OR UPDATE ON public.match_players FOR EACH ROW EXECUTE FUNCTION sj_private.notify_data_change()",
+      "enabled": "O",
+      "name": "data_changed",
+      "table": "public.match_players"
+    },
+    {
+      "definition": "CREATE TRIGGER touch_updated BEFORE UPDATE ON public.match_players FOR EACH ROW EXECUTE FUNCTION sj_private.touch_updated_at()",
+      "enabled": "O",
+      "name": "touch_updated",
+      "table": "public.match_players"
+    },
+    {
+      "definition": "CREATE TRIGGER touch_updated BEFORE UPDATE ON public.match_questions FOR EACH ROW EXECUTE FUNCTION sj_private.touch_updated_at()",
+      "enabled": "O",
+      "name": "touch_updated",
+      "table": "public.match_questions"
+    },
+    {
+      "definition": "CREATE TRIGGER touch_updated BEFORE UPDATE ON public.matches FOR EACH ROW EXECUTE FUNCTION sj_private.touch_updated_at()",
+      "enabled": "O",
+      "name": "touch_updated",
+      "table": "public.matches"
+    },
+    {
+      "definition": "CREATE TRIGGER maintenance_queue BEFORE INSERT ON public.matchmaking_queue FOR EACH ROW EXECUTE FUNCTION sj_private.enforce_maintenance()",
+      "enabled": "O",
+      "name": "maintenance_queue",
+      "table": "public.matchmaking_queue"
+    },
+    {
+      "definition": "CREATE TRIGGER data_changed AFTER INSERT OR DELETE OR UPDATE ON public.practice_attempts FOR EACH ROW EXECUTE FUNCTION sj_private.notify_data_change()",
+      "enabled": "O",
+      "name": "data_changed",
+      "table": "public.practice_attempts"
+    },
+    {
+      "definition": "CREATE TRIGGER maintenance_practice BEFORE INSERT ON public.practice_attempts FOR EACH ROW EXECUTE FUNCTION sj_private.enforce_maintenance()",
+      "enabled": "O",
+      "name": "maintenance_practice",
+      "table": "public.practice_attempts"
+    },
+    {
+      "definition": "CREATE TRIGGER bump_avatar_revision BEFORE UPDATE OF avatar_url ON public.profiles FOR EACH ROW EXECUTE FUNCTION sj_private.bump_avatar_revision()",
+      "enabled": "O",
+      "name": "bump_avatar_revision",
+      "table": "public.profiles"
+    },
+    {
+      "definition": "CREATE TRIGGER clear_deleted_player_cycle AFTER UPDATE OF deleted_at ON public.profiles FOR EACH ROW WHEN (((old.deleted_at IS NULL) AND (new.deleted_at IS NOT NULL))) EXECUTE FUNCTION sj_private.clear_deleted_player_cycle()",
+      "enabled": "O",
+      "name": "clear_deleted_player_cycle",
+      "table": "public.profiles"
+    },
+    {
+      "definition": "CREATE TRIGGER clear_player_photo AFTER UPDATE OF avatar_url ON public.profiles FOR EACH ROW WHEN ((old.avatar_url IS DISTINCT FROM new.avatar_url)) EXECUTE FUNCTION sj_private.clear_player_photo()",
+      "enabled": "O",
+      "name": "clear_player_photo",
+      "table": "public.profiles"
+    },
+    {
+      "definition": "CREATE TRIGGER data_changed AFTER INSERT OR DELETE OR UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION sj_private.notify_data_change()",
+      "enabled": "O",
+      "name": "data_changed",
+      "table": "public.profiles"
+    },
+    {
+      "definition": "CREATE TRIGGER erased_preferences AFTER UPDATE OF deleted_at ON public.profiles FOR EACH ROW EXECUTE FUNCTION sj_private.erase_preferences()",
+      "enabled": "O",
+      "name": "erased_preferences",
+      "table": "public.profiles"
+    },
+    {
+      "definition": "CREATE TRIGGER podium_identity_changed AFTER UPDATE OF avatar_url, full_name ON public.profiles FOR EACH STATEMENT EXECUTE FUNCTION sj_private.notify_standings()",
+      "enabled": "O",
+      "name": "podium_identity_changed",
+      "table": "public.profiles"
+    },
+    {
+      "definition": "CREATE TRIGGER standings_changed AFTER UPDATE OF rating, xp ON public.profiles FOR EACH STATEMENT EXECUTE FUNCTION sj_private.notify_standings()",
+      "enabled": "O",
+      "name": "standings_changed",
+      "table": "public.profiles"
+    },
+    {
+      "definition": "CREATE TRIGGER touch_updated BEFORE UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION sj_private.touch_updated_at()",
+      "enabled": "O",
+      "name": "touch_updated",
+      "table": "public.profiles"
+    },
+    {
+      "definition": "CREATE CONSTRAINT TRIGGER option_integrity AFTER INSERT OR DELETE OR UPDATE ON public.question_options DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION sj_private.option_integrity()",
+      "enabled": "O",
+      "name": "option_integrity",
+      "table": "public.question_options"
+    },
+    {
+      "definition": "CREATE TRIGGER options_pool_changed AFTER INSERT OR DELETE OR UPDATE ON public.question_options FOR EACH ROW EXECUTE FUNCTION sj_private.bump_question_pool()",
+      "enabled": "O",
+      "name": "options_pool_changed",
+      "table": "public.question_options"
+    },
+    {
+      "definition": "CREATE TRIGGER touch_updated BEFORE UPDATE ON public.question_options FOR EACH ROW EXECUTE FUNCTION sj_private.touch_updated_at()",
+      "enabled": "O",
+      "name": "touch_updated",
+      "table": "public.question_options"
+    },
+    {
+      "definition": "CREATE TRIGGER touch_updated BEFORE UPDATE ON public.question_reports FOR EACH ROW EXECUTE FUNCTION sj_private.touch_updated_at()",
+      "enabled": "O",
+      "name": "touch_updated",
+      "table": "public.question_reports"
+    },
+    {
+      "definition": "CREATE TRIGGER data_changed AFTER INSERT OR DELETE OR UPDATE ON public.questions FOR EACH ROW EXECUTE FUNCTION sj_private.notify_data_change()",
+      "enabled": "O",
+      "name": "data_changed",
+      "table": "public.questions"
+    },
+    {
+      "definition": "CREATE CONSTRAINT TRIGGER published_integrity AFTER INSERT OR UPDATE ON public.questions DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION sj_private.published_integrity()",
+      "enabled": "O",
+      "name": "published_integrity",
+      "table": "public.questions"
+    },
+    {
+      "definition": "CREATE TRIGGER questions_pool_changed AFTER INSERT OR DELETE OR UPDATE OF status, category_id ON public.questions FOR EACH ROW EXECUTE FUNCTION sj_private.bump_question_pool()",
+      "enabled": "O",
+      "name": "questions_pool_changed",
+      "table": "public.questions"
+    },
+    {
+      "definition": "CREATE TRIGGER touch_updated BEFORE UPDATE ON public.questions FOR EACH ROW EXECUTE FUNCTION sj_private.touch_updated_at()",
+      "enabled": "O",
+      "name": "touch_updated",
+      "table": "public.questions"
+    },
+    {
+      "definition": "CREATE TRIGGER data_changed AFTER INSERT OR DELETE OR UPDATE ON public.subtopics FOR EACH ROW EXECUTE FUNCTION sj_private.notify_data_change()",
+      "enabled": "O",
+      "name": "data_changed",
+      "table": "public.subtopics"
+    },
+    {
+      "definition": "CREATE TRIGGER touch_updated BEFORE UPDATE ON public.subtopics FOR EACH ROW EXECUTE FUNCTION sj_private.touch_updated_at()",
+      "enabled": "O",
+      "name": "touch_updated",
+      "table": "public.subtopics"
+    },
+    {
+      "definition": "CREATE TRIGGER data_changed AFTER INSERT OR DELETE OR UPDATE ON public.user_preferences FOR EACH ROW EXECUTE FUNCTION sj_private.notify_data_change()",
+      "enabled": "O",
+      "name": "data_changed",
+      "table": "public.user_preferences"
+    },
+    {
+      "definition": "CREATE TRIGGER bot_name_to_profile AFTER INSERT ON sj_private.bot_names FOR EACH ROW EXECUTE FUNCTION sj_private.create_bot_profile()",
+      "enabled": "O",
+      "name": "bot_name_to_profile",
+      "table": "sj_private.bot_names"
+    },
+    {
+      "definition": "CREATE TRIGGER removed_bot_name AFTER DELETE ON sj_private.bot_names FOR EACH ROW EXECUTE FUNCTION sj_private.disable_removed_bot_name()",
+      "enabled": "O",
+      "name": "removed_bot_name",
+      "table": "sj_private.bot_names"
+    }
+  ],
+  "policies": [
+    {
+      "check": null,
+      "command": "SELECT",
+      "name": "read_rounds",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "public.battle_rounds",
+      "using": "true"
+    },
+    {
+      "check": null,
+      "command": "SELECT",
+      "name": "visible_categories",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "public.categories",
+      "using": "(is_active OR is_admin())"
+    },
+    {
+      "check": null,
+      "command": "SELECT",
+      "name": "own_profile",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "public.profiles",
+      "using": "(id = auth.uid())"
+    },
+    {
+      "check": null,
+      "command": "SELECT",
+      "name": "visible_subtopics",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "public.subtopics",
+      "using": "(is_active OR is_admin())"
+    },
+    {
+      "check": null,
+      "command": "SELECT",
+      "name": "own_preferences",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "public.user_preferences",
+      "using": "(user_id = auth.uid())"
+    },
+    {
+      "check": null,
+      "command": "SELECT",
+      "name": "arena_receive",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "realtime.messages",
+      "using": "can_read_arena_topic(realtime.topic())"
+    },
+    {
+      "check": null,
+      "command": "SELECT",
+      "name": "data_receive",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "realtime.messages",
+      "using": "((realtime.topic() = 'data:catalog'::text) OR (realtime.topic() = ('data:user:'::text || (auth.uid())::text)) OR ((realtime.topic() = 'data:admin'::text) AND is_admin()))"
+    }
+  ],
+  "functions": [
+    {
+      "key": "sj_private.touch_updated_at()",
+      "name": "sj_private.touch_updated_at",
+      "argument_types": "",
+      "body_md5": "a84787f7375804714cf500318a75392e",
+      "security_definer": false,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "sj_private.new_user()",
+      "name": "sj_private.new_user",
+      "argument_types": "",
+      "body_md5": "3ad7216b8f053fc2c4f8417c5282003e",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "public.get_my_role()",
+      "name": "public.get_my_role",
+      "argument_types": "",
+      "body_md5": "5f7920c5e97d2e58110487247e2e8c87",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "public.is_admin(text)",
+      "name": "public.is_admin",
+      "argument_types": "text",
+      "body_md5": "de780c57c8b6f010ab32d002874d262f",
+      "security_definer": true,
+      "volatility": "s",
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "min_role text"
+    },
+    {
+      "key": "sj_private.require_player()",
+      "name": "sj_private.require_player",
+      "argument_types": "",
+      "body_md5": "cd14e940074394169b14bab366bff46a",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "sj_private.rate_limit(text, integer, integer)",
+      "name": "sj_private.rate_limit",
+      "argument_types": "text, integer, integer",
+      "body_md5": "4cc45517d46bf2fb05e91178682a0c39",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "action text, maximum integer, period_seconds integer"
+    },
+    {
+      "key": "public.complete_profile(text, text)",
+      "name": "public.complete_profile",
+      "argument_types": "text, text",
+      "body_md5": "73d6bdd70e2c7dbbb1f542c4b8b9ebd7",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "full_name text, phone text"
+    },
+    {
+      "key": "sj_private.option_integrity()",
+      "name": "sj_private.option_integrity",
+      "argument_types": "",
+      "body_md5": "fe712a7b300b8a96f093ee1bb38dac35",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "sj_private.published_integrity()",
+      "name": "sj_private.published_integrity",
+      "argument_types": "",
+      "body_md5": "ecb5991576e78b20d393d0c0077a2ba9",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "sj_private.question_snapshot(uuid)",
+      "name": "sj_private.question_snapshot",
+      "argument_types": "uuid",
+      "body_md5": "1da4da56648c74370b155f19f91dd4d7",
+      "security_definer": true,
+      "volatility": "s",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "qid uuid"
+    },
+    {
+      "key": "sj_private.safe_question(jsonb)",
+      "name": "sj_private.safe_question",
+      "argument_types": "jsonb",
+      "body_md5": "ad3e4286efc4f1f66b78e5e6eb49f6b4",
+      "security_definer": false,
+      "volatility": "i",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "snapshot jsonb"
+    },
+    {
+      "key": "sj_private.score(boolean, integer, integer, boolean)",
+      "name": "sj_private.score",
+      "argument_types": "boolean, integer, integer, boolean",
+      "body_md5": "c565991120cdc46d6dbc0b1a1b25743f",
+      "security_definer": false,
+      "volatility": "i",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "correct boolean, elapsed_ms integer, duration_seconds integer, final_round boolean"
+    },
+    {
+      "key": "public.get_app_settings()",
+      "name": "public.get_app_settings",
+      "argument_types": "",
+      "body_md5": "d69934abed85f9c98c21a627e8596362",
+      "security_definer": true,
+      "volatility": "s",
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "sj_private.require_admin(text)",
+      "name": "sj_private.require_admin",
+      "argument_types": "text",
+      "body_md5": "e9238b894b1ecd05f131e2652bdc419a",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "min_role text"
+    },
+    {
+      "key": "sj_private.audit(text, text, text, jsonb)",
+      "name": "sj_private.audit",
+      "argument_types": "text, text, text, jsonb",
+      "body_md5": "6cff81cb342f56b14eb2eb0e52e23de0",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "action text, entity text, entity_id text, diff jsonb"
+    },
+    {
+      "key": "public.admin_questions(text, uuid, timestamp with time zone)",
+      "name": "public.admin_questions",
+      "argument_types": "text, uuid, timestamp with time zone",
+      "body_md5": "f8f27397b3eb2783cceb4f38f41495cd",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "search text, category_id uuid, page_before timestamp with time zone"
+    },
+    {
+      "key": "public.admin_save_question(jsonb)",
+      "name": "public.admin_save_question",
+      "argument_types": "jsonb",
+      "body_md5": "e2b87e5153a8375cdf18543e9b1bb691",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "payload jsonb"
+    },
+    {
+      "key": "public.admin_save_category(jsonb)",
+      "name": "public.admin_save_category",
+      "argument_types": "jsonb",
+      "body_md5": "d13742afeaa17f491e02b77c30c2e6b7",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "payload jsonb"
+    },
+    {
+      "key": "public.admin_list_users(text)",
+      "name": "public.admin_list_users",
+      "argument_types": "text",
+      "body_md5": "010d84599aad430bc47d545c57a3c549",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "search text"
+    },
+    {
+      "key": "public.admin_set_role(text, text, boolean)",
+      "name": "public.admin_set_role",
+      "argument_types": "text, text, boolean",
+      "body_md5": "8059d83229b06ece24b416b0687394c6",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "email text, role text, is_active boolean"
+    },
+    {
+      "key": "public.admin_dashboard()",
+      "name": "public.admin_dashboard",
+      "argument_types": "",
+      "body_md5": "6ed9d02fbbefb2f139758732c2b774a5",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "public.submit_practice_answer(uuid, integer, uuid)",
+      "name": "public.submit_practice_answer",
+      "argument_types": "uuid, integer, uuid",
+      "body_md5": "d3b68151748a9143091d6b9a15f22949",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "attempt_id uuid, question_index integer, option_id uuid"
+    },
+    {
+      "key": "public.get_practice_question(uuid, integer)",
+      "name": "public.get_practice_question",
+      "argument_types": "uuid, integer",
+      "body_md5": "675a2adc961cabfbf2a0c6529f457fdc",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "attempt_id uuid, question_index integer"
+    },
+    {
+      "key": "public.finish_practice(uuid)",
+      "name": "public.finish_practice",
+      "argument_types": "uuid",
+      "body_md5": "c2b426fa96834911127adc51626a0610",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "attempt_id uuid"
+    },
+    {
+      "key": "sj_private.emit(uuid, text, jsonb)",
+      "name": "sj_private.emit",
+      "argument_types": "uuid, text, jsonb",
+      "body_md5": "d6c54e978ab0dfdb8d4c633aac683fdd",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "mid uuid, event text, payload jsonb"
+    },
+    {
+      "key": "sj_private.new_match(uuid, uuid, uuid, uuid, text)",
+      "name": "sj_private.new_match",
+      "argument_types": "uuid, uuid, uuid, uuid, text",
+      "body_md5": "7822a78bd0cb580ac3ff680a9dc5d72b",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "p1 uuid, p2 uuid, category uuid, topic uuid, mode text"
+    },
+    {
+      "key": "public.join_matchmaking(uuid, uuid)",
+      "name": "public.join_matchmaking",
+      "argument_types": "uuid, uuid",
+      "body_md5": "f806ef3350f73a0536c048c4c3bc2d1e",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "category_id uuid, subtopic_id uuid"
+    },
+    {
+      "key": "public.leave_matchmaking()",
+      "name": "public.leave_matchmaking",
+      "argument_types": "",
+      "body_md5": "96cfd68eece0c6e3983c632366a750ae",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "public.start_bot_match()",
+      "name": "public.start_bot_match",
+      "argument_types": "",
+      "body_md5": "c7b85fa884eb0b346f9623db0a039ffe",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "sj_private.finalize_match(uuid, uuid, boolean)",
+      "name": "sj_private.finalize_match",
+      "argument_types": "uuid, uuid, boolean",
+      "body_md5": "7b5eab91eb72fc18c3b25c9607458f21",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "mid uuid, forced_winner uuid, abandoned boolean"
+    },
+    {
+      "key": "sj_private.tick_match(uuid)",
+      "name": "sj_private.tick_match",
+      "argument_types": "uuid",
+      "body_md5": "40bcb4db294df6f9675385a4c42030ce",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "mid uuid"
+    },
+    {
+      "key": "public.forfeit_match(uuid)",
+      "name": "public.forfeit_match",
+      "argument_types": "uuid",
+      "body_md5": "7d8b482372a510b8e0eb57f412e196b0",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "match_id uuid"
+    },
+    {
+      "key": "public.get_match_review(uuid)",
+      "name": "public.get_match_review",
+      "argument_types": "uuid",
+      "body_md5": "2fe025ca144ad85b6e341752cbe653f5",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "match_id uuid"
+    },
+    {
+      "key": "sj_private.tick_all()",
+      "name": "sj_private.tick_all",
+      "argument_types": "",
+      "body_md5": "de614e687ebcc709f7495f2c4fa7b659",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "public.can_read_arena_topic(text)",
+      "name": "public.can_read_arena_topic",
+      "argument_types": "text",
+      "body_md5": "2c3c4d45e85ed38cf332fa0c49382772",
+      "security_definer": true,
+      "volatility": "s",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "topic text"
+    },
+    {
+      "key": "sj_private.generate_daily(date)",
+      "name": "sj_private.generate_daily",
+      "argument_types": "date",
+      "body_md5": "b303eb3f330aca762f7488347458d27f",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "day date"
+    },
+    {
+      "key": "public.get_today_challenge()",
+      "name": "public.get_today_challenge",
+      "argument_types": "",
+      "body_md5": "67e581210d80173f06cd454aa07ebc93",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "sj_private.daily_question(uuid, integer)",
+      "name": "sj_private.daily_question",
+      "argument_types": "uuid, integer",
+      "body_md5": "f7403633f7c2873a567c7f8ae35c5951",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "aid uuid, idx integer"
+    },
+    {
+      "key": "public.start_daily_attempt()",
+      "name": "public.start_daily_attempt",
+      "argument_types": "",
+      "body_md5": "3f7625ec1a0ae27f83a13d56824de2f0",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "public.get_daily_question(uuid, integer)",
+      "name": "public.get_daily_question",
+      "argument_types": "uuid, integer",
+      "body_md5": "577c86a869a5546fa5faf298eea727ac",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "attempt_id uuid, question_index integer"
+    },
+    {
+      "key": "public.submit_daily_answer(uuid, integer, uuid)",
+      "name": "public.submit_daily_answer",
+      "argument_types": "uuid, integer, uuid",
+      "body_md5": "ca1d67c16e0644a3dcff76d811483e70",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "attempt_id uuid, question_index integer, option_id uuid"
+    },
+    {
+      "key": "sj_private.finish_daily(uuid)",
+      "name": "sj_private.finish_daily",
+      "argument_types": "uuid",
+      "body_md5": "09e04e1458b02178671f7fe14d33b78e",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "aid uuid"
+    },
+    {
+      "key": "public.finish_daily_attempt(uuid)",
+      "name": "public.finish_daily_attempt",
+      "argument_types": "uuid",
+      "body_md5": "17220428b85917c7e9c44af4b0e530fb",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "attempt_id uuid"
+    },
+    {
+      "key": "public.get_leaderboard(text, uuid, integer)",
+      "name": "public.get_leaderboard",
+      "argument_types": "text, uuid, integer",
+      "body_md5": "6a076102255cb742b72098cd604b9c4a",
+      "security_definer": true,
+      "volatility": "s",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "type text, category_id uuid, result_limit integer"
+    },
+    {
+      "key": "public.get_my_history()",
+      "name": "public.get_my_history",
+      "argument_types": "",
+      "body_md5": "f08323e3151599cc57564a4d018be85f",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "public.get_my_stats()",
+      "name": "public.get_my_stats",
+      "argument_types": "",
+      "body_md5": "305c5dbb52465a77fdfa80fcbf491201",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "public.report_question(uuid, text, text)",
+      "name": "public.report_question",
+      "argument_types": "uuid, text, text",
+      "body_md5": "eaeac94a368f27afb68317ecf1bf1e1b",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "question_id uuid, reason text, note text"
+    },
+    {
+      "key": "public.admin_save_setting(text, jsonb)",
+      "name": "public.admin_save_setting",
+      "argument_types": "text, jsonb",
+      "body_md5": "d687e5924fb9dedf95f25cbf53c3dbee",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "key text, value jsonb"
+    },
+    {
+      "key": "public.admin_set_user(uuid, boolean, boolean)",
+      "name": "public.admin_set_user",
+      "argument_types": "uuid, boolean, boolean",
+      "body_md5": "9b5cfa9493c15390d73c1ecfeadb527a",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "user_id uuid, is_banned boolean, reset_streak boolean"
+    },
+    {
+      "key": "public.admin_reports()",
+      "name": "public.admin_reports",
+      "argument_types": "",
+      "body_md5": "0d145a4ddf2fc4a14db95ad1ca6d9a8e",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "public.admin_resolve_report(uuid, text)",
+      "name": "public.admin_resolve_report",
+      "argument_types": "uuid, text",
+      "body_md5": "197f4d8cf88101e56e2e894940d22f27",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "report_id uuid, status text"
+    },
+    {
+      "key": "sj_private.daily_maintenance()",
+      "name": "sj_private.daily_maintenance",
+      "argument_types": "",
+      "body_md5": "5017a135f8e6fb7f9c12fef7f0896aae",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "public.run_match_tick()",
+      "name": "public.run_match_tick",
+      "argument_types": "",
+      "body_md5": "8b91d3a9fc96254860348b904df9bf48",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "sj_private.enforce_maintenance()",
+      "name": "sj_private.enforce_maintenance",
+      "argument_types": "",
+      "body_md5": "adadfb7107185329269e830ef00b2839",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "public.admin_save_subtopic(jsonb)",
+      "name": "public.admin_save_subtopic",
+      "argument_types": "jsonb",
+      "body_md5": "4de870619014fa2e21665a17d959d60b",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "payload jsonb"
+    },
+    {
+      "key": "public.admin_daily_calendar()",
+      "name": "public.admin_daily_calendar",
+      "argument_types": "",
+      "body_md5": "62ee7a1d69fd587764e89abb54dc1e19",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "public.admin_schedule_daily(date, text, uuid[])",
+      "name": "public.admin_schedule_daily",
+      "argument_types": "date, text, uuid[]",
+      "body_md5": "e17ed75e29499a1fb7500df597f47767",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "day date, title text, question_ids uuid[]"
+    },
+    {
+      "key": "public.admin_analytics()",
+      "name": "public.admin_analytics",
+      "argument_types": "",
+      "body_md5": "c9563635f7957fcb85e216a1e196b140",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "public.anonymize_account(uuid)",
+      "name": "public.anonymize_account",
+      "argument_types": "uuid",
+      "body_md5": "c8a1a08f7ae4f6f05718f91f21485055",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "user_id uuid"
+    },
+    {
+      "key": "sj_private.match_player_report(uuid, uuid)",
+      "name": "sj_private.match_player_report",
+      "argument_types": "uuid, uuid",
+      "body_md5": "655bc5b57786e6b963a87d5ca9d97949",
+      "security_definer": true,
+      "volatility": "s",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "mid uuid, participant uuid"
+    },
+    {
+      "key": "public.save_profile_portrait(text, text, text, text)",
+      "name": "public.save_profile_portrait",
+      "argument_types": "text, text, text, text",
+      "body_md5": "8e16a283f9325c85b86f17c87c7bb06b",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "full_name text, phone text, portrait text, photo_png text"
+    },
+    {
+      "key": "public.get_player_photo(uuid, uuid)",
+      "name": "public.get_player_photo",
+      "argument_types": "uuid, uuid",
+      "body_md5": "170907e3bb90e062b20ab8188f3ce6d3",
+      "security_definer": true,
+      "volatility": "s",
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "photo_id uuid, match_id uuid"
+    },
+    {
+      "key": "sj_private.clear_player_photo()",
+      "name": "sj_private.clear_player_photo",
+      "argument_types": "",
+      "body_md5": "a283842fcee214236208812bfbc491d3",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "sj_private.daily_windows(uuid)",
+      "name": "sj_private.daily_windows",
+      "argument_types": "uuid",
+      "body_md5": "9ad4e5bdccdafcd21c2518503521a5a7",
+      "security_definer": true,
+      "volatility": "s",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "aid uuid"
+    },
+    {
+      "key": "public.admin_question_groups(text)",
+      "name": "public.admin_question_groups",
+      "argument_types": "text",
+      "body_md5": "742820d600bcc49faa443b0d4c83b0f2",
+      "security_definer": true,
+      "volatility": "s",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "search text"
+    },
+    {
+      "key": "public.admin_question_page(uuid, text, uuid)",
+      "name": "public.admin_question_page",
+      "argument_types": "uuid, text, uuid",
+      "body_md5": "7456b109277bb5f2138652e58b7919ef",
+      "security_definer": true,
+      "volatility": "s",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "subject_id uuid, search text, after_id uuid"
+    },
+    {
+      "key": "public.admin_user_page(text, uuid)",
+      "name": "public.admin_user_page",
+      "argument_types": "text, uuid",
+      "body_md5": "2cebdeb3b3dee96baa0c24b007327905",
+      "security_definer": true,
+      "volatility": "s",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "search text, after_id uuid"
+    },
+    {
+      "key": "public.admin_import_questions(jsonb)",
+      "name": "public.admin_import_questions",
+      "argument_types": "jsonb",
+      "body_md5": "13863bc8de9332e74ad38d8bb7188e54",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "payload jsonb"
+    },
+    {
+      "key": "sj_private.battle_score(boolean, integer, integer)",
+      "name": "sj_private.battle_score",
+      "argument_types": "boolean, integer, integer",
+      "body_md5": "83c2a00e56944c67404c7133e84ab598",
+      "security_definer": false,
+      "volatility": "i",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "correct boolean, elapsed_ms integer, duration_seconds integer"
+    },
+    {
+      "key": "sj_private.pick_questions(integer, uuid, uuid, text, text)",
+      "name": "sj_private.pick_questions",
+      "argument_types": "integer, uuid, uuid, text, text",
+      "body_md5": "3f4e52f357560a8171a6442b4a952304",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "n integer, subject uuid, topic uuid, exam_filter text, difficulty_filter text"
+    },
+    {
+      "key": "public.save_preferences(jsonb)",
+      "name": "public.save_preferences",
+      "argument_types": "jsonb",
+      "body_md5": "ecf0656d307262e8190e75da6724ee35",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "patch jsonb"
+    },
+    {
+      "key": "sj_private.notify_data_change()",
+      "name": "sj_private.notify_data_change",
+      "argument_types": "",
+      "body_md5": "30aa32a8633774e05375cf5f054a4de6",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "public.get_practice_history(timestamp with time zone, uuid)",
+      "name": "public.get_practice_history",
+      "argument_types": "timestamp with time zone, uuid",
+      "body_md5": "2e9634d9738af95703de99e6de70a489",
+      "security_definer": true,
+      "volatility": "s",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "before_at timestamp with time zone, before_id uuid"
+    },
+    {
+      "key": "public.get_practice_review(uuid)",
+      "name": "public.get_practice_review",
+      "argument_types": "uuid",
+      "body_md5": "28dc71eb9d9813a7a7ce373d93de1270",
+      "security_definer": true,
+      "volatility": "s",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "attempt_id uuid"
+    },
+    {
+      "key": "public.start_practice(uuid, uuid, boolean, text, text, integer)",
+      "name": "public.start_practice",
+      "argument_types": "uuid, uuid, boolean, text, text, integer",
+      "body_md5": "6933ebe7664e8322b0308956a99239c6",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "category_id uuid, subtopic_id uuid, timed boolean, exam_filter text, difficulty_filter text, question_count integer"
+    },
+    {
+      "key": "sj_private.notify_standings()",
+      "name": "sj_private.notify_standings",
+      "argument_types": "",
+      "body_md5": "b0e9dd639a5bc8e7ad1b1ed858dae564",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "public.get_history_page(timestamp with time zone, uuid)",
+      "name": "public.get_history_page",
+      "argument_types": "timestamp with time zone, uuid",
+      "body_md5": "3af438e3c5875a42ce727c7cbd94c949",
+      "security_definer": true,
+      "volatility": "s",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "before_at timestamp with time zone, before_id uuid"
+    },
+    {
+      "key": "public.get_daily_review(uuid)",
+      "name": "public.get_daily_review",
+      "argument_types": "uuid",
+      "body_md5": "8fc9a569ef54a7d3337bc6b21a1e90a3",
+      "security_definer": true,
+      "volatility": "s",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "attempt_id uuid"
+    },
+    {
+      "key": "sj_private.notify_bot_answer()",
+      "name": "sj_private.notify_bot_answer",
+      "argument_types": "",
+      "body_md5": "116beb9f8b0d5ce4670329ea227ab3f7",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "sj_private.erase_preferences()",
+      "name": "sj_private.erase_preferences",
+      "argument_types": "",
+      "body_md5": "4e5250efa9035e9be03ed9f059ff92cd",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "public.get_weekly_podium_portraits()",
+      "name": "public.get_weekly_podium_portraits",
+      "argument_types": "",
+      "body_md5": "b5084a0e4a524641a9b59cde59db9506",
+      "security_definer": true,
+      "volatility": "s",
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "sj_private.trophy_delta(numeric)",
+      "name": "sj_private.trophy_delta",
+      "argument_types": "numeric",
+      "body_md5": "2f24e9610130db236224680d3b973d0a",
+      "security_definer": false,
+      "volatility": "i",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "outcome numeric"
+    },
+    {
+      "key": "sj_private.normalize_import_name(text)",
+      "name": "sj_private.normalize_import_name",
+      "argument_types": "text",
+      "body_md5": "01e899125ce530a6d99d2118c91cd890",
+      "security_definer": false,
+      "volatility": "i",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "raw text"
+    },
+    {
+      "key": "sj_private.name_distance(text, text)",
+      "name": "sj_private.name_distance",
+      "argument_types": "text, text",
+      "body_md5": "5f1cec1bc6d00604a370fb5028ecc194",
+      "security_definer": false,
+      "volatility": "i",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "a text, b text"
+    },
+    {
+      "key": "sj_private.resolve_import_name(text, uuid)",
+      "name": "sj_private.resolve_import_name",
+      "argument_types": "text, uuid",
+      "body_md5": "cfa2f84eaa87b6b66e3b37d808014f30",
+      "security_definer": true,
+      "volatility": "s",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "raw text, parent uuid"
+    },
+    {
+      "key": "sj_private.create_bot_profile()",
+      "name": "sj_private.create_bot_profile",
+      "argument_types": "",
+      "body_md5": "582f19505b5a9d47b0b140635303f6e3",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "sj_private.disable_removed_bot_name()",
+      "name": "sj_private.disable_removed_bot_name",
+      "argument_types": "",
+      "body_md5": "d45f4e34d3135b4659062bc2a29f3874",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "sj_private.clear_deleted_player_cycle()",
+      "name": "sj_private.clear_deleted_player_cycle",
+      "argument_types": "",
+      "body_md5": "a5a0583beca49abd20f1efcbf52c9c8f",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "sj_private.next_bot_for_player(uuid)",
+      "name": "sj_private.next_bot_for_player",
+      "argument_types": "uuid",
+      "body_md5": "ac10ab6ab459586c6b8c39fa59cf5c8d",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "player_id uuid"
+    },
+    {
+      "key": "sj_private.bump_avatar_revision()",
+      "name": "sj_private.bump_avatar_revision",
+      "argument_types": "",
+      "body_md5": "c430b61ab521674f0c74a6b91da6cdcf",
+      "security_definer": false,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "sj_private.bump_question_pool()",
+      "name": "sj_private.bump_question_pool",
+      "argument_types": "",
+      "body_md5": "8dd7b882053d1f0837ae6afb6b959667",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "sj_private.prepare_question_cycle(uuid, uuid)",
+      "name": "sj_private.prepare_question_cycle",
+      "argument_types": "uuid, uuid",
+      "body_md5": "89e3d2fc1656c0c410d7008b5afcfe79",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "player_id uuid, subject_id uuid"
+    },
+    {
+      "key": "sj_private.prepare_daily_question_cycle()",
+      "name": "sj_private.prepare_daily_question_cycle",
+      "argument_types": "",
+      "body_md5": "fcfce43638b788bbb32904cc6a043a20",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "sj_private.mark_global_daily_question(uuid)",
+      "name": "sj_private.mark_global_daily_question",
+      "argument_types": "uuid",
+      "body_md5": "707f916c987365bf1b151db11723efd1",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "qid uuid"
+    },
+    {
+      "key": "sj_private.mark_question_seen(uuid, uuid, uuid)",
+      "name": "sj_private.mark_question_seen",
+      "argument_types": "uuid, uuid, uuid",
+      "body_md5": "40b947046c04d9a7f61a4fe61cfef7af",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "player_id uuid, subject_id uuid, qid uuid"
+    },
+    {
+      "key": "sj_private.shared_match_question(uuid, uuid, uuid, text)",
+      "name": "sj_private.shared_match_question",
+      "argument_types": "uuid, uuid, uuid, text",
+      "body_md5": "ebb001383005034327d62f8c29d0ff0d",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "p1 uuid, p2 uuid, subject_id uuid, match_mode text"
+    },
+    {
+      "key": "sj_private.bot_response_ms(text, integer, boolean)",
+      "name": "sj_private.bot_response_ms",
+      "argument_types": "text, integer, boolean",
+      "body_md5": "0d3d889505c5252bfac65e40ee4296d1",
+      "security_definer": false,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "style text, duration_seconds integer, will_be_correct boolean"
+    },
+    {
+      "key": "public.admin_question_detail(uuid)",
+      "name": "public.admin_question_detail",
+      "argument_types": "uuid",
+      "body_md5": "73e88b13d4c004c4ce753bcd64cdc5bb",
+      "security_definer": true,
+      "volatility": "s",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "question_id uuid"
+    },
+    {
+      "key": "public.admin_archive_question(uuid)",
+      "name": "public.admin_archive_question",
+      "argument_types": "uuid",
+      "body_md5": "4a94b3239df479b4d3ac73046e5e99c5",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "question_id uuid"
+    },
+    {
+      "key": "public.admin_question_summary_page(uuid, text, uuid)",
+      "name": "public.admin_question_summary_page",
+      "argument_types": "uuid, text, uuid",
+      "body_md5": "e0fe428cda75dbc59fc8a14768f3d141",
+      "security_definer": true,
+      "volatility": "s",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "subject_id uuid, search text, after_id uuid"
+    },
+    {
+      "key": "sj_private.pick_daily_round(uuid, uuid[])",
+      "name": "sj_private.pick_daily_round",
+      "argument_types": "uuid, uuid[]",
+      "body_md5": "8849858290610827ec50b4f5ae86280b",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "subject_id uuid, chosen_today uuid[]"
+    },
+    {
+      "key": "sj_private.validate_four_question_daily()",
+      "name": "sj_private.validate_four_question_daily",
+      "argument_types": "",
+      "body_md5": "ee68552034f6832da10f1d0fd24d207a",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "sj_private.level_for_xp(integer)",
+      "name": "sj_private.level_for_xp",
+      "argument_types": "integer",
+      "body_md5": "7b9258c62ee433ebd844c16dc33e154f",
+      "security_definer": false,
+      "volatility": "i",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "total_xp integer"
+    },
+    {
+      "key": "sj_private.shared_match_question(uuid, uuid, uuid, text, uuid[])",
+      "name": "sj_private.shared_match_question",
+      "argument_types": "uuid, uuid, uuid, text, uuid[]",
+      "body_md5": "697e3625c2e83f17b8fd55b9029eb0ce",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "p1 uuid, p2 uuid, subject_id uuid, match_mode text, excluded_ids uuid[]"
+    },
+    {
+      "key": "public.get_matchmaking_status()",
+      "name": "public.get_matchmaking_status",
+      "argument_types": "",
+      "body_md5": "f32ee983df9de3b07376f7f6a4c26b57",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "sj_private.battle_pool_ready()",
+      "name": "sj_private.battle_pool_ready",
+      "argument_types": "",
+      "body_md5": "0a83422fffcc5dc893a528cce366cf54",
+      "security_definer": true,
+      "volatility": "s",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "sj_private.forfeit_grace()",
+      "name": "sj_private.forfeit_grace",
+      "argument_types": "",
+      "body_md5": "aaffef42ed7c6df475214126c45e3bec",
+      "security_definer": false,
+      "volatility": "i",
+      "acl": null,
+      "config": null,
+      "arguments": ""
+    },
+    {
+      "key": "sj_private.claim_match_device(uuid, uuid, text)",
+      "name": "sj_private.claim_match_device",
+      "argument_types": "uuid, uuid, text",
+      "body_md5": "c33aeb979d408b48e2451a03f146d45c",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "mid uuid, uid uuid, device text"
+    },
+    {
+      "key": "sj_private.get_match_state_core(uuid)",
+      "name": "sj_private.get_match_state_core",
+      "argument_types": "uuid",
+      "body_md5": "584a2db4b1b5c64e89ecb51e2e052a2e",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "match_id uuid"
+    },
+    {
+      "key": "sj_private.submit_answer_core(uuid, integer, uuid)",
+      "name": "sj_private.submit_answer_core",
+      "argument_types": "uuid, integer, uuid",
+      "body_md5": "f8605fe4d7a2800c30d478fd44148ac6",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "match_id uuid, question_index integer, option_id uuid"
+    },
+    {
+      "key": "sj_private.heartbeat_match_core(uuid)",
+      "name": "sj_private.heartbeat_match_core",
+      "argument_types": "uuid",
+      "body_md5": "1b1d023c610206146c9232ad282f2715",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "match_id uuid"
+    },
+    {
+      "key": "public.get_match_state(uuid, text)",
+      "name": "public.get_match_state",
+      "argument_types": "uuid, text",
+      "body_md5": "da157082fe081190faab2b345c24049c",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "match_id uuid, device_id text"
+    },
+    {
+      "key": "public.submit_answer(uuid, integer, uuid, text)",
+      "name": "public.submit_answer",
+      "argument_types": "uuid, integer, uuid, text",
+      "body_md5": "e8e69aa4589d6ff26cf8504a555f5a69",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "match_id uuid, question_index integer, option_id uuid, device_id text"
+    },
+    {
+      "key": "public.heartbeat_match(uuid, text)",
+      "name": "public.heartbeat_match",
+      "argument_types": "uuid, text",
+      "body_md5": "c998a490d0e86e242d890d452f78dd04",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "match_id uuid, device_id text"
+    },
+    {
+      "key": "sj_private.pair_waiting()",
+      "name": "sj_private.pair_waiting",
+      "argument_types": "",
+      "body_md5": "0ddcf71e4569bb979bf8ddff7107cfd2",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": ""
+    },
+    {
+      "key": "sj_private.shared_match_questions(uuid, uuid, uuid, text)",
+      "name": "sj_private.shared_match_questions",
+      "argument_types": "uuid, uuid, uuid, text",
+      "body_md5": "9ada7cb11d0d3b92bf36fbb14df80e14",
+      "security_definer": true,
+      "volatility": "v",
+      "acl": "{postgres=X/postgres}",
+      "config": [
+        "search_path=\"\""
+      ],
+      "arguments": "p1 uuid, p2 uuid, subject_id uuid, match_mode text"
+    }
+  ],
+  "cron": [
+    {
+      "active": true,
+      "command": "select sj_private.generate_daily((now() at time zone 'Asia/Kolkata')::date+1)",
+      "name": "sj-daily-generate",
+      "schedule": "25 18 * * *"
+    },
+    {
+      "active": true,
+      "command": "select sj_private.daily_maintenance()",
+      "name": "sj-daily-resume",
+      "schedule": "* * * * *"
+    },
+    {
+      "active": true,
+      "command": "select sj_private.tick_all()",
+      "name": "sj-match-engine",
+      "schedule": "1 second"
+    }
+  ]
+}

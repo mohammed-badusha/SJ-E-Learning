@@ -40,7 +40,13 @@ export async function verifyRedesign({test,q,asUser,rejects,assert,ids}) {
   assert.equal((await asUser(1,()=>q('select * from public.user_preferences where user_id=$1',[ids[0]]))).length,0);
   await asUser(0,()=>rejects(()=>q("select public.save_preferences('{\"rating\":9999}')"),/UNKNOWN_SETTING/));
   await asUser(0,()=>rejects(()=>q("select public.save_preferences('{\"music_volume\":2}')"),/INVALID_SETTINGS/));
-  await asUser(0,()=>rejects(()=>q("update public.user_preferences set settings='{}'"),/permission denied/));
+  // Hosted default privileges can allow UPDATE while RLS makes it affect zero
+  // rows. Verify the security outcome in both environments.
+  await asUser(0,async()=>{
+    try {await q("update public.user_preferences set settings='{}'");}
+    catch(error) {assert.match(error.message,/permission denied/);}
+    assert.deepEqual((await q('select settings from public.user_preferences where user_id=$1',[ids[0]]))[0].settings,prefs);
+  });
  });
  await test('Filtered practice draws exactly the requested number or refuses atomically',async()=>{
   const category=(await q("select id from public.categories where slug='quant'"))[0].id;

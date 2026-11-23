@@ -4,19 +4,22 @@ The public URL and key you provided are already in local `config/dev.json`. The 
 
 ## 1. Install the database
 
-1. Open [your Supabase project](https://supabase.com/dashboard/project/ptlrqrppximlfjbhrghs).
+1. Create a separate, empty Supabase project. The existing production project is already initialized; do not run this setup there.
 2. Open **SQL Editor → New query**.
 3. Open `supabase/setup.sql` from this project, copy the entire file into the editor, and run it once.
-4. The script creates the app schema, RLS, RPCs, Cron jobs and sample data in one transaction. It stops if an existing `profiles` table or `sj_private` schema is found. If this project already contains another app's tables, use a new Supabase project instead of replacing or deleting existing data.
-5. In **Table Editor**, confirm `categories` has 4 rows, `questions` has 160 rows, and `admin_users` contains `badushamc312@gmail.com` with role `super_admin` and `is_active = true`.
+4. The script atomically creates the app schema, RLS, RPCs, Cron jobs, configuration, canonical topics and migration history. It refuses existing public tables/views, `sj_private`, Auth users or recorded migrations before doing any work. Use a new project if this guard rejects the target.
+5. Confirm 4 categories, 56 subtopics, **zero questions**, and 43 entries in `supabase_migrations.schema_migrations`. Staff must import reviewed questions before gameplay is available. `admin_users` seeds the configured owner as `super_admin`.
 6. Check **Integrations → Cron** for `sj-match-engine` (every second), `sj-daily-resume`, and `sj-daily-generate`. The engine must remain enabled for real battles. [Supabase Cron documentation](https://supabase.com/docs/guides/cron).
 
-For later upgrades use versioned migrations; do not run the combined first-install script again. CLI alternative for a new project:
+Regenerate the script with `node tools/prepare_setup.mjs` after adding a migration; the Python wrapper uses the same generator. The three retired historical data operations are excluded from both the setup and the individual migration files; their required schema and functions remain. See [the baseline and history runbook](FRESH_DATABASE_BASELINE.md).
+
+For later upgrades, review new migration SQL, verify history, and dry-run against the intended project before an approved push. Do not rerun the combined setup on an existing installation. Use the intended project reference, not a copied production command:
 
 ```sh
 supabase login
-supabase link --project-ref ptlrqrppximlfjbhrghs
-supabase db push --include-seed
+supabase link --project-ref <intended-project-ref>
+supabase migration list --remote
+supabase db push --dry-run
 ```
 
 CLI login/password prompts stay on your machine. Never send them through chat.
@@ -97,11 +100,11 @@ Private Realtime channels are used for match events. Keep **Allow public access*
 
 ## 7. Before release
 
-Use separate projects/configs for staging and production. Review [BUILD_STATUS.md](BUILD_STATUS.md), replace sample questions, complete the outstanding features, configure real Android signing, and verify on two physical phones. Do not publish the debug build as a production release.
+Use separate projects/configs for staging and production. Review [BUILD_STATUS.md](BUILD_STATUS.md), import reviewed questions, complete the outstanding features, configure real Android signing, and verify on two physical phones. Do not publish the debug build as a production release.
 
 ## Player pictures (upgrading an existing project)
 
-If the project was installed through migration 009, run [the player portrait migration](../supabase/migrations/202611080010_player_portraits.sql) once in the SQL Editor. Fresh installations use the combined setup as usual. Gallery thumbnails are stored privately in Postgres and require no Storage bucket, anonymous policies or service key. No OAuth settings change.
+For existing projects, compare installed schema and recorded history before applying any upgrade; do not replay historical SQL manually. Fresh installations use the guarded combined setup. Gallery thumbnails are stored privately in Postgres and require no Storage bucket, anonymous policies or service key. No OAuth settings change.
 
 ## Release signing (Android)
 

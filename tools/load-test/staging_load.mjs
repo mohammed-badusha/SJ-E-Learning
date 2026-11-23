@@ -62,6 +62,7 @@ if (!url || !anonKey || (!serviceKey && !sqlMode)) {
 }
 const host = new URL(url).hostname;
 const ref = host.split('.')[0];
+if (ref === 'ptlrqrppximlfjbhrghs') fail('Production project is permanently denied by this test tool.');
 if (env('LOAD_CONFIRM_STAGING_REF') !== ref) {
   fail(`set LOAD_CONFIRM_STAGING_REF=${ref} to confirm "${host}" is a staging project, not production.`);
 }
@@ -88,6 +89,13 @@ const timed = async (bucket, fn) => {
   const t = performance.now();
   try { return await fn(); } finally { bucket.push(performance.now() - t); }
 };
+const subscribed = channel => new Promise((resolve,reject) => {
+  const timer=setTimeout(()=>reject(new Error('Realtime subscription timed out')),20000);
+  channel.subscribe((status,error)=>{
+    if(status==='SUBSCRIBED') {clearTimeout(timer);resolve();}
+    else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)) {clearTimeout(timer);reject(new Error(`Realtime subscription ${status}: ${error?.message??'no detail'}`));}
+  });
+});
 
 // ---------- setup: throwaway users ----------
 const runId = randomBytes(4).toString('hex');
@@ -154,7 +162,7 @@ async function playBot(bot, index, deadline) {
   let matchId = null;
   const userChannel = client.channel(`user:${bot.id}`, { config: { private: true } });
   userChannel.on('broadcast', { event: 'match_found' }, ({ payload }) => { matchId ??= payload?.match_id; });
-  await new Promise((resolve) => userChannel.subscribe((s) => s === 'SUBSCRIBED' && resolve()));
+  await subscribed(userChannel);
   await sleep((index / bots) * rampSeconds * 1000);
   const joinedAt = performance.now();
   const first = await timed(metrics.joinMs, () => rpc('join_matchmaking'));
@@ -181,7 +189,7 @@ async function playBot(bot, index, deadline) {
       seen[event]?.set(key, performance.now());
     });
   }
-  await new Promise((resolve) => channel.subscribe((s) => s === 'SUBSCRIBED' && resolve()));
+  await subscribed(channel);
 
   let offset = 0; // server minus local, best (shortest round trip) sample
   let bestRtt = Infinity;
