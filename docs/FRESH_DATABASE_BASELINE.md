@@ -32,8 +32,8 @@ same generator. The combined script refuses existing public tables/views,
 `sj_private`, Auth users or nonempty migration history before changing anything.
 All schema, configuration and history entries commit in one transaction.
 
-The current baseline includes 43 migrations, 4 categories, 56 topics and no
-sample questions. Import reviewed content before enabling gameplay. All 33 app
+The current baseline includes 44 migrations, 4 categories, 56 topics and no
+sample questions. Import reviewed content before enabling gameplay. All 35 app
 tables have RLS explicitly enabled. The standard migration history table records
 every included version, including the three versions whose data operations were
 retired. Future setup generation automatically includes new migration versions.
@@ -53,7 +53,11 @@ synchronized; the following `db push --dry-run --skip-vault` found no pending
 migrations, seeds or roles. Schema and all 34 application/Auth table fingerprints
 were unchanged. See [the final production report](PRODUCTION_MIGRATION_HISTORY_REPORT.md).
 
-No actual production push/reset was run or is needed for this issue. Do not
+This records the completed 23 November history repair. The separately approved
+daily-limit migration 044 was deployed on 4 December; production now has **44/44**
+versions synchronized. See [the daily limit runbook](DAILY_MATCH_LIMIT.md).
+
+No actual production push/reset was run or is needed for this history issue. Do not
 replay these old files. Their history entries record acceptance of the current
 baseline and retirement of the old data operations.
 

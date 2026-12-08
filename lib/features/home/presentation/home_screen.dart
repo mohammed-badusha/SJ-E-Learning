@@ -5,6 +5,7 @@ import '../../../core/theme.dart';
 import '../../../shared/arena_panel.dart';
 import '../../../shared/widgets.dart';
 import 'course_carousel.dart';
+import '../../matchmaking/presentation/daily_match_entry.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -174,15 +175,7 @@ class HomeScreen extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: 14),
-                  FilledButton.icon(
-                    onPressed: () => context.push('/matchmaking'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: arenaMint,
-                      foregroundColor: arenaInk,
-                    ),
-                    icon: const Icon(Icons.bolt_rounded),
-                    label: const Text('Play 1v1'),
-                  ),
+                  const DailyMatchEntry(),
                 ],
               ),
             ),

@@ -18,6 +18,9 @@ create table realtime.sent(topic text,event text,payload jsonb);
 create function realtime.send(payload jsonb,event text,topic text,private boolean) returns void language sql as $$ insert into realtime.sent values(topic,event,payload) $$;`);
 if(!hosted) for(const f of (await readdir(root+'supabase/migrations')).sort()) {
  if(f.includes('scheduler')) continue; // pg_cron needs the actual Supabase server; never mock its execution.
+ // Legacy gameplay fixtures deliberately create dozens of games/player/day.
+ // Test the existing rules first, then test the real quota as an upgrade below.
+ if(f==='202612040044_daily_match_limit.sql') continue;
  try { await db.exec(await readFile(root+'supabase/migrations/'+f,'utf8')); console.log('Migration OK:',f); }
  catch(e) {console.error('MIGRATION FAILED:',f,e.message); process.exit(1);}
 }
@@ -56,6 +59,7 @@ async function asUser(i,fn) {
 }
 async function q(sql,params=[]) {return (await db.query(sql,params)).rows;}
 async function rejects(fn,pattern) {await assert.rejects(fn,pattern);}
+if(!hosted) {
 await test('Google picture metadata becomes the new learner avatar',async()=>{
  assert.equal((await q('select avatar_url from public.profiles where id=$1',[ids[3]]))[0].avatar_url,googlePicture);
 });
@@ -1025,5 +1029,33 @@ await test('Waiting players are paired by the ticker, including across a rating 
 const {verifyBatchMatches}=await import('./batch_match.mjs');
 await verifyBatchMatches({test,q,ids,asUser,rejects,assert});
 await test('Every public table has RLS enabled',async()=>assert.equal((await q("select count(*)::int n from pg_tables where schemaname='public' and not rowsecurity"))[0].n,0));
+}
+if(!hosted) {
+ const upgradeUser=(await q("insert into auth.users(id,email,email_confirmed_at) values(gen_random_uuid(),'quota-upgrade@example.invalid',now()) returning id"))[0].id;
+ await q("update public.profiles set full_name='Upgrade Learner',phone='+919300009999',profile_completed=true where id=$1",[upgradeUser]);
+ const upgradeBot=(await q('select id from public.profiles where is_bot and not is_banned limit 1'))[0].id;
+ for(let i=0;i<4;i++) {
+  const match=(await q("select sj_private.new_match($1,$2,null,null,'bot') id",[upgradeUser,upgradeBot]))[0].id;
+  await q('update public.matches set status=$2 where id=$1',[match,i===1?'abandoned':i===2?'pending':'completed']);
+  if(i===3) await q("update public.matches set started_at=now()-interval '1 day' where id=$1",[match]);
+ }
+ const oldTables=(await q("select schemaname||'.'||tablename name from pg_tables where schemaname in ('public','sj_private','auth') order by 1")).map(r=>r.name);
+ const fingerprint=async()=>{
+  const rows=[];
+  for(const name of oldTables) {
+   assert.match(name,/^[a-z_]+\.[a-z_]+$/);
+   rows.push((await q(`select '${name}' name,count(*)::int n,md5(coalesce(string_agg(md5(row_to_json(t)::text),'' order by md5(row_to_json(t)::text)),'')) hash from ${name} t`))[0]);
+  }
+  return rows;
+ };
+ const before=await fingerprint();
+ await db.exec(await readFile(root+'supabase/migrations/202612040044_daily_match_limit.sql','utf8'));
+ await test('Daily quota upgrade preserves all existing data and counts today\'s three starts',async()=>{
+  assert.deepEqual(await fingerprint(),before);
+  assert.equal((await q('select sj_private.remaining_match_chances($1) n',[upgradeUser]))[0].n,2);
+ });
+}
+const {verifyDailyMatchLimit}=await import('./daily_match_limit.mjs');
+await verifyDailyMatchLimit({test,q,rejects,assert});
 console.log(`\n${tests} database checks passed (${hosted?'real disposable Supabase':'local PostgreSQL harness'}).`);
 } finally { await db.close(); }

@@ -1,5 +1,5 @@
 {
-  "version": "202611230043",
+  "version": "202612040044",
   "tables": [
     {
       "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
@@ -231,6 +231,20 @@
       "kind": "r",
       "name": "sj_private.rate_limits",
       "rls": true
+    },
+    {
+      "name": "sj_private.daily_match_chances",
+      "kind": "r",
+      "rls": true,
+      "forced_rls": false,
+      "acl": "{postgres=arwdDxtm/postgres}"
+    },
+    {
+      "name": "sj_private.daily_match_counts",
+      "kind": "r",
+      "rls": true,
+      "forced_rls": false,
+      "acl": "{postgres=arwdDxtm/postgres}"
     }
   ],
   "columns": [
@@ -2438,6 +2452,69 @@
       "not_null": true,
       "table": "sj_private.rate_limits",
       "type": "integer"
+    },
+    {
+      "table": "sj_private.daily_match_chances",
+      "name": "match_id",
+      "type": "uuid",
+      "not_null": true,
+      "generated": "",
+      "default": null,
+      "acl": null
+    },
+    {
+      "table": "sj_private.daily_match_chances",
+      "name": "user_id",
+      "type": "uuid",
+      "not_null": true,
+      "generated": "",
+      "default": null,
+      "acl": null
+    },
+    {
+      "table": "sj_private.daily_match_chances",
+      "name": "match_day",
+      "type": "date",
+      "not_null": true,
+      "generated": "",
+      "default": null,
+      "acl": null
+    },
+    {
+      "table": "sj_private.daily_match_chances",
+      "name": "charged_at",
+      "type": "timestamp with time zone",
+      "not_null": true,
+      "generated": "",
+      "default": null,
+      "acl": null
+    },
+    {
+      "table": "sj_private.daily_match_counts",
+      "name": "user_id",
+      "type": "uuid",
+      "not_null": true,
+      "generated": "",
+      "default": null,
+      "acl": null
+    },
+    {
+      "table": "sj_private.daily_match_counts",
+      "name": "match_day",
+      "type": "date",
+      "not_null": true,
+      "generated": "",
+      "default": null,
+      "acl": null
+    },
+    {
+      "table": "sj_private.daily_match_counts",
+      "name": "used",
+      "type": "smallint",
+      "not_null": true,
+      "generated": "",
+      "default": null,
+      "acl": null
     }
   ],
   "constraints": [
@@ -3364,6 +3441,41 @@
       "table": "sj_private.rate_limits",
       "type": "p",
       "validated": true
+    },
+    {
+      "table": "sj_private.daily_match_chances",
+      "name": "daily_match_chances_pkey",
+      "type": "p",
+      "definition": "PRIMARY KEY (match_id, user_id)",
+      "validated": true
+    },
+    {
+      "table": "sj_private.daily_match_chances",
+      "name": "daily_match_chances_user_id_fkey",
+      "type": "f",
+      "definition": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE",
+      "validated": true
+    },
+    {
+      "table": "sj_private.daily_match_counts",
+      "name": "daily_match_counts_pkey",
+      "type": "p",
+      "definition": "PRIMARY KEY (user_id, match_day)",
+      "validated": true
+    },
+    {
+      "table": "sj_private.daily_match_counts",
+      "name": "daily_match_counts_used_check",
+      "type": "c",
+      "definition": "CHECK (((used >= 0) AND (used <= 5)))",
+      "validated": true
+    },
+    {
+      "table": "sj_private.daily_match_counts",
+      "name": "daily_match_counts_user_id_fkey",
+      "type": "f",
+      "definition": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE",
+      "validated": true
     }
   ],
   "indexes": [
@@ -3771,6 +3883,21 @@
       "definition": "CREATE UNIQUE INDEX rate_limits_pkey ON sj_private.rate_limits USING btree (user_id, action)",
       "name": "sj_private.rate_limits_pkey",
       "table": "sj_private.rate_limits"
+    },
+    {
+      "name": "sj_private.daily_match_chances_pkey",
+      "table": "sj_private.daily_match_chances",
+      "definition": "CREATE UNIQUE INDEX daily_match_chances_pkey ON sj_private.daily_match_chances USING btree (match_id, user_id)"
+    },
+    {
+      "name": "sj_private.daily_match_chances_player_day",
+      "table": "sj_private.daily_match_chances",
+      "definition": "CREATE INDEX daily_match_chances_player_day ON sj_private.daily_match_chances USING btree (user_id, match_day)"
+    },
+    {
+      "name": "sj_private.daily_match_counts_pkey",
+      "table": "sj_private.daily_match_counts",
+      "definition": "CREATE UNIQUE INDEX daily_match_counts_pkey ON sj_private.daily_match_counts USING btree (user_id, match_day)"
     }
   ],
   "triggers": [
@@ -4043,6 +4170,12 @@
       "enabled": "O",
       "name": "removed_bot_name",
       "table": "sj_private.bot_names"
+    },
+    {
+      "table": "public.matches",
+      "name": "charge_daily_match_countdown",
+      "definition": "CREATE TRIGGER charge_daily_match_countdown AFTER UPDATE OF started_at ON public.matches FOR EACH ROW WHEN (((old.status = 'pending'::text) AND (new.status = 'pending'::text))) EXECUTE FUNCTION sj_private.charge_match_countdown()",
+      "enabled": "O"
     }
   ],
   "policies": [
@@ -4447,7 +4580,7 @@
       "key": "sj_private.new_match(uuid, uuid, uuid, uuid, text)",
       "name": "sj_private.new_match",
       "argument_types": "uuid, uuid, uuid, uuid, text",
-      "body_md5": "7822a78bd0cb580ac3ff680a9dc5d72b",
+      "body_md5": "4c8ab0cd4d192bd291964e4526ae148f",
       "security_definer": true,
       "volatility": "v",
       "acl": "{postgres=X/postgres}",
@@ -4460,7 +4593,7 @@
       "key": "public.join_matchmaking(uuid, uuid)",
       "name": "public.join_matchmaking",
       "argument_types": "uuid, uuid",
-      "body_md5": "f806ef3350f73a0536c048c4c3bc2d1e",
+      "body_md5": "ebf204cc06946a6094a450eba6c4e9e7",
       "security_definer": true,
       "volatility": "v",
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
@@ -4486,7 +4619,7 @@
       "key": "public.start_bot_match()",
       "name": "public.start_bot_match",
       "argument_types": "",
-      "body_md5": "c7b85fa884eb0b346f9623db0a039ffe",
+      "body_md5": "e7fe969e6b305752aaeceafb05c57b9c",
       "security_definer": true,
       "volatility": "v",
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
@@ -5602,7 +5735,7 @@
       "key": "sj_private.pair_waiting()",
       "name": "sj_private.pair_waiting",
       "argument_types": "",
-      "body_md5": "0ddcf71e4569bb979bf8ddff7107cfd2",
+      "body_md5": "265864f3acd9816accf775f734d4c388",
       "security_definer": true,
       "volatility": "v",
       "acl": "{postgres=X/postgres}",
@@ -5623,6 +5756,84 @@
         "search_path=\"\""
       ],
       "arguments": "p1 uuid, p2 uuid, subject_id uuid, match_mode text"
+    },
+    {
+      "key": "sj_private.match_day(timestamp with time zone)",
+      "name": "sj_private.match_day",
+      "argument_types": "timestamp with time zone",
+      "arguments": "at_time timestamp with time zone",
+      "body_md5": "b1bd575c8dbb70cb09f84005f3af6fef",
+      "security_definer": false,
+      "volatility": "i",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres}"
+    },
+    {
+      "key": "sj_private.remaining_match_chances(uuid, timestamp with time zone)",
+      "name": "sj_private.remaining_match_chances",
+      "argument_types": "uuid, timestamp with time zone",
+      "arguments": "player uuid, at_time timestamp with time zone",
+      "body_md5": "07e5a4cde429a4351ef55605b785a642",
+      "security_definer": true,
+      "volatility": "s",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres}"
+    },
+    {
+      "key": "sj_private.require_match_chance(uuid)",
+      "name": "sj_private.require_match_chance",
+      "argument_types": "uuid",
+      "arguments": "player uuid",
+      "body_md5": "fa7032b45ee2756519ffc0795d60eadd",
+      "security_definer": true,
+      "volatility": "v",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres}"
+    },
+    {
+      "key": "sj_private.consume_match_chances(uuid)",
+      "name": "sj_private.consume_match_chances",
+      "argument_types": "uuid",
+      "arguments": "mid uuid",
+      "body_md5": "f32d6c03573b8fdd66bb7ee9bc875b67",
+      "security_definer": true,
+      "volatility": "v",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres}"
+    },
+    {
+      "key": "public.get_daily_match_chances()",
+      "name": "public.get_daily_match_chances",
+      "argument_types": "",
+      "arguments": "",
+      "body_md5": "05df4ca18d4b9caca466db8978d96553",
+      "security_definer": true,
+      "volatility": "v",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}"
+    },
+    {
+      "key": "sj_private.charge_match_countdown()",
+      "name": "sj_private.charge_match_countdown",
+      "argument_types": "",
+      "arguments": "",
+      "body_md5": "745b1b2ebea3b39820571a485dc84928",
+      "security_definer": true,
+      "volatility": "v",
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres}"
     }
   ],
   "cron": [

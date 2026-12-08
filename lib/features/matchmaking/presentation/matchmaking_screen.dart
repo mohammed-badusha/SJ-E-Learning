@@ -12,6 +12,7 @@ import '../../../shared/widgets.dart';
 import '../../../shared/audio_controls.dart';
 import '../../auth/data/session.dart';
 import '../../practice/data/quiz_repository.dart';
+import '../data/daily_match_chances.dart';
 
 class MatchmakingScreen extends ConsumerStatefulWidget {
   const MatchmakingScreen({super.key, this.category = 'mixed', this.subtopic});
@@ -26,6 +27,7 @@ class _MatchmakingState extends ConsumerState<MatchmakingScreen> {
   RealtimeChannel? channel;
   String? error;
   bool cancelled = false, busy = false, navigated = false, queueJoined = false;
+  bool limitReached = false;
   late QuizRepository repo;
   late AudioController audio;
   @override
@@ -39,6 +41,7 @@ class _MatchmakingState extends ConsumerState<MatchmakingScreen> {
   void openMatch(String id) {
     if (!mounted || cancelled || navigated) return;
     navigated = true;
+    unawaited(ref.read(dailyMatchChancesProvider).refresh(afterChange: true));
     audio.play(GameCue.matchFound, eventId: 'battle:$id:found');
     timer?.cancel();
     botTimer?.cancel();
@@ -62,7 +65,7 @@ class _MatchmakingState extends ConsumerState<MatchmakingScreen> {
           )
           .subscribe();
       await poll();
-      if (!mounted || cancelled || navigated) return;
+      if (!mounted || cancelled || navigated || limitReached) return;
       // Realtime delivers match_found; this slower poll only recovers a missed
       // event. The bot start below is scheduled for the exact timeout instead.
       timer = Timer.periodic(const Duration(seconds: 4), (_) => poll());
@@ -77,7 +80,7 @@ class _MatchmakingState extends ConsumerState<MatchmakingScreen> {
   }
 
   Future<void> poll() async {
-    if (busy || cancelled || navigated) return;
+    if (busy || cancelled || navigated || limitReached) return;
     busy = true;
     try {
       final result = queueJoined
@@ -116,9 +119,19 @@ class _MatchmakingState extends ConsumerState<MatchmakingScreen> {
         if (bot['match_id'] != null) openMatch(bot['match_id']);
       }
     } catch (e) {
+      if (mounted && e.toString().contains('DAILY_MATCH_LIMIT_REACHED')) {
+        limitReached = true;
+        timer?.cancel();
+        botTimer?.cancel();
+        unawaited(
+          ref.read(dailyMatchChancesProvider).refresh(afterChange: true),
+        );
+      }
       if (mounted) {
         setState(
-          () => error = e.toString().contains('NOT_ENOUGH_QUESTIONS')
+          () => error = limitReached
+              ? dailyMatchLimitMessage
+              : e.toString().contains('NOT_ENOUGH_QUESTIONS')
               ? 'There aren’t enough published questions in this topic yet. Try another category.'
               : 'Connection interrupted. Reconnecting to your queue…',
         );
@@ -281,10 +294,11 @@ class _MatchmakingState extends ConsumerState<MatchmakingScreen> {
                     if (error != null) ...[
                       const SizedBox(height: 12),
                       Text(error!, textAlign: TextAlign.center),
-                      TextButton(
-                        onPressed: poll,
-                        child: const Text('Retry connection'),
-                      ),
+                      if (!limitReached)
+                        TextButton(
+                          onPressed: poll,
+                          child: const Text('Retry connection'),
+                        ),
                     ],
                     if (repo.session.preview) ...[
                       PrimaryButton(
