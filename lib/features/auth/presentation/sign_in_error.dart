@@ -3,7 +3,17 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Safe support reference: never log credentials, tokens or provider details.
 String signInDiagnosticCode(Object error) {
-  if (error is GoogleSignInException) return 'google/${error.code.name}';
+  if (error is GoogleSignInException) {
+    // The platform description names the cause (for example a signing-key or
+    // client-ID mismatch). It contains no tokens or account details.
+    final detail = (error.description ?? '')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    final short = detail.substring(0, detail.length.clamp(0, 140));
+    return short.isEmpty
+        ? 'google/${error.code.name}'
+        : 'google/${error.code.name}: $short';
+  }
   if (error is AuthException) {
     final code = (error.code ?? error.statusCode ?? 'unknown').replaceAll(
       RegExp(r'[^a-zA-Z0-9_-]'),

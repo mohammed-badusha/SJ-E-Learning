@@ -80,7 +80,8 @@ class _LoginState extends ConsumerState<LoginScreen> {
           () => this.error = signInErrorMessage(
             error,
             configured: Env.configured,
-            includeDiagnosticCode: kDebugMode,
+            // Shown in release builds too so testers can report the cause.
+            includeDiagnosticCode: true,
           ),
         );
       }

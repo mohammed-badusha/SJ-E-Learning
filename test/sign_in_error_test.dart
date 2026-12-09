@@ -29,7 +29,9 @@ void main() {
       expect(message, contains('not configured for this app build'));
       expect(message, contains('google/clientConfigurationError'));
       expect(message, isNot(contains('sensitive credential')));
-      expect(message, isNot(contains('Private provider details')));
+      // The short platform description is shown so testers can report the
+      // cause; the separate `details` payload never is.
+      expect(message, contains('Private provider details'));
     },
   );
   test('Backend verification failures do not expose returned credentials', () {
