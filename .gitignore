@@ -70,3 +70,7 @@ android/key.properties
 *.apk
 *.aab
 *.ipa
+
+supabase/*.local.sql
+supabase/*.local.txt
+release/

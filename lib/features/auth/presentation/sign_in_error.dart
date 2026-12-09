@@ -19,6 +19,7 @@ String signInErrorMessage(
   Object error, {
   required bool configured,
   bool includeDiagnosticCode = false,
+  bool password = false,
 }) {
   final String message;
   if (!configured) {
@@ -38,6 +39,10 @@ String signInErrorMessage(
         'Google sign-in was interrupted. Please try again.',
       _ => 'Google could not sign you in. Check your connection and try again.',
     };
+  } else if (error is AuthException && password) {
+    message = error.code == 'invalid_credentials'
+        ? 'Incorrect email or password.'
+        : 'Email sign-in could not be completed. Please try again.';
   } else if (error is AuthException) {
     message = 'Your Google sign-in could not be verified. Please try again.';
   } else if (error is StateError) {

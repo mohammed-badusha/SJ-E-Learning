@@ -8,7 +8,7 @@ The public URL and key you provided are already in local `config/dev.json`. The 
 2. Open **SQL Editor → New query**.
 3. Open `supabase/setup.sql` from this project, copy the entire file into the editor, and run it once.
 4. The script atomically creates the app schema, RLS, RPCs, Cron jobs, configuration, canonical topics and migration history. It refuses existing public tables/views, `sj_private`, Auth users or recorded migrations before doing any work. Use a new project if this guard rejects the target.
-5. Confirm 4 categories, 56 subtopics, **zero questions**, and 44 entries in `supabase_migrations.schema_migrations`. Staff must import reviewed questions before gameplay is available. `admin_users` seeds the configured owner as `super_admin`.
+5. Confirm 4 categories, 56 subtopics, **zero questions**, and 45 entries in `supabase_migrations.schema_migrations`. Staff must import reviewed questions before gameplay is available. `admin_users` seeds the configured owner as `super_admin`.
 6. Check **Integrations → Cron** for `sj-match-engine` (every second), `sj-daily-resume`, and `sj-daily-generate`. The engine must remain enabled for real battles. [Supabase Cron documentation](https://supabase.com/docs/guides/cron).
 
 Regenerate the script with `node tools/prepare_setup.mjs` after adding a migration; the Python wrapper uses the same generator. The three retired historical data operations are excluded from both the setup and the individual migration files; their required schema and functions remain. See [the baseline and history runbook](FRESH_DATABASE_BASELINE.md).

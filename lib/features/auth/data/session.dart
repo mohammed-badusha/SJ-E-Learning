@@ -215,6 +215,21 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
     );
   }
 
+  /// Email + password sign-in for pre-created accounts (Play review/testing).
+  /// Public sign-up is disabled on the server, so this only works for accounts
+  /// the project owner created.
+  Future<void> signInWithPassword(String email, String password) async {
+    if (client == null) {
+      throw StateError(
+        'Connect your Supabase project first. See docs/SETUP.md.',
+      );
+    }
+    await client!.auth.signInWithPassword(
+      email: email.trim().toLowerCase(),
+      password: password,
+    );
+  }
+
   void enterPreview() {
     preview = true;
     role = AdminRole.student;

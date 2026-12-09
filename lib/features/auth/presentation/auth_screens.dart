@@ -21,6 +21,49 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginState extends ConsumerState<LoginScreen> {
   bool busy = false;
   String? error;
+  bool emailMode = false;
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> signInWithEmail() async {
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+    if (email.isEmpty || password.isEmpty) {
+      setState(() => error = 'Enter your email and password.');
+      return;
+    }
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      await ref.read(sessionProvider).signInWithPassword(email, password);
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('SJ_AUTH_FAILURE ${signInDiagnosticCode(error)}');
+      }
+      if (mounted) {
+        setState(
+          () => this.error = signInErrorMessage(
+            error,
+            configured: Env.configured,
+            includeDiagnosticCode: kDebugMode,
+            password: true,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   Future<void> signIn() async {
     setState(() {
       busy = true;
@@ -203,6 +246,61 @@ class _LoginState extends ConsumerState<LoginScreen> {
                                     color: context.tokens.muted,
                                   ),
                                 ),
+                                const SizedBox(height: 6),
+                                TextButton(
+                                  onPressed: busy
+                                      ? null
+                                      : () => setState(() {
+                                          emailMode = !emailMode;
+                                          error = null;
+                                        }),
+                                  child: Text(
+                                    emailMode
+                                        ? 'Hide email sign-in'
+                                        : 'Continue with email',
+                                  ),
+                                ),
+                                if (emailMode) ...[
+                                  TextField(
+                                    controller: emailController,
+                                    keyboardType: TextInputType.emailAddress,
+                                    autofillHints: const [AutofillHints.email],
+                                    textInputAction: TextInputAction.next,
+                                    decoration: const InputDecoration(
+                                      labelText: 'Email',
+                                      border: OutlineInputBorder(),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  TextField(
+                                    controller: passwordController,
+                                    obscureText: true,
+                                    autofillHints: const [
+                                      AutofillHints.password,
+                                    ],
+                                    textInputAction: TextInputAction.done,
+                                    onSubmitted: (_) =>
+                                        busy ? null : signInWithEmail(),
+                                    decoration: const InputDecoration(
+                                      labelText: 'Password',
+                                      border: OutlineInputBorder(),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  SizedBox(
+                                    width: double.infinity,
+                                    child: FilledButton(
+                                      style: FilledButton.styleFrom(
+                                        shape: const StadiumBorder(),
+                                        minimumSize: const Size(48, 50),
+                                      ),
+                                      onPressed: busy ? null : signInWithEmail,
+                                      child: Text(
+                                        busy ? 'Signing in\u2026' : 'Sign in',
+                                      ),
+                                    ),
+                                  ),
+                                ],
 
                                 // Error message
                                 if (error != null)

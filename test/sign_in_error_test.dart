@@ -46,4 +46,13 @@ void main() {
     expect(message, contains('supabase/invalid_credentials'));
     expect(message, isNot(contains('Sensitive raw response')));
   });
+  test('Wrong email or password gets a clear, safe message', () {
+    const error = AuthException('raw', code: 'invalid_credentials');
+    final message = signInErrorMessage(
+      error,
+      configured: true,
+      password: true,
+    );
+    expect(message, 'Incorrect email or password.');
+  });
 }
