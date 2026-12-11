@@ -1057,5 +1057,9 @@ if(!hosted) {
 }
 const {verifyDailyMatchLimit}=await import('./daily_match_limit.mjs');
 await verifyDailyMatchLimit({test,q,rejects,assert});
+if(!hosted) {
+ const {verifyVideoLessons}=await import('./video_lessons.mjs');
+ await verifyVideoLessons({db,test,q,asUser,rejects,assert});
+}
 console.log(`\n${tests} database checks passed (${hosted?'real disposable Supabase':'local PostgreSQL harness'}).`);
 } finally { await db.close(); }

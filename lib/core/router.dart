@@ -19,6 +19,7 @@ import '../shared/widgets.dart';
 import '../features/history/presentation/review_screen.dart';
 import '../features/matchmaking/presentation/matchmaking_screen.dart';
 import '../features/admin/presentation/question_editor_screen.dart';
+import '../features/videos/presentation/video_screens.dart';
 part 'router.g.dart';
 
 @TypedGoRoute<HomeRoute>(path: '/')
@@ -106,6 +107,14 @@ class BattleRoute extends GoRouteData with $BattleRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) =>
       BattleScreen(matchId: id);
+}
+
+@TypedGoRoute<VideosRoute>(path: '/videos')
+class VideosRoute extends GoRouteData with $VideosRoute {
+  const VideosRoute();
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const VideoSubjectsScreen();
 }
 
 @TypedGoRoute<DailyRoute>(path: '/daily')
@@ -220,6 +229,7 @@ GoRouter createRouter(SessionController session) => GoRouter(
         '/matchmaking',
         '/battle/:id',
         '/daily',
+        '/videos',
         '/settings',
         '/edit-profile',
         '/admin/question',

@@ -6,6 +6,7 @@ import '../../../shared/arena_panel.dart';
 import '../../../shared/widgets.dart';
 import 'course_carousel.dart';
 import '../../matchmaking/presentation/daily_match_entry.dart';
+import '../../videos/presentation/video_widgets.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -179,6 +180,8 @@ class HomeScreen extends ConsumerWidget {
                 ],
               ),
             ),
+            const SizedBox(height: 16),
+            const VideoLessonsCard(),
           ],
         ),
       ),

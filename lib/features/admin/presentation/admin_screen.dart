@@ -13,6 +13,7 @@ import '../../../shared/widgets.dart';
 import '../../auth/data/session.dart';
 import '../../auth/domain/models.dart';
 import '../../practice/data/quiz_repository.dart';
+import '../../videos/presentation/add_video_screen.dart';
 
 class AdminScreen extends ConsumerStatefulWidget {
   const AdminScreen({super.key});
@@ -33,6 +34,7 @@ class _AdminState extends ConsumerState<AdminScreen> {
     'Settings',
     'Daily schedule',
     'Analytics',
+    'Videos',
   ];
   final icons = [
     Icons.grid_view_rounded,
@@ -43,6 +45,7 @@ class _AdminState extends ConsumerState<AdminScreen> {
     Icons.tune_rounded,
     Icons.calendar_month_rounded,
     Icons.insights_rounded,
+    Icons.smart_display_rounded,
   ];
   QuizRepository get repo => QuizRepository(ref.read(sessionProvider));
   late final VoidCallback stopListening;
@@ -77,6 +80,7 @@ class _AdminState extends ConsumerState<AdminScreen> {
       4 => repo.rpc('admin_reports'),
       6 => repo.rpc('admin_daily_calendar'),
       7 => repo.rpc('admin_analytics'),
+      8 => Future.value(<String, dynamic>{}),
       _ => repo.rpc('get_app_settings'),
     };
   }
@@ -507,6 +511,32 @@ class _AdminState extends ConsumerState<AdminScreen> {
                 ],
               ),
               const SizedBox(height: 16),
+            ],
+            if (section == 8) ...[
+              const Text(
+                'Add YouTube lessons under a subject and topic. To remove one, open its topic and tap the bin.',
+              ),
+              const SizedBox(height: 16),
+              if (role.canEdit) ...[
+                FilledButton.icon(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const AddVideoScreen(),
+                    ),
+                  ),
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text('Add video'),
+                ),
+                const SizedBox(height: 12),
+              ],
+              OutlinedButton.icon(
+                onPressed: () => context.push('/videos'),
+                icon: const Icon(Icons.video_library_outlined),
+                label: Text(
+                  role.canEdit ? 'View and remove videos' : 'View videos',
+                ),
+              ),
             ],
             if (section == 0) ...[
               ArenaPanel(

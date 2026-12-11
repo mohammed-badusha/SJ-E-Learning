@@ -15,6 +15,7 @@ List<RouteBase> get $appRoutes => [
   $reviewRoute,
   $matchmakingRoute,
   $battleRoute,
+  $videosRoute,
   $dailyRoute,
   $leaderboardRoute,
   $historyRoute,
@@ -294,6 +295,32 @@ mixin $BattleRoute on GoRouteData {
   @override
   String get location =>
       GoRouteData.$location('/battle/${Uri.encodeComponent(_self.id)}');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $videosRoute => GoRouteData.$route(
+  path: '/videos',
+  hasOverriddenOnExit: false,
+  factory: $VideosRoute._fromState,
+);
+
+mixin $VideosRoute on GoRouteData {
+  static VideosRoute _fromState(GoRouterState state) => const VideosRoute();
+
+  @override
+  String get location => GoRouteData.$location('/videos');
 
   @override
   void go(BuildContext context) => context.go(location);

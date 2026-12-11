@@ -1,7 +1,7 @@
 name: quiz_arena
 description: "Competitive exam practice and live quiz battles."
 publish_to: 'none'
-version: 0.1.2+5
+version: 0.1.2+6
 
 environment:
   sdk: ^3.10.0
@@ -28,6 +28,7 @@ dependencies:
   cached_network_image: ^3.4.1
   flutter_cache_manager: ^3.5.0
   material_ui: ^1.11.1
+  youtube_player_iframe: ^6.0.4
 
 dev_dependencies:
   flutter_test:
