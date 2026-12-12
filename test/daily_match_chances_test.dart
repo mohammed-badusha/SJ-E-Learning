@@ -17,6 +17,9 @@ DailyMatchChances packet(int coins, {int resetSeconds = 86400}) {
   );
 }
 
+String total(WidgetTester tester) =>
+    tester.widget<Text>(find.byKey(const Key('coin-total'))).data!;
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   Future<void> show(
@@ -45,8 +48,9 @@ void main() {
       load: () async => packet(coins),
     )..bindAccount('a');
     await show(tester, controller);
-    expect(find.text('100 coins'), findsOneWidget);
-    expect(find.byIcon(Icons.monetization_on_rounded), findsOneWidget);
+    expect(total(tester), '100');
+    expect(find.byType(Image), findsNWidgets(5));
+    expect(find.byType(ColorFiltered), findsNothing);
     expect(
       tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
       isNotNull,
@@ -54,12 +58,13 @@ void main() {
     coins = 20;
     await controller.refresh();
     await tester.pump();
-    expect(find.text('20 coins'), findsOneWidget);
+    expect(total(tester), '20');
+    expect(find.byType(ColorFiltered), findsNWidgets(4));
     expect(controller.canPlay, true);
     coins = 0;
     await controller.refresh();
     await tester.pump();
-    expect(find.text('0 coins'), findsOneWidget);
+    expect(total(tester), '0');
     expect(find.text(dailyMatchLimitMessage), findsOneWidget);
     expect(
       tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
@@ -82,10 +87,10 @@ void main() {
       },
     )..bindAccount('a');
     await show(tester, controller);
-    expect(find.text('0 coins'), findsOneWidget);
+    expect(total(tester), '0');
     await tester.pump(const Duration(seconds: 1));
     expect(calls, 2);
-    expect(find.text('100 coins'), findsNothing);
+    expect(total(tester), isNot('100'));
     expect(
       tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
       isNull,
@@ -93,7 +98,7 @@ void main() {
     reset.complete(packet(100));
     await controller.refresh();
     await tester.pump();
-    expect(find.text('100 coins'), findsOneWidget);
+    expect(total(tester), '100');
     await tester.pumpWidget(const SizedBox());
     controller.dispose();
   });
@@ -115,7 +120,7 @@ void main() {
       fresh.complete(packet(80));
       await controller.refresh();
       await tester.pump();
-      expect(find.text('80 coins'), findsOneWidget);
+      expect(total(tester), '80');
       expect(calls, 2);
       await tester.pumpWidget(const SizedBox());
       controller.dispose();
@@ -137,7 +142,7 @@ void main() {
       fail = false;
       await tester.tap(find.text('Couldn’t load coins. Retry'));
       await tester.pump();
-      expect(find.text('60 coins'), findsOneWidget);
+      expect(total(tester), '60');
       await tester.pumpWidget(const SizedBox());
       controller.dispose();
     },
@@ -163,7 +168,7 @@ void main() {
       b.complete(packet(40));
       await pending;
       await tester.pump();
-      expect(find.text('40 coins'), findsOneWidget);
+      expect(total(tester), '40');
       await tester.pumpWidget(const SizedBox());
       controller.dispose();
     },
@@ -185,7 +190,7 @@ void main() {
       coins = 100;
       controller.didChangeAppLifecycleState(AppLifecycleState.resumed);
       await tester.pump();
-      expect(find.text('100 coins'), findsOneWidget);
+      expect(total(tester), '100');
       expect(calls, 2);
       await tester.pumpWidget(const SizedBox());
       controller.dispose();

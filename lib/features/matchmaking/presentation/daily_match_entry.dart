@@ -5,6 +5,9 @@ import '../../../core/theme.dart';
 import '../../../shared/arena_panel.dart';
 import '../data/daily_match_chances.dart';
 
+/// A day starts with five coins, each worth one entry fee.
+const _dailyCoinSlots = 5;
+
 class DailyMatchEntry extends ConsumerWidget {
   const DailyMatchEntry({super.key});
   @override
@@ -14,29 +17,49 @@ class DailyMatchEntry extends ConsumerWidget {
       listenable: chances,
       builder: (context, _) {
         final coins = chances.value?.coins;
+        final held = (coins ?? 0) ~/ matchEntryCoins;
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
-              mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.monetization_on_rounded,
-                  color: ArenaTokens.gold,
-                  size: 20,
+                const Expanded(
+                  child: Text(
+                    'Your coins',
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
-                const SizedBox(width: 6),
                 Text(
-                  '${coins ?? '…'} coins',
+                  '${coins ?? '…'}',
+                  key: const Key('coin-total'),
                   semanticsLabel: '${coins ?? 'Loading'} coins left today',
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: ArenaTokens.gold,
+                    fontSize: 24,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
+            // Before the server answers, faded gold: grey would read as "spent".
+            ExcludeSemantics(
+              child: Opacity(
+                opacity: coins == null ? .4 : 1,
+                child: Row(
+                  children: [
+                    for (var slot = 0; slot < _dailyCoinSlots; slot++)
+                      Expanded(
+                        child: _CoinSlot(held: coins == null || slot < held),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: chances.canPlay
                   ? () async {
@@ -49,6 +72,9 @@ class DailyMatchEntry extends ConsumerWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: arenaMint,
                 foregroundColor: arenaInk,
+                disabledBackgroundColor: Colors.white12,
+                disabledForegroundColor: Colors.white54,
+                minimumSize: const Size.fromHeight(50),
               ),
               icon: const Icon(Icons.bolt_rounded),
               label: const Text('Play 1v1'),
@@ -57,6 +83,7 @@ class DailyMatchEntry extends ConsumerWidget {
             if (coins != null && coins < matchEntryCoins)
               const Text(
                 dailyMatchLimitMessage,
+                textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white),
               )
             else if (chances.failed)
@@ -69,12 +96,49 @@ class DailyMatchEntry extends ConsumerWidget {
               )
             else
               const Text(
-                'Lose a match and you lose $matchEntryCoins coins.',
-                style: TextStyle(color: Colors.white70),
+                'Lose a match and 1 coin goes · New set at 12 AM',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white70, fontSize: 12),
               ),
           ],
         );
       },
+    );
+  }
+}
+
+/// One entry fee: gold while the student holds it, grey once it is gone.
+class _CoinSlot extends StatelessWidget {
+  const _CoinSlot({required this.held});
+  final bool held;
+
+  static const _grey = ColorFilter.matrix(<double>[
+    .2126, .7152, .0722, 0, 0, //
+    .2126, .7152, .0722, 0, 0, //
+    .2126, .7152, .0722, 0, 0, //
+    0, 0, 0, .3, 0,
+  ]);
+
+  @override
+  Widget build(BuildContext context) {
+    final coin = Image.asset(
+      'assets/images/sj-coin.png',
+      width: 52,
+      height: 52,
+    );
+    return Column(
+      children: [
+        held ? coin : ColorFiltered(colorFilter: _grey, child: coin),
+        const SizedBox(height: 2),
+        Text(
+          '$matchEntryCoins',
+          style: TextStyle(
+            color: held ? ArenaTokens.gold : Colors.white38,
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
     );
   }
 }
