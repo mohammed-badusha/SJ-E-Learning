@@ -3,19 +3,22 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../auth/data/session.dart';
 
-const dailyMatchLimitMessage = 'Daily limit reached. Come back tomorrow!';
+/// Coins each player puts into a 1v1; only the loser does not get them back.
+const matchEntryCoins = 20;
+const dailyMatchLimitMessage =
+    'Not enough coins. You get 100 new coins tomorrow.';
 
 class DailyMatchChances {
   const DailyMatchChances({
-    required this.remaining,
+    required this.coins,
     required this.serverNow,
     required this.resetsAt,
   });
-  final int remaining;
+  final int coins;
   final DateTime serverNow, resetsAt;
   factory DailyMatchChances.fromJson(Map<String, dynamic> json) =>
       DailyMatchChances(
-        remaining: (json['remaining'] as num).toInt().clamp(0, 5),
+        coins: (json['coins'] as num).toInt(),
         serverNow: DateTime.parse(json['server_now'] as String),
         resetsAt: DateTime.parse(json['resets_at'] as String),
       );
@@ -30,7 +33,7 @@ final dailyMatchChancesProvider =
             final now = DateTime.now().toUtc();
             final ist = now.add(const Duration(hours: 5, minutes: 30));
             return DailyMatchChances(
-              remaining: 5,
+              coins: 100,
               serverNow: now,
               resetsAt: DateTime.utc(
                 ist.year,
@@ -76,7 +79,8 @@ class DailyMatchChancesController extends ChangeNotifier
   Future<void>? _request;
   bool _refreshAgain = false;
   Timer? _reset, _retry, _poll;
-  bool get canPlay => value != null && value!.remaining > 0 && !failed;
+  bool get canPlay =>
+      value != null && value!.coins >= matchEntryCoins && !failed;
 
   void bindAccount(String? account) {
     if (_account == account) return;
@@ -128,7 +132,7 @@ class DailyMatchChancesController extends ChangeNotifier
               : const Duration(milliseconds: 250),
           () {
             value =
-                null; // Never guess five locally at midnight: ask the server.
+                null; // Never guess 100 locally at midnight: ask the server.
             notifyListeners();
             unawaited(refresh(afterChange: true));
           },

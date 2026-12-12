@@ -42,7 +42,7 @@ create function realtime.send(payload jsonb,event text,topic text,private boolea
 for (const name of (await readdir(join(root, 'supabase/migrations'))).sort()) {
   if (name.includes('scheduler')) continue;
   // Pre-upgrade fixtures for the live cutover race test, never app behavior.
-  if (process.env.LOAD_BASELINE_DAILY_LIMIT === '1' && name === '202612040044_daily_match_limit.sql') continue;
+  if (process.env.LOAD_BASELINE_DAILY_LIMIT === '1' && (name === '202612040044_daily_match_limit.sql' || name === '202612120047_match_coins.sql')) continue;
   // Compare the pre-batch implementation in a separate disposable database.
   if (process.env.LOAD_BASELINE_BATCH === '1' &&
       ['202611230042_batch_match_questions.sql','202611230043_matchmaking_pool_recheck.sql'].includes(name)) continue;

@@ -1,5 +1,7 @@
 # Daily 1v1 hearts — 4 December 2026
 
+> Superseded by [MATCH_COINS.md](MATCH_COINS.md): 1v1 now uses daily coins.
+
 ## Behavior
 
 Each human player has five 1v1 starts per IST calendar day, shared between human

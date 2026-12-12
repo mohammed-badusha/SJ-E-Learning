@@ -7,11 +7,11 @@ import 'package:quiz_arena/shared/arena_panel.dart';
 import 'package:quiz_arena/features/matchmaking/data/daily_match_chances.dart';
 import 'package:quiz_arena/features/matchmaking/presentation/daily_match_entry.dart';
 
-DailyMatchChances packet(int remaining, {int resetSeconds = 86400}) {
+DailyMatchChances packet(int coins, {int resetSeconds = 86400}) {
   // Deliberately unrelated to device time: scheduling must use server duration.
   final now = DateTime.utc(2026, 12, 4, 18, 29, 59);
   return DailyMatchChances(
-    remaining: remaining,
+    coins: coins,
     serverNow: now,
     resetsAt: now.add(Duration(seconds: resetSeconds)),
   );
@@ -37,28 +37,29 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('server remaining hearts render and zero disables matchmaking', (
+  testWidgets('server coins render and under 20 disables matchmaking', (
     tester,
   ) async {
-    var remaining = 5;
+    var coins = 100;
     final controller = DailyMatchChancesController(
-      load: () async => packet(remaining),
+      load: () async => packet(coins),
     )..bindAccount('a');
     await show(tester, controller);
-    expect(find.text('5/5'), findsOneWidget);
-    expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+    expect(find.text('100 coins'), findsOneWidget);
+    expect(find.byIcon(Icons.monetization_on_rounded), findsOneWidget);
     expect(
       tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
       isNotNull,
     );
-    remaining = 4;
+    coins = 20;
     await controller.refresh();
     await tester.pump();
-    expect(find.text('4/5'), findsOneWidget);
-    remaining = 0;
+    expect(find.text('20 coins'), findsOneWidget);
+    expect(controller.canPlay, true);
+    coins = 0;
     await controller.refresh();
     await tester.pump();
-    expect(find.text('0/5'), findsOneWidget);
+    expect(find.text('0 coins'), findsOneWidget);
     expect(find.text(dailyMatchLimitMessage), findsOneWidget);
     expect(
       tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
@@ -67,7 +68,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     controller.dispose();
   });
-  testWidgets('midnight refetches server without granting local hearts', (
+  testWidgets('midnight refetches server without granting local coins', (
     tester,
   ) async {
     final reset = Completer<DailyMatchChances>();
@@ -81,18 +82,18 @@ void main() {
       },
     )..bindAccount('a');
     await show(tester, controller);
-    expect(find.text('0/5'), findsOneWidget);
+    expect(find.text('0 coins'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
     expect(calls, 2);
-    expect(find.text('5/5'), findsNothing);
+    expect(find.text('100 coins'), findsNothing);
     expect(
       tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
       isNull,
     );
-    reset.complete(packet(5));
+    reset.complete(packet(100));
     await controller.refresh();
     await tester.pump();
-    expect(find.text('5/5'), findsOneWidget);
+    expect(find.text('100 coins'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     controller.dispose();
   });
@@ -108,13 +109,13 @@ void main() {
       await show(tester, controller);
       unawaited(controller.refresh(afterChange: true));
       unawaited(controller.refresh(afterChange: true));
-      old.complete(packet(5));
+      old.complete(packet(100));
       await tester.pump();
       expect(calls, 2);
-      fresh.complete(packet(4));
+      fresh.complete(packet(80));
       await controller.refresh();
       await tester.pump();
-      expect(find.text('4/5'), findsOneWidget);
+      expect(find.text('80 coins'), findsOneWidget);
       expect(calls, 2);
       await tester.pumpWidget(const SizedBox());
       controller.dispose();
@@ -127,22 +128,22 @@ void main() {
       final controller = DailyMatchChancesController(
         load: () async {
           if (fail) throw StateError('offline');
-          return packet(3);
+          return packet(60);
         },
       )..bindAccount('a');
       await show(tester, controller);
       expect(controller.canPlay, false);
-      expect(find.text('Couldn’t load chances. Retry'), findsOneWidget);
+      expect(find.text('Couldn’t load coins. Retry'), findsOneWidget);
       fail = false;
-      await tester.tap(find.text('Couldn’t load chances. Retry'));
+      await tester.tap(find.text('Couldn’t load coins. Retry'));
       await tester.pump();
-      expect(find.text('3/5'), findsOneWidget);
+      expect(find.text('60 coins'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       controller.dispose();
     },
   );
   testWidgets(
-    'late previous account result cannot leak hearts or duplicate requests',
+    'late previous account result cannot leak coins or duplicate requests',
     (tester) async {
       final a = Completer<DailyMatchChances>(),
           b = Completer<DailyMatchChances>();
@@ -154,15 +155,15 @@ void main() {
             ..bindAccount('a')
             ..bindAccount('b');
       await show(tester, controller);
-      a.complete(packet(5));
+      a.complete(packet(100));
       await tester.pump();
       expect(controller.value, isNull);
       final pending = controller.refresh();
       expect(calls, 2);
-      b.complete(packet(1));
+      b.complete(packet(40));
       await pending;
       await tester.pump();
-      expect(find.text('1/5'), findsOneWidget);
+      expect(find.text('40 coins'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       controller.dispose();
     },
@@ -170,21 +171,21 @@ void main() {
   testWidgets(
     'foreground resume refreshes after midnight while background stops polling',
     (tester) async {
-      var remaining = 0, calls = 0;
+      var coins = 0, calls = 0;
       final controller = DailyMatchChancesController(
         load: () async {
           calls++;
-          return packet(remaining);
+          return packet(coins);
         },
       )..bindAccount('a');
       await show(tester, controller);
       controller.didChangeAppLifecycleState(AppLifecycleState.paused);
       await tester.pump(const Duration(minutes: 2));
       expect(calls, 1);
-      remaining = 5;
+      coins = 100;
       controller.didChangeAppLifecycleState(AppLifecycleState.resumed);
       await tester.pump();
-      expect(find.text('5/5'), findsOneWidget);
+      expect(find.text('100 coins'), findsOneWidget);
       expect(calls, 2);
       await tester.pumpWidget(const SizedBox());
       controller.dispose();

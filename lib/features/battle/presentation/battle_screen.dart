@@ -454,6 +454,7 @@ class _BattleState extends ConsumerState<BattleScreen>
         matchId: widget.matchId,
         initialState: data!,
         viewerId: uid,
+        showCoins: true,
       );
     }
     return PopScope(

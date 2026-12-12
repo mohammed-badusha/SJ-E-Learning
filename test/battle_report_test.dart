@@ -110,11 +110,13 @@ void main() {
             initialState: battleFixture,
             viewerId: 'me',
             reportLoader: () async => battleFixture,
+            showCoins: true,
           ),
         ),
       );
       await tester.pumpAndSettle();
       expect(find.text('You won'), findsOneWidget);
+      expect(find.text('Your coins are safe'), findsOneWidget);
       expect(find.text('VS'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.runAsync(() async {

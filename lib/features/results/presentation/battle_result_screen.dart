@@ -12,6 +12,7 @@ import '../../../shared/widgets.dart';
 import '../../../shared/rewards.dart';
 import '../../auth/data/session.dart';
 import '../../battle/domain/battle_report.dart';
+import '../../matchmaking/data/daily_match_chances.dart';
 import '../../practice/data/quiz_repository.dart';
 import '../../profile/domain/rank_tier.dart';
 import 'score_chart.dart';
@@ -23,10 +24,14 @@ class BattleResultScreen extends ConsumerStatefulWidget {
     required this.initialState,
     required this.viewerId,
     this.reportLoader,
+    this.showCoins = false,
   });
   final String matchId, viewerId;
   final Map<String, dynamic> initialState;
   final Future<Map<String, dynamic>> Function()? reportLoader;
+
+  /// Only for a match that just ended: older history predates coins.
+  final bool showCoins;
   @override
   ConsumerState<BattleResultScreen> createState() => _BattleResultState();
 }
@@ -104,6 +109,18 @@ class _BattleResultState extends ConsumerState<BattleResultScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+                      if (widget.showCoins) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          !abandoned && mine.result == 'loss'
+                              ? '−$matchEntryCoins coins'
+                              : 'Your coins are safe',
+                          style: const TextStyle(
+                            color: ArenaTokens.gold,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 16),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
