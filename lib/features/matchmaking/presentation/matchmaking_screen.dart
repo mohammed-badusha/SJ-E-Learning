@@ -13,6 +13,7 @@ import '../../../shared/audio_controls.dart';
 import '../../auth/data/session.dart';
 import '../../practice/data/quiz_repository.dart';
 import '../data/daily_match_chances.dart';
+import '../data/match_found.dart';
 
 class MatchmakingScreen extends ConsumerStatefulWidget {
   const MatchmakingScreen({super.key, this.category = 'mixed', this.subtopic});
@@ -55,15 +56,7 @@ class _MatchmakingState extends ConsumerState<MatchmakingScreen> {
         'user:${repo.session.profile!.id}',
         opts: const RealtimeChannelConfig(private: true),
       );
-      channel!
-          .onBroadcast(
-            event: 'match_found',
-            callback: (payload) {
-              final id = payload['match_id'];
-              if (id is String) openMatch(id);
-            },
-          )
-          .subscribe();
+      listenForMatch(channel!, openMatch).subscribe();
       await poll();
       if (!mounted || cancelled || navigated || limitReached) return;
       // Realtime delivers match_found; this slower poll only recovers a missed
