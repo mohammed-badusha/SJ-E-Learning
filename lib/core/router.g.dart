@@ -18,6 +18,8 @@ List<RouteBase> get $appRoutes => [
   $videosRoute,
   $dailyRoute,
   $leaderboardRoute,
+  $chatRoute,
+  $chatReportsRoute,
   $historyRoute,
   $profileRoute,
   $settingsRoute,
@@ -374,6 +376,59 @@ mixin $LeaderboardRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/leaderboard');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $chatRoute => GoRouteData.$route(
+  path: '/chat',
+  hasOverriddenOnExit: false,
+  factory: $ChatRoute._fromState,
+);
+
+mixin $ChatRoute on GoRouteData {
+  static ChatRoute _fromState(GoRouterState state) => const ChatRoute();
+
+  @override
+  String get location => GoRouteData.$location('/chat');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $chatReportsRoute => GoRouteData.$route(
+  path: '/admin/chat',
+  hasOverriddenOnExit: false,
+  factory: $ChatReportsRoute._fromState,
+);
+
+mixin $ChatReportsRoute on GoRouteData {
+  static ChatReportsRoute _fromState(GoRouterState state) =>
+      const ChatReportsRoute();
+
+  @override
+  String get location => GoRouteData.$location('/admin/chat');
 
   @override
   void go(BuildContext context) => context.go(location);

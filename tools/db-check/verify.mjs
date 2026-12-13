@@ -12,7 +12,7 @@ create schema auth; create schema realtime;
 create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}',raw_app_meta_data jsonb default '{}');
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
 grant usage on schema auth,realtime to authenticated; grant execute on function auth.uid() to authenticated;
-create table realtime.messages(id int,topic text); alter table realtime.messages enable row level security;
+create table realtime.messages(id int,topic text,payload jsonb,inserted_at timestamp default (now() at time zone 'utc')); alter table realtime.messages enable row level security;
 create function realtime.topic() returns text language sql stable as $$ select current_setting('realtime.topic',true) $$;
 create table realtime.sent(topic text,event text,payload jsonb);
 create function realtime.send(payload jsonb,event text,topic text,private boolean) returns void language sql as $$ insert into realtime.sent values(topic,event,payload) $$;`);
@@ -1065,6 +1065,8 @@ await verifyMatchCoins({test,q,rejects,assert});
 if(!hosted) {
  const {verifyVideoLessons}=await import('./video_lessons.mjs');
  await verifyVideoLessons({db,test,q,asUser,rejects,assert});
+ const {verifyGlobalChat}=await import('./global_chat.mjs');
+ await verifyGlobalChat({db,test,q,rejects,assert});
 }
 console.log(`\n${tests} database checks passed (${hosted?'real disposable Supabase':'local PostgreSQL harness'}).`);
 } finally { await db.close(); }

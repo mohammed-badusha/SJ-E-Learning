@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import '../features/chat/presentation/chat_reports_screen.dart';
+import '../features/chat/presentation/chat_screen.dart';
 import '../features/auth/data/session.dart';
 import '../features/auth/domain/models.dart';
 import '../features/auth/presentation/auth_screens.dart';
@@ -133,6 +135,21 @@ class LeaderboardRoute extends GoRouteData with $LeaderboardRoute {
       const LeaderboardScreen();
 }
 
+@TypedGoRoute<ChatRoute>(path: '/chat')
+class ChatRoute extends GoRouteData with $ChatRoute {
+  const ChatRoute();
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const ChatScreen();
+}
+
+@TypedGoRoute<ChatReportsRoute>(path: '/admin/chat')
+class ChatReportsRoute extends GoRouteData with $ChatReportsRoute {
+  const ChatReportsRoute();
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const ChatReportsScreen();
+}
+
 @TypedGoRoute<HistoryRoute>(path: '/history')
 class HistoryRoute extends GoRouteData with $HistoryRoute {
   const HistoryRoute();
@@ -233,6 +250,7 @@ GoRouter createRouter(SessionController session) => GoRouter(
         '/settings',
         '/edit-profile',
         '/admin/question',
+        '/admin/chat',
         '/gallery',
       ].contains((r as GoRoute).path),
     ),
@@ -243,6 +261,7 @@ GoRouter createRouter(SessionController session) => GoRouter(
           .where(
             (r) => [
               '/',
+              '/chat',
               '/leaderboard',
               '/history',
               '/profile',
@@ -267,6 +286,7 @@ class _AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final destinations = [
       ('/', Icons.home_outlined, 'Home', Icons.home_rounded),
+      ('/chat', Icons.forum_outlined, 'Chat', Icons.forum_rounded),
       (
         '/leaderboard',
         Icons.emoji_events_outlined,
