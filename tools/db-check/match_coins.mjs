@@ -139,10 +139,10 @@ export async function verifyMatchCoins({test,q,rejects,assert}) {
   assert.equal(await coins(uid),100);
   assert.equal((await q("select count(*)::int n from pg_tables where schemaname='sj_private' and tablename like 'coin_%' and not rowsecurity"))[0].n,0);
  });
- await test('Coins: matches keep four Maths rounds, scoring, XP and trophies',async()=>{
+ await test('Coins: matches keep four rounds, scoring, XP and trophies',async()=>{
   const a=await player(),b=await player();const mid=await make(a,b,'live');
   const rounds=await q("select question_index,question_id,(snapshot->>'time_limit_seconds')::int seconds,(snapshot->>'correct_option_id')::uuid option from public.match_questions where match_id=$1 order by question_index",[mid]);
-  assert.equal(rounds.length,4);assert.equal(new Set(rounds.map(r=>r.question_id)).size,4);assert.ok(rounds.every(r=>r.seconds===40));
+  assert.equal(rounds.length,4);assert.equal(new Set(rounds.map(r=>r.question_id)).size,4);assert.deepEqual(rounds.map(r=>r.seconds),[40,40,15,15]);
   assert.deepEqual((await q('select xp,trophies from public.profiles where id=$1',[a]))[0],{xp:0,trophies:0});
   for(const r of rounds) await q('insert into public.match_answers(match_id,question_index,user_id,option_id,is_correct,response_ms,points) values($1,$2,$3,$4,true,1000,sj_private.battle_score(true,1000,40))',[mid,r.question_index,a,r.option]);
   await finish(mid,a);

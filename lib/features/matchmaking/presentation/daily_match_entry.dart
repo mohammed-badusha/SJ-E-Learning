@@ -44,7 +44,7 @@ class DailyMatchEntry extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             // Before the server answers, faded gold: grey would read as "spent".
             ExcludeSemantics(
               child: Opacity(
@@ -59,7 +59,7 @@ class DailyMatchEntry extends ConsumerWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             FilledButton.icon(
               onPressed: chances.canPlay
                   ? () async {
@@ -74,17 +74,19 @@ class DailyMatchEntry extends ConsumerWidget {
                 foregroundColor: arenaInk,
                 disabledBackgroundColor: Colors.white12,
                 disabledForegroundColor: Colors.white54,
-                minimumSize: const Size.fromHeight(50),
+                minimumSize: const Size.fromHeight(44),
               ),
               icon: const Icon(Icons.bolt_rounded),
               label: const Text('Play 1v1'),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             if (coins != null && coins < matchEntryCoins)
-              const Text(
-                dailyMatchLimitMessage,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white),
+              const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  dailyMatchLimitMessage,
+                  style: TextStyle(color: Colors.white, fontSize: 13),
+                ),
               )
             else if (chances.failed)
               TextButton(
@@ -95,10 +97,13 @@ class DailyMatchEntry extends ConsumerWidget {
                 ),
               )
             else
-              const Text(
-                'Lose a match and 1 coin goes · New set at 12 AM',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white70, fontSize: 12),
+              // One line on narrow phones too, so the card keeps its height.
+              const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'Lose a match and 1 coin goes · Coin refresh at 12 AM',
+                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                ),
               ),
           ],
         );
@@ -123,8 +128,8 @@ class _CoinSlot extends StatelessWidget {
   Widget build(BuildContext context) {
     final coin = Image.asset(
       'assets/images/sj-coin.png',
-      width: 52,
-      height: 52,
+      width: 38,
+      height: 38,
     );
     return Column(
       children: [

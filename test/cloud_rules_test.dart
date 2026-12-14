@@ -52,7 +52,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Four-subject battle'), findsOneWidget);
       expect(
-        find.text('Reasoning 40s · GK 15s\nMaths 40s · English 15s'),
+        find.text('Reasoning 40s · Maths 40s\nGK 15s · English 15s'),
         findsOneWidget,
       );
       expect(find.text('Choose a subject'), findsNothing);

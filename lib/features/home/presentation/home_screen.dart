@@ -136,6 +136,7 @@ class HomeScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
             ArenaPanel(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -152,10 +153,10 @@ class HomeScreen extends ConsumerWidget {
                                 color: arenaMint,
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 2),
                             Text(
                               '1v1 Live Battle',
-                              style: context.type.headlineLarge?.copyWith(
+                              style: context.type.headlineSmall?.copyWith(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w700,
                                 height: 1.02,
@@ -168,14 +169,14 @@ class HomeScreen extends ConsumerWidget {
                         flex: 5,
                         child: Image.asset(
                           'assets/arena/duel.webp',
-                          height: 125,
+                          height: 72,
                           fit: BoxFit.contain,
                           excludeFromSemantics: true,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 8),
                   const DailyMatchEntry(),
                 ],
               ),

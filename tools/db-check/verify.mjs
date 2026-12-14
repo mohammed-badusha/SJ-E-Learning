@@ -20,7 +20,7 @@ if(!hosted) for(const f of (await readdir(root+'supabase/migrations')).sort()) {
  if(f.includes('scheduler')) continue; // pg_cron needs the actual Supabase server; never mock its execution.
  // Legacy gameplay fixtures deliberately create dozens of games/player/day.
  // Test the existing rules first, then test the limit and coins as upgrades below.
- if(f==='202612040044_daily_match_limit.sql'||f==='202612120047_match_coins.sql') continue;
+ if(f==='202612040044_daily_match_limit.sql'||f==='202612120047_match_coins.sql'||f==='202612140050_mixed_battles.sql') continue;
  try { await db.exec(await readFile(root+'supabase/migrations/'+f,'utf8')); console.log('Migration OK:',f); }
  catch(e) {console.error('MIGRATION FAILED:',f,e.message); process.exit(1);}
 }
@@ -1059,10 +1059,17 @@ if(!hosted) {
   assert.deepEqual(await fingerprint(),before);
   assert.equal((await q('select sj_private.coin_balance($1) n',[upgradeUser]))[0].n,100);
  });
+ const beforeMixed=await fingerprint();
+ await db.exec(await readFile(root+'supabase/migrations/202612140050_mixed_battles.sql','utf8'));
+ await test('Mixed battle upgrade preserves all existing data',async()=>{
+  assert.deepEqual(await fingerprint(),beforeMixed);
+ });
 }
 const {verifyMatchCoins}=await import('./match_coins.mjs');
 await verifyMatchCoins({test,q,rejects,assert});
 if(!hosted) {
+ const {verifyMixedBattles}=await import('./mixed_battles.mjs');
+ await verifyMixedBattles({db,test,q,rejects,assert});
  const {verifyVideoLessons}=await import('./video_lessons.mjs');
  await verifyVideoLessons({db,test,q,asUser,rejects,assert});
  const {verifyGlobalChat}=await import('./global_chat.mjs');
