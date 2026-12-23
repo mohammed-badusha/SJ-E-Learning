@@ -20,7 +20,7 @@ export async function verifyMixedBattles({db,test,q,rejects,assert}) {
    const a=await player(),b=mode==='live'?await player():bot;
    const made=await rounds(await make(a,b,mode));
    assert.deepEqual(made.map(r=>[r.question_index,r.slug,r.seconds]),
-    [[0,'reasoning',40],[1,'quant',40],[2,'general-awareness',15],[3,'english',15]]);
+    [[0,'reasoning',40],[1,'quant',40],[2,'general-awareness',20],[3,'english',20]]);
   }
   // The Daily Challenge keeps its own subject order.
   assert.deepEqual((await q('select subject_slug from public.battle_rounds order by round_index')).map(r=>r.subject_slug),
@@ -57,7 +57,7 @@ export async function verifyMixedBattles({db,test,q,rejects,assert}) {
  }));
 
  await test('Mixed battles: bot times are random within 25-38s and 9-13s',async()=>{
-  for(const [duration,lower,upper] of [[40,25000,38000],[15,9000,13000]]) {
+  for(const [duration,lower,upper] of [[40,25000,38000],[20,9000,13000],[15,9000,13000]]) {
    const samples=(await q('select sj_private.bot_response_ms($1,$2,n%2=0) ms from generate_series(1,400) n',['Balanced',duration])).map(r=>r.ms);
    assert.ok(samples.every(ms=>ms>=lower&&ms<upper),`${duration}s answers outside ${lower}-${upper}`);
    assert.ok(new Set(samples).size>200,`${duration}s answer times were not random`);

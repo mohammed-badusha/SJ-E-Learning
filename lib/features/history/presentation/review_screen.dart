@@ -173,6 +173,7 @@ class _ReviewState extends ConsumerState<ReviewScreen> {
                           optionId: q['selected_option_id'],
                           responseMs: q['response_ms'],
                           points: q['points'],
+                          showPoints: q.containsKey('points'),
                         ),
                         if (q.containsKey('opponent_option_id')) ...[
                           const SizedBox(height: 12),
@@ -215,11 +216,13 @@ class _AnswerSummary extends StatelessWidget {
     required this.optionId,
     required this.responseMs,
     required this.points,
+    this.showPoints = true,
   });
   final String label;
   final Map<String, dynamic> question;
   final Object? optionId;
   final num? responseMs, points;
+  final bool showPoints;
   @override
   Widget build(BuildContext context) {
     final options = question['options'] as List;
@@ -235,11 +238,13 @@ class _AnswerSummary extends StatelessWidget {
               : '${String.fromCharCode(65 + idx)} · ${options[idx]['option_text']}',
           style: context.type.titleSmall,
         ),
-        const SizedBox(height: 4),
-        Text(
-          '${answerTime(responseMs)} · +${points ?? 0} points',
-          style: context.type.bodySmall,
-        ),
+        if (showPoints) ...[
+          const SizedBox(height: 4),
+          Text(
+            '${answerTime(responseMs)} · +${points ?? 0} points',
+            style: context.type.bodySmall,
+          ),
+        ],
       ],
     );
   }

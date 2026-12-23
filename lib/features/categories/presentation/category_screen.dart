@@ -137,7 +137,7 @@ class _CategoryState extends ConsumerState<CategoryScreen> {
                                   ),
                                   const SizedBox(height: 8),
                                   const Text(
-                                    'Reasoning 40s · Maths 40s\nGK 15s · English 15s',
+                                    'Reasoning 40s · Maths 40s\nGK 20s · English 20s',
                                     style: TextStyle(color: Color(0xffdce2fb)),
                                   ),
                                 ],

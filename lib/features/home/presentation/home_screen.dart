@@ -6,6 +6,7 @@ import '../../../shared/arena_panel.dart';
 import '../../../shared/widgets.dart';
 import 'course_carousel.dart';
 import '../../matchmaking/presentation/daily_match_entry.dart';
+import '../../topic_tests/presentation/topic_tests_card.dart';
 import '../../videos/presentation/video_widgets.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -134,6 +135,8 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
             ),
+            const SizedBox(height: 16),
+            const TopicTestsCard(),
             const SizedBox(height: 16),
             ArenaPanel(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),

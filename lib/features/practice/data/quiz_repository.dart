@@ -128,7 +128,7 @@ const previewQuestions = [
     'correct_option_id': 'a',
     'explanation':
         'Resilient means able to recover from difficulties. “Adaptable” is the closest of these choices.',
-    'time_limit_seconds': 15,
+    'time_limit_seconds': 20,
   },
   {
     'question_text':
@@ -156,7 +156,7 @@ const previewQuestions = [
     'correct_option_id': 'c',
     'explanation':
         'Fundamental Rights are described in Part III (Articles 12–35) of the Indian Constitution.',
-    'time_limit_seconds': 15,
+    'time_limit_seconds': 20,
   },
   {
     'question_text':

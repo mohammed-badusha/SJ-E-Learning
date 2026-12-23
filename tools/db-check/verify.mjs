@@ -20,7 +20,7 @@ if(!hosted) for(const f of (await readdir(root+'supabase/migrations')).sort()) {
  if(f.includes('scheduler')) continue; // pg_cron needs the actual Supabase server; never mock its execution.
  // Legacy gameplay fixtures deliberately create dozens of games/player/day.
  // Test the existing rules first, then test the limit and coins as upgrades below.
- if(f==='202612040044_daily_match_limit.sql'||f==='202612120047_match_coins.sql'||f==='202612140050_mixed_battles.sql') continue;
+ if(f==='202612040044_daily_match_limit.sql'||f==='202612120047_match_coins.sql'||f==='202612140050_mixed_battles.sql'||f==='202612230051_twenty_second_rounds.sql') continue;
  try { await db.exec(await readFile(root+'supabase/migrations/'+f,'utf8')); console.log('Migration OK:',f); }
  catch(e) {console.error('MIGRATION FAILED:',f,e.message); process.exit(1);}
 }
@@ -1064,12 +1064,27 @@ if(!hosted) {
  await test('Mixed battle upgrade preserves all existing data',async()=>{
   assert.deepEqual(await fingerprint(),beforeMixed);
  });
+ const today=(await q("select id from public.daily_challenges where challenge_date=(now() at time zone 'Asia/Kolkata')::date"))[0].id;
+ const tomorrow=(await q("select sj_private.generate_daily((now() at time zone 'Asia/Kolkata')::date+1) id"))[0].id;
+ assert.ok((await q('select count(*)::int n from public.daily_attempts where challenge_id=$1',[today]))[0].n>0);
+ await db.exec(await readFile(root+'supabase/migrations/202612230051_twenty_second_rounds.sql','utf8'));
+ await test('20 seconds: a started Daily keeps its timers and can still be saved; the next one changes',async()=>{
+  const seconds=id=>q("select (snapshot->>'time_limit_seconds')::int s from public.daily_challenge_questions where challenge_id=$1 order by question_index",[id]).then(rows=>rows.map(r=>r.s));
+  assert.deepEqual(await seconds(today),[40,15,40,15]);
+  assert.deepEqual(await seconds(tomorrow),[40,20,40,20]);
+  for(const id of [today,tomorrow]) await q('update public.daily_challenges set title=title where id=$1',[id]);
+  await rejects(()=>q("update public.daily_challenge_questions set snapshot=snapshot||'{\"time_limit_seconds\":15}' where challenge_id=$1 and question_index=1",[tomorrow]),/FOUR_SUBJECT_QUESTIONS_REQUIRED/);
+  const later=(await q("select sj_private.generate_daily((now() at time zone 'Asia/Kolkata')::date+9) id"))[0].id;
+  assert.deepEqual(await seconds(later),[40,20,40,20]);
+ });
 }
 const {verifyMatchCoins}=await import('./match_coins.mjs');
 await verifyMatchCoins({test,q,rejects,assert});
 if(!hosted) {
  const {verifyMixedBattles}=await import('./mixed_battles.mjs');
  await verifyMixedBattles({db,test,q,rejects,assert});
+ const {verifyTopicTests}=await import('./topic_tests.mjs');
+ await verifyTopicTests({db,test,q,rejects,assert});
  const {verifyVideoLessons}=await import('./video_lessons.mjs');
  await verifyVideoLessons({db,test,q,asUser,rejects,assert});
  const {verifyGlobalChat}=await import('./global_chat.mjs');

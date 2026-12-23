@@ -85,9 +85,13 @@ class OptionTile extends StatelessWidget {
     required this.text,
     this.state = OptionState.idle,
     this.onTap,
+    this.changeable = false,
   });
   final String label, text;
   final OptionState state;
+
+  /// The learner may still pick another option, so a selected one isn't locked.
+  final bool changeable;
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
@@ -103,7 +107,7 @@ class OptionTile extends StatelessWidget {
         state != OptionState.timedOut;
     return Semantics(
       selected: selected,
-      enabled: state == OptionState.idle && onTap != null,
+      enabled: (state == OptionState.idle || changeable) && onTap != null,
       excludeSemantics: true,
       button: true,
       label: 'Option $label, $text, ${state.name}',
@@ -112,7 +116,7 @@ class OptionTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: state == OptionState.idle ? onTap : null,
+          onTap: state == OptionState.idle || changeable ? onTap : null,
           child: AnimatedContainer(
             duration: MediaQuery.disableAnimationsOf(context)
                 ? Duration.zero
@@ -156,7 +160,13 @@ class OptionTile extends StatelessWidget {
                 if (state == OptionState.wrong)
                   Icon(Icons.cancel_rounded, color: color),
                 if (state == OptionState.selected)
-                  Icon(Icons.lock_rounded, color: color, size: 20),
+                  Icon(
+                    changeable
+                        ? Icons.radio_button_checked_rounded
+                        : Icons.lock_rounded,
+                    color: color,
+                    size: 20,
+                  ),
               ],
             ),
           ),

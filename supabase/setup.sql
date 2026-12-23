@@ -6449,6 +6449,306 @@ end $$;
 
 revoke all on function sj_private.new_match(uuid,uuid,uuid,uuid,text) from public,anon,authenticated;
 
+-- 202612230051_twenty_second_rounds.sql
+
+set local lock_timeout='3s';
+
+set local statement_timeout='30s';
+
+
+-- Hold the upcoming challenges first, so nobody can start one while its timers
+-- change. A challenge that someone already started keeps its saved timers.
+select id from public.daily_challenges
+where rules_version=2 and challenge_date>=(now() at time zone 'Asia/Kolkata')::date
+order by id for update;
+
+
+update public.battle_rounds set duration_seconds=20
+where subject_slug in ('general-awareness','english');
+
+
+create or replace function sj_private.validate_four_question_daily() returns trigger
+language plpgsql security definer set search_path='' as $$
+declare cid uuid; rule int; day date; upcoming boolean;
+begin
+ if tg_table_name='daily_challenges' then
+  cid=new.id;
+ elsif tg_op='DELETE' then
+  cid=old.challenge_id;
+ else
+  cid=new.challenge_id;
+ end if;
+ select rules_version,challenge_date into rule,day from public.daily_challenges where id=cid;
+ -- Timers may only differ from the current rules once a challenge is in use.
+ upcoming=day>=(now() at time zone 'Asia/Kolkata')::date
+  and not exists(select 1 from public.daily_attempts where challenge_id=cid);
+ if rule=2 and (
+  (select count(*) from public.daily_challenge_questions where challenge_id=cid)<>4
+  or exists(
+   select 1 from public.battle_rounds b
+   left join public.categories c on c.slug=b.subject_slug
+   left join public.daily_challenge_questions q
+    on q.challenge_id=cid and q.question_index=b.round_index
+   where q.id is null or (q.snapshot->>'category_id')::uuid is distinct from c.id
+    or (upcoming and (q.snapshot->>'time_limit_seconds')::int is distinct from b.duration_seconds)
+  )
+ ) then raise exception 'FOUR_SUBJECT_QUESTIONS_REQUIRED'; end if;
+ return null;
+end $$;
+
+revoke all on function sj_private.validate_four_question_daily() from public,anon,authenticated;
+
+
+update public.daily_challenge_questions q
+set snapshot=q.snapshot||jsonb_build_object('time_limit_seconds',b.duration_seconds)
+from public.daily_challenges c, public.battle_rounds b
+where c.id=q.challenge_id and c.rules_version=2 and b.round_index=q.question_index
+  and b.subject_slug in ('general-awareness','english')
+  and c.challenge_date>=(now() at time zone 'Asia/Kolkata')::date
+  and not exists(select 1 from public.daily_attempts a where a.challenge_id=c.id);
+
+
+create or replace function sj_private.bot_response_ms(style text, duration_seconds int, will_be_correct boolean)
+returns int language plpgsql volatile set search_path='' as $$
+begin
+ if duration_seconds=40 then
+  return 25000+floor(random()*13000)::int;
+ elsif duration_seconds in (15,20) then
+  return 9000+floor(random()*4000)::int;
+ end if;
+ return floor(duration_seconds*1000*(0.6+random()*0.3))::int;
+end $$;
+
+revoke all on function sj_private.bot_response_ms(text,int,boolean) from public,anon,authenticated;
+
+
+-- Practice reads the timer saved on each question. Both ways of adding a
+-- question write 15, so the subject decides here instead.
+create function sj_private.set_question_time() returns trigger
+language plpgsql security definer set search_path='' as $$
+begin
+ if exists(select 1 from public.categories where id=new.category_id
+           and slug in ('general-awareness','english')) then
+  new.time_limit_seconds=20;
+ end if;
+ return new;
+end $$;
+
+revoke all on function sj_private.set_question_time() from public,anon,authenticated;
+
+create trigger set_question_time before insert or update of time_limit_seconds,category_id on public.questions
+for each row execute function sj_private.set_question_time();
+
+
+update public.questions q set time_limit_seconds=20
+from public.categories c
+where c.id=q.category_id and c.slug in ('general-awareness','english') and q.time_limit_seconds<>20;
+
+-- 202612230052_topic_tests.sql
+
+set local lock_timeout='3s';
+
+set local statement_timeout='30s';
+
+
+-- One row per learner and topic holds the progress and the latest test, so
+-- storage stays bounded however many tests are taken.
+create table public.topic_tests (
+ user_id uuid not null references public.profiles(id) on delete cascade,
+ subtopic_id uuid not null references public.subtopics(id) on delete cascade,
+ seen uuid[] not null default '{}'::uuid[],
+ best_score int,
+ attempt_id uuid,
+ questions jsonb not null default '[]'::jsonb,
+ answers jsonb not null default '[]'::jsonb,
+ correct_count int,
+ is_new_best boolean not null default false,
+ started_at timestamptz,
+ deadline_at timestamptz,
+ completed_at timestamptz,
+ updated_at timestamptz not null default now(),
+ primary key(user_id,subtopic_id)
+);
+
+create index topic_tests_topic on public.topic_tests(subtopic_id);
+
+create unique index topic_tests_attempt on public.topic_tests(attempt_id);
+
+alter table public.topic_tests enable row level security;
+
+revoke all on public.topic_tests from public,anon,authenticated;
+
+
+-- Deleting an account keeps an anonymised profile, so clear this explicitly.
+create or replace function sj_private.clear_deleted_player_cycle() returns trigger
+language plpgsql security definer set search_path='' as $$
+begin
+ delete from public.player_bot_cycles where user_id=new.id;
+ delete from public.player_question_cycles where user_id=new.id;
+ delete from public.topic_tests where user_id=new.id;
+ return new;
+end $$;
+
+revoke all on function sj_private.clear_deleted_player_cycle() from public,anon,authenticated;
+
+
+create function sj_private.topic_questions(topic uuid) returns setof uuid
+language sql stable security definer set search_path='' as $$
+ select q.id from public.questions q
+ join public.subtopics s on s.id=q.subtopic_id and s.is_active
+ join public.categories c on c.id=q.category_id and c.is_active
+ where q.subtopic_id=topic and q.status='published'
+  and (select count(*) from public.question_options o where o.question_id=q.id)=4
+$$;
+
+
+-- Ten questions at 20 seconds, or seven minutes for Maths and Reasoning.
+create function sj_private.topic_test_seconds(subject_slug text) returns int
+language sql immutable set search_path='' as $$
+ select case when subject_slug in ('general-awareness','english') then 200 else 420 end
+$$;
+
+
+-- Score the test in this row and file its questions as done.
+create function sj_private.finish_topic_test(player uuid,topic uuid) returns void
+language plpgsql security definer set search_path='' as $$
+declare t public.topic_tests; asked uuid[]; right_count int; round_done boolean;
+begin
+ select * into t from public.topic_tests where user_id=player and subtopic_id=topic for update;
+ select array_agg((q->>'id')::uuid order by n),
+        count(*) filter(where q->>'correct_option_id'=t.answers->>(n-1)::int)
+ into asked,right_count
+ from jsonb_array_elements(t.questions) with ordinality list(q,n);
+ -- Once every question was already done, this test begins the next round.
+ round_done=not exists(select 1 from sj_private.topic_questions(topic) id where not id=any(t.seen));
+ update public.topic_tests set
+  seen=case when round_done then asked else array(select distinct unnest(t.seen||asked)) end,
+  correct_count=right_count,
+  is_new_best=right_count>coalesce(t.best_score,0),
+  best_score=greatest(right_count,t.best_score),
+  completed_at=least(now(),t.deadline_at),updated_at=now()
+ where user_id=player and subtopic_id=topic;
+end $$;
+
+
+create function public.get_topic_tests() returns jsonb
+language plpgsql stable security definer set search_path='' as $$
+declare uid uuid=sj_private.require_player();
+begin
+ return (with counts as (
+  select s.id,s.category_id,s.name,s.sort_order,count(ready.id)::int questions,
+         count(ready.id) filter(where ready.id=any(t.seen))::int done,t.best_score,
+         coalesce(t.completed_at is null and t.deadline_at>now(),false) in_progress
+  from public.subtopics s
+  left join public.topic_tests t on t.subtopic_id=s.id and t.user_id=uid
+  left join lateral sj_private.topic_questions(s.id) ready(id) on true
+  where s.is_active
+  group by s.id,t.user_id,t.subtopic_id
+ )
+ select coalesce(jsonb_agg(jsonb_build_object('id',c.id,'name',c.name,'slug',c.slug,
+   'seconds',sj_private.topic_test_seconds(c.slug),
+   'topics',(select coalesce(jsonb_agg(jsonb_build_object('id',k.id,'name',k.name,
+      'question_count',k.questions,'done_count',k.done,'best_score',k.best_score,
+      'in_progress',k.in_progress) order by k.questions<10,k.sort_order,k.name),'[]')
+     from counts k where k.category_id=c.id)) order by c.sort_order),'[]')
+ from public.categories c where c.is_active);
+end $$;
+
+
+-- Starts a test, or returns the one still running for this topic.
+create function public.start_topic_test(topic_id uuid) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare uid uuid=sj_private.require_player(); t public.topic_tests; subject text; last_asked uuid[];
+        picked uuid[]; started timestamptz; seconds int;
+begin
+ perform sj_private.rate_limit('topic_test_start',30);
+ select c.slug into subject from public.subtopics s join public.categories c on c.id=s.category_id
+ where s.id=topic_id and s.is_active and c.is_active;
+ if subject is null then raise exception 'TOPIC_UNAVAILABLE'; end if;
+ seconds=sj_private.topic_test_seconds(subject);
+ insert into public.topic_tests(user_id,subtopic_id) values(uid,topic_id) on conflict do nothing;
+ select * into t from public.topic_tests where user_id=uid and subtopic_id=topic_id for update;
+
+ if t.attempt_id is null or t.completed_at is not null or t.deadline_at<=now() then
+  -- Time ran out while away: keep the answers that were saved. A test left
+  -- without any answer is dropped, and its questions stay unused.
+  if t.attempt_id is not null and t.completed_at is null
+     and exists(select 1 from jsonb_array_elements(t.answers) a where a<>'null'::jsonb) then
+   perform sj_private.finish_topic_test(uid,topic_id);
+   select * into t from public.topic_tests where user_id=uid and subtopic_id=topic_id;
+  end if;
+  last_asked=array(select (q->>'id')::uuid from jsonb_array_elements(t.questions) q);
+  -- Unused questions first. Older ones only fill the gap, and the latest
+  -- test's questions come back last.
+  picked=array(select id from sj_private.topic_questions(topic_id) id
+   order by id=any(t.seen),(id=any(t.seen) and id=any(last_asked)),random() limit 10);
+  if cardinality(picked)<10 then raise exception 'NOT_ENOUGH_QUESTIONS'; end if;
+  started=clock_timestamp();
+  update public.topic_tests set attempt_id=gen_random_uuid(),
+   questions=(select jsonb_agg(sj_private.question_snapshot(id) order by random()) from unnest(picked) id),
+   answers=(select jsonb_agg(null::text) from generate_series(1,10)),
+   correct_count=null,is_new_best=false,started_at=started,
+   deadline_at=started+make_interval(secs=>seconds),completed_at=null,updated_at=started
+  where user_id=uid and subtopic_id=topic_id returning * into t;
+ end if;
+
+ return jsonb_build_object('attempt_id',t.attempt_id,'total_seconds',seconds,
+  'remaining_ms',greatest(0,floor(extract(epoch from t.deadline_at-clock_timestamp())*1000))::int,
+  'answers',t.answers,
+  'questions',(select jsonb_agg(sj_private.safe_question(q) order by n)
+               from jsonb_array_elements(t.questions) with ordinality list(q,n)));
+end $$;
+
+
+-- Saves answers while the test runs, or finishes it and returns the result.
+-- Sending the same finished test again returns the same result.
+create function public.submit_topic_test(attempt_id uuid,answers jsonb,finish boolean default true) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare uid uuid=sj_private.require_player(); t public.topic_tests; total int;
+begin
+ perform sj_private.rate_limit('topic_test_submit',60);
+ select * into t from public.topic_tests x
+ where x.attempt_id=submit_topic_test.attempt_id and x.user_id=uid for update;
+ if not found then raise exception 'ATTEMPT_NOT_FOUND'; end if;
+ total=jsonb_array_length(t.questions);
+ if t.completed_at is null then
+  if answers is null or jsonb_typeof(answers)<>'array' or jsonb_array_length(answers)<>total
+     or exists(select 1 from jsonb_array_elements(answers) with ordinality given(a,n)
+       where a<>'null'::jsonb and not exists(
+        select 1 from jsonb_array_elements(t.questions->(n-1)::int->'options') o where o->'id'=a))
+  then raise exception 'INVALID_ANSWERS'; end if;
+  -- Two minutes for a slow connection; after that only saved answers count.
+  if now()<=t.deadline_at+interval '2 minutes' then
+   update public.topic_tests x set answers=submit_topic_test.answers,updated_at=now()
+   where x.user_id=uid and x.subtopic_id=t.subtopic_id;
+  end if;
+  if not finish then return jsonb_build_object('saved',true); end if;
+  perform sj_private.finish_topic_test(uid,t.subtopic_id);
+  select * into t from public.topic_tests x where x.user_id=uid and x.subtopic_id=t.subtopic_id;
+ end if;
+ return (select jsonb_build_object('attempt_id',t.attempt_id,'total',total,
+   'correct_count',t.correct_count,
+   'skipped_count',(select count(*) from jsonb_array_elements(t.answers) a where a='null'::jsonb),
+   'best_score',t.best_score,'is_new_best',t.is_new_best,
+   'time_taken_seconds',round(extract(epoch from t.completed_at-t.started_at))::int,
+   'question_count',count(*),'done_count',count(*) filter(where id=any(t.seen)),
+   'questions',(select jsonb_agg(q||jsonb_build_object('question_index',n-1,
+      'selected_option_id',t.answers->(n-1)::int,
+      'is_correct',coalesce(q->>'correct_option_id'=t.answers->>(n-1)::int,false)) order by n)
+     from jsonb_array_elements(t.questions) with ordinality list(q,n)))
+  from sj_private.topic_questions(t.subtopic_id) id);
+end $$;
+
+
+revoke all on function sj_private.topic_questions(uuid),sj_private.topic_test_seconds(text),
+ sj_private.finish_topic_test(uuid,uuid) from public,anon,authenticated;
+
+revoke all on function public.get_topic_tests(),public.start_topic_test(uuid),
+ public.submit_topic_test(uuid,jsonb,boolean) from public,anon,authenticated;
+
+grant execute on function public.get_topic_tests(),public.start_topic_test(uuid),
+ public.submit_topic_test(uuid,jsonb,boolean) to authenticated;
+
 -- Seed: configuration/catalog metadata only; no sample questions.
 
 insert into public.categories(id,name,slug,icon,color_hex,sort_order) values ('668395b5-5411-5b0b-99a5-5efa80c18faf','Quantitative Aptitude','quant','calculate','#376BD6',0) on conflict(id) do nothing;
@@ -12871,8 +13171,306 @@ end $$;
 
 revoke all on function sj_private.new_match(uuid,uuid,uuid,uuid,text) from public,anon,authenticated;$baseline_202612140050_7bc37894$]);
 
+insert into supabase_migrations.schema_migrations(version,name,statements) values('202612230051','twenty_second_rounds',array[$baseline_202612230051_3893562f$
+set local lock_timeout='3s';
+
+set local statement_timeout='30s';
+
+
+-- Hold the upcoming challenges first, so nobody can start one while its timers
+-- change. A challenge that someone already started keeps its saved timers.
+select id from public.daily_challenges
+where rules_version=2 and challenge_date>=(now() at time zone 'Asia/Kolkata')::date
+order by id for update;
+
+
+update public.battle_rounds set duration_seconds=20
+where subject_slug in ('general-awareness','english');
+
+
+create or replace function sj_private.validate_four_question_daily() returns trigger
+language plpgsql security definer set search_path='' as $$
+declare cid uuid; rule int; day date; upcoming boolean;
+begin
+ if tg_table_name='daily_challenges' then
+  cid=new.id;
+ elsif tg_op='DELETE' then
+  cid=old.challenge_id;
+ else
+  cid=new.challenge_id;
+ end if;
+ select rules_version,challenge_date into rule,day from public.daily_challenges where id=cid;
+ -- Timers may only differ from the current rules once a challenge is in use.
+ upcoming=day>=(now() at time zone 'Asia/Kolkata')::date
+  and not exists(select 1 from public.daily_attempts where challenge_id=cid);
+ if rule=2 and (
+  (select count(*) from public.daily_challenge_questions where challenge_id=cid)<>4
+  or exists(
+   select 1 from public.battle_rounds b
+   left join public.categories c on c.slug=b.subject_slug
+   left join public.daily_challenge_questions q
+    on q.challenge_id=cid and q.question_index=b.round_index
+   where q.id is null or (q.snapshot->>'category_id')::uuid is distinct from c.id
+    or (upcoming and (q.snapshot->>'time_limit_seconds')::int is distinct from b.duration_seconds)
+  )
+ ) then raise exception 'FOUR_SUBJECT_QUESTIONS_REQUIRED'; end if;
+ return null;
+end $$;
+
+revoke all on function sj_private.validate_four_question_daily() from public,anon,authenticated;
+
+
+update public.daily_challenge_questions q
+set snapshot=q.snapshot||jsonb_build_object('time_limit_seconds',b.duration_seconds)
+from public.daily_challenges c, public.battle_rounds b
+where c.id=q.challenge_id and c.rules_version=2 and b.round_index=q.question_index
+  and b.subject_slug in ('general-awareness','english')
+  and c.challenge_date>=(now() at time zone 'Asia/Kolkata')::date
+  and not exists(select 1 from public.daily_attempts a where a.challenge_id=c.id);
+
+
+create or replace function sj_private.bot_response_ms(style text, duration_seconds int, will_be_correct boolean)
+returns int language plpgsql volatile set search_path='' as $$
+begin
+ if duration_seconds=40 then
+  return 25000+floor(random()*13000)::int;
+ elsif duration_seconds in (15,20) then
+  return 9000+floor(random()*4000)::int;
+ end if;
+ return floor(duration_seconds*1000*(0.6+random()*0.3))::int;
+end $$;
+
+revoke all on function sj_private.bot_response_ms(text,int,boolean) from public,anon,authenticated;
+
+
+-- Practice reads the timer saved on each question. Both ways of adding a
+-- question write 15, so the subject decides here instead.
+create function sj_private.set_question_time() returns trigger
+language plpgsql security definer set search_path='' as $$
+begin
+ if exists(select 1 from public.categories where id=new.category_id
+           and slug in ('general-awareness','english')) then
+  new.time_limit_seconds=20;
+ end if;
+ return new;
+end $$;
+
+revoke all on function sj_private.set_question_time() from public,anon,authenticated;
+
+create trigger set_question_time before insert or update of time_limit_seconds,category_id on public.questions
+for each row execute function sj_private.set_question_time();
+
+
+update public.questions q set time_limit_seconds=20
+from public.categories c
+where c.id=q.category_id and c.slug in ('general-awareness','english') and q.time_limit_seconds<>20;$baseline_202612230051_3893562f$]);
+
+insert into supabase_migrations.schema_migrations(version,name,statements) values('202612230052','topic_tests',array[$baseline_202612230052_49fc2b01$
+set local lock_timeout='3s';
+
+set local statement_timeout='30s';
+
+
+-- One row per learner and topic holds the progress and the latest test, so
+-- storage stays bounded however many tests are taken.
+create table public.topic_tests (
+ user_id uuid not null references public.profiles(id) on delete cascade,
+ subtopic_id uuid not null references public.subtopics(id) on delete cascade,
+ seen uuid[] not null default '{}'::uuid[],
+ best_score int,
+ attempt_id uuid,
+ questions jsonb not null default '[]'::jsonb,
+ answers jsonb not null default '[]'::jsonb,
+ correct_count int,
+ is_new_best boolean not null default false,
+ started_at timestamptz,
+ deadline_at timestamptz,
+ completed_at timestamptz,
+ updated_at timestamptz not null default now(),
+ primary key(user_id,subtopic_id)
+);
+
+create index topic_tests_topic on public.topic_tests(subtopic_id);
+
+create unique index topic_tests_attempt on public.topic_tests(attempt_id);
+
+alter table public.topic_tests enable row level security;
+
+revoke all on public.topic_tests from public,anon,authenticated;
+
+
+-- Deleting an account keeps an anonymised profile, so clear this explicitly.
+create or replace function sj_private.clear_deleted_player_cycle() returns trigger
+language plpgsql security definer set search_path='' as $$
+begin
+ delete from public.player_bot_cycles where user_id=new.id;
+ delete from public.player_question_cycles where user_id=new.id;
+ delete from public.topic_tests where user_id=new.id;
+ return new;
+end $$;
+
+revoke all on function sj_private.clear_deleted_player_cycle() from public,anon,authenticated;
+
+
+create function sj_private.topic_questions(topic uuid) returns setof uuid
+language sql stable security definer set search_path='' as $$
+ select q.id from public.questions q
+ join public.subtopics s on s.id=q.subtopic_id and s.is_active
+ join public.categories c on c.id=q.category_id and c.is_active
+ where q.subtopic_id=topic and q.status='published'
+  and (select count(*) from public.question_options o where o.question_id=q.id)=4
+$$;
+
+
+-- Ten questions at 20 seconds, or seven minutes for Maths and Reasoning.
+create function sj_private.topic_test_seconds(subject_slug text) returns int
+language sql immutable set search_path='' as $$
+ select case when subject_slug in ('general-awareness','english') then 200 else 420 end
+$$;
+
+
+-- Score the test in this row and file its questions as done.
+create function sj_private.finish_topic_test(player uuid,topic uuid) returns void
+language plpgsql security definer set search_path='' as $$
+declare t public.topic_tests; asked uuid[]; right_count int; round_done boolean;
+begin
+ select * into t from public.topic_tests where user_id=player and subtopic_id=topic for update;
+ select array_agg((q->>'id')::uuid order by n),
+        count(*) filter(where q->>'correct_option_id'=t.answers->>(n-1)::int)
+ into asked,right_count
+ from jsonb_array_elements(t.questions) with ordinality list(q,n);
+ -- Once every question was already done, this test begins the next round.
+ round_done=not exists(select 1 from sj_private.topic_questions(topic) id where not id=any(t.seen));
+ update public.topic_tests set
+  seen=case when round_done then asked else array(select distinct unnest(t.seen||asked)) end,
+  correct_count=right_count,
+  is_new_best=right_count>coalesce(t.best_score,0),
+  best_score=greatest(right_count,t.best_score),
+  completed_at=least(now(),t.deadline_at),updated_at=now()
+ where user_id=player and subtopic_id=topic;
+end $$;
+
+
+create function public.get_topic_tests() returns jsonb
+language plpgsql stable security definer set search_path='' as $$
+declare uid uuid=sj_private.require_player();
+begin
+ return (with counts as (
+  select s.id,s.category_id,s.name,s.sort_order,count(ready.id)::int questions,
+         count(ready.id) filter(where ready.id=any(t.seen))::int done,t.best_score,
+         coalesce(t.completed_at is null and t.deadline_at>now(),false) in_progress
+  from public.subtopics s
+  left join public.topic_tests t on t.subtopic_id=s.id and t.user_id=uid
+  left join lateral sj_private.topic_questions(s.id) ready(id) on true
+  where s.is_active
+  group by s.id,t.user_id,t.subtopic_id
+ )
+ select coalesce(jsonb_agg(jsonb_build_object('id',c.id,'name',c.name,'slug',c.slug,
+   'seconds',sj_private.topic_test_seconds(c.slug),
+   'topics',(select coalesce(jsonb_agg(jsonb_build_object('id',k.id,'name',k.name,
+      'question_count',k.questions,'done_count',k.done,'best_score',k.best_score,
+      'in_progress',k.in_progress) order by k.questions<10,k.sort_order,k.name),'[]')
+     from counts k where k.category_id=c.id)) order by c.sort_order),'[]')
+ from public.categories c where c.is_active);
+end $$;
+
+
+-- Starts a test, or returns the one still running for this topic.
+create function public.start_topic_test(topic_id uuid) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare uid uuid=sj_private.require_player(); t public.topic_tests; subject text; last_asked uuid[];
+        picked uuid[]; started timestamptz; seconds int;
+begin
+ perform sj_private.rate_limit('topic_test_start',30);
+ select c.slug into subject from public.subtopics s join public.categories c on c.id=s.category_id
+ where s.id=topic_id and s.is_active and c.is_active;
+ if subject is null then raise exception 'TOPIC_UNAVAILABLE'; end if;
+ seconds=sj_private.topic_test_seconds(subject);
+ insert into public.topic_tests(user_id,subtopic_id) values(uid,topic_id) on conflict do nothing;
+ select * into t from public.topic_tests where user_id=uid and subtopic_id=topic_id for update;
+
+ if t.attempt_id is null or t.completed_at is not null or t.deadline_at<=now() then
+  -- Time ran out while away: keep the answers that were saved. A test left
+  -- without any answer is dropped, and its questions stay unused.
+  if t.attempt_id is not null and t.completed_at is null
+     and exists(select 1 from jsonb_array_elements(t.answers) a where a<>'null'::jsonb) then
+   perform sj_private.finish_topic_test(uid,topic_id);
+   select * into t from public.topic_tests where user_id=uid and subtopic_id=topic_id;
+  end if;
+  last_asked=array(select (q->>'id')::uuid from jsonb_array_elements(t.questions) q);
+  -- Unused questions first. Older ones only fill the gap, and the latest
+  -- test's questions come back last.
+  picked=array(select id from sj_private.topic_questions(topic_id) id
+   order by id=any(t.seen),(id=any(t.seen) and id=any(last_asked)),random() limit 10);
+  if cardinality(picked)<10 then raise exception 'NOT_ENOUGH_QUESTIONS'; end if;
+  started=clock_timestamp();
+  update public.topic_tests set attempt_id=gen_random_uuid(),
+   questions=(select jsonb_agg(sj_private.question_snapshot(id) order by random()) from unnest(picked) id),
+   answers=(select jsonb_agg(null::text) from generate_series(1,10)),
+   correct_count=null,is_new_best=false,started_at=started,
+   deadline_at=started+make_interval(secs=>seconds),completed_at=null,updated_at=started
+  where user_id=uid and subtopic_id=topic_id returning * into t;
+ end if;
+
+ return jsonb_build_object('attempt_id',t.attempt_id,'total_seconds',seconds,
+  'remaining_ms',greatest(0,floor(extract(epoch from t.deadline_at-clock_timestamp())*1000))::int,
+  'answers',t.answers,
+  'questions',(select jsonb_agg(sj_private.safe_question(q) order by n)
+               from jsonb_array_elements(t.questions) with ordinality list(q,n)));
+end $$;
+
+
+-- Saves answers while the test runs, or finishes it and returns the result.
+-- Sending the same finished test again returns the same result.
+create function public.submit_topic_test(attempt_id uuid,answers jsonb,finish boolean default true) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare uid uuid=sj_private.require_player(); t public.topic_tests; total int;
+begin
+ perform sj_private.rate_limit('topic_test_submit',60);
+ select * into t from public.topic_tests x
+ where x.attempt_id=submit_topic_test.attempt_id and x.user_id=uid for update;
+ if not found then raise exception 'ATTEMPT_NOT_FOUND'; end if;
+ total=jsonb_array_length(t.questions);
+ if t.completed_at is null then
+  if answers is null or jsonb_typeof(answers)<>'array' or jsonb_array_length(answers)<>total
+     or exists(select 1 from jsonb_array_elements(answers) with ordinality given(a,n)
+       where a<>'null'::jsonb and not exists(
+        select 1 from jsonb_array_elements(t.questions->(n-1)::int->'options') o where o->'id'=a))
+  then raise exception 'INVALID_ANSWERS'; end if;
+  -- Two minutes for a slow connection; after that only saved answers count.
+  if now()<=t.deadline_at+interval '2 minutes' then
+   update public.topic_tests x set answers=submit_topic_test.answers,updated_at=now()
+   where x.user_id=uid and x.subtopic_id=t.subtopic_id;
+  end if;
+  if not finish then return jsonb_build_object('saved',true); end if;
+  perform sj_private.finish_topic_test(uid,t.subtopic_id);
+  select * into t from public.topic_tests x where x.user_id=uid and x.subtopic_id=t.subtopic_id;
+ end if;
+ return (select jsonb_build_object('attempt_id',t.attempt_id,'total',total,
+   'correct_count',t.correct_count,
+   'skipped_count',(select count(*) from jsonb_array_elements(t.answers) a where a='null'::jsonb),
+   'best_score',t.best_score,'is_new_best',t.is_new_best,
+   'time_taken_seconds',round(extract(epoch from t.completed_at-t.started_at))::int,
+   'question_count',count(*),'done_count',count(*) filter(where id=any(t.seen)),
+   'questions',(select jsonb_agg(q||jsonb_build_object('question_index',n-1,
+      'selected_option_id',t.answers->(n-1)::int,
+      'is_correct',coalesce(q->>'correct_option_id'=t.answers->>(n-1)::int,false)) order by n)
+     from jsonb_array_elements(t.questions) with ordinality list(q,n)))
+  from sj_private.topic_questions(t.subtopic_id) id);
+end $$;
+
+
+revoke all on function sj_private.topic_questions(uuid),sj_private.topic_test_seconds(text),
+ sj_private.finish_topic_test(uuid,uuid) from public,anon,authenticated;
+
+revoke all on function public.get_topic_tests(),public.start_topic_test(uuid),
+ public.submit_topic_test(uuid,jsonb,boolean) from public,anon,authenticated;
+
+grant execute on function public.get_topic_tests(),public.start_topic_test(uuid),
+ public.submit_topic_test(uuid,jsonb,boolean) to authenticated;$baseline_202612230052_49fc2b01$]);
+
 do $baseline_verify$ begin
- if (select count(*) from supabase_migrations.schema_migrations)<>50 then
+ if (select count(*) from supabase_migrations.schema_migrations)<>52 then
   raise exception 'Baseline history verification failed';
  end if;
 end $baseline_verify$;
