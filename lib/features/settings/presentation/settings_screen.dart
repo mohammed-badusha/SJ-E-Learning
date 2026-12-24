@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../../core/env.dart';
 import '../../../core/theme.dart';
 import '../../../shared/widgets.dart';
 import '../../../shared/player_avatar.dart';
@@ -8,8 +11,69 @@ import '../../../shared/arena_panel.dart';
 import '../../../shared/audio_controls.dart';
 import '../../auth/data/session.dart';
 
+Future<bool> _openOutside(Uri link) =>
+    launchUrl(link, mode: LaunchMode.externalApplication);
+Future<void> _shareText(String text) => Share.share(text);
+
 class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({
+    super.key,
+    this.openLink = _openOutside,
+    this.shareText = _shareText,
+  });
+  final Future<bool> Function(Uri link) openLink;
+  final Future<void> Function(String text) shareText;
+
+  Future<void> open(BuildContext context, String link) async {
+    var opened = false;
+    try {
+      opened = await openLink(Uri.parse(link));
+    } catch (_) {
+      // Handled below: a phone may have no browser or Play Store.
+    }
+    if (!opened && context.mounted) {
+      showMessage(context, 'Couldn’t open the page. Please try again.');
+    }
+  }
+
+  Future<void> share(BuildContext context) async {
+    try {
+      await shareText(
+        'Practise for SSC and PSC exams with me on ${Env.appName}: ${Env.storeUrl}',
+      );
+    } catch (_) {
+      if (context.mounted) {
+        showMessage(context, 'Couldn’t open sharing. Please try again.');
+      }
+    }
+  }
+
+  Future<void> signOut(BuildContext context, SessionController session) async {
+    if (!session.preview) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Sign out?'),
+          content: const Text(
+            'Your progress is saved. Sign in again any time to continue.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Sign out'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+    }
+    await session.signOut();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(sessionProvider);
@@ -96,42 +160,70 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const ArenaCard(child: AudioSettings()),
-              const SizedBox(height: 12),
               ArenaCard(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 4,
-                ),
-                child: SwitchListTile.adaptive(
-                  contentPadding: EdgeInsets.zero,
-                  secondary: const Icon(Icons.vibration),
-                  title: const Text('Haptic feedback'),
-                  subtitle: const Text('Vibrate when choosing an answer'),
-                  value: session.haptics,
-                  onChanged: session.setHaptics,
+                child: Column(
+                  children: [
+                    const AudioSettings(),
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Vibration'),
+                      subtitle: const Text('When choosing an answer'),
+                      value: session.haptics,
+                      onChanged: session.setHaptics,
+                    ),
+                  ],
                 ),
               ),
-              if (session.role.isAdmin)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.admin_panel_settings_rounded),
-                  title: const Text('Admin panel'),
-                  onTap: () => context.go('/admin'),
-                ),
-              const SizedBox(height: 24),
-              Text(
-                'SJ E-Learning · 0.1.0',
-                style: TextStyle(color: context.tokens.muted),
-              ),
+              const SizedBox(height: 22),
+              Text('About', style: context.type.titleMedium),
               const SizedBox(height: 8),
-              Text(
-                'English · India (+91)',
-                style: TextStyle(color: context.tokens.muted, fontSize: 13),
+              ArenaCard(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(
+                  children: [
+                    for (final (icon, title, detail, action) in [
+                      if (session.role.isAdmin)
+                        (
+                          Icons.admin_panel_settings_outlined,
+                          'Admin panel',
+                          'Questions, reports and users',
+                          () => context.go('/admin'),
+                        ),
+                      (
+                        Icons.star_outline_rounded,
+                        'Rate or update the app',
+                        'Opens Google Play',
+                        () => open(context, Env.storeUrl),
+                      ),
+                      (
+                        Icons.share_outlined,
+                        'Share with friends',
+                        'Send the app link',
+                        () => share(context),
+                      ),
+                      (
+                        Icons.privacy_tip_outlined,
+                        'Privacy policy',
+                        'How your data is used',
+                        () => open(context, Env.privacyUrl),
+                      ),
+                    ])
+                      ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                        ),
+                        leading: Icon(icon),
+                        title: Text(title),
+                        subtitle: Text(detail),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: action,
+                      ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
               OutlinedButton.icon(
-                onPressed: session.signOut,
+                onPressed: () => signOut(context, session),
                 icon: const Icon(Icons.logout_rounded),
                 label: Text(session.preview ? 'Exit preview' : 'Sign out'),
               ),
@@ -139,6 +231,9 @@ class SettingsScreen extends ConsumerWidget {
                 TextButton.icon(
                   icon: const Icon(Icons.delete_outline_rounded),
                   label: const Text('Delete my account'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Theme.of(context).colorScheme.error,
+                  ),
                   onPressed: () async {
                     final confirmed = await showDialog<bool>(
                       context: context,
@@ -178,6 +273,12 @@ class SettingsScreen extends ConsumerWidget {
                     }
                   },
                 ),
+              const SizedBox(height: 16),
+              Text(
+                '${Env.appName} · Version ${Env.appVersion.replaceFirst('+', ' (')})',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: context.tokens.muted, fontSize: 13),
+              ),
             ],
           ),
         ),

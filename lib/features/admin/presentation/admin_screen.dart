@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'admin_directory.dart';
+import 'question_actions.dart';
 import 'question_import_screen.dart';
 import '../../../shared/arena_panel.dart';
 import 'package:csv/csv.dart';
@@ -93,6 +94,67 @@ class _AdminState extends ConsumerState<AdminScreen> {
   Future<void> openEditor([Map<String, dynamic>? question]) async {
     await context.push('/admin/question', extra: question);
     if (mounted) setState(load);
+  }
+
+  /// Reports whose question is being opened, deleted or resolved right now.
+  final busyReports = <String>{};
+
+  Future<void> withReport(Map r, Future<void> Function() action) async {
+    final id = r['id'] as String;
+    if (busyReports.contains(id)) return;
+    setState(() => busyReports.add(id));
+    try {
+      await action();
+    } finally {
+      if (mounted) setState(() => busyReports.remove(id));
+    }
+  }
+
+  Future<void> resolveReports(Iterable<Object?> ids) async {
+    try {
+      await Future.wait([
+        for (final id in ids)
+          repo.session.client!.rpc(
+            'admin_resolve_report',
+            params: {'report_id': id, 'status': 'resolved'},
+          ),
+      ]);
+    } catch (_) {
+      if (mounted) showMessage(context, 'Couldn’t resolve this report.');
+    }
+    if (mounted) setState(load);
+  }
+
+  Future<void> editReported(Map r) async {
+    final Map<String, dynamic> question;
+    try {
+      question = await repo.rpc('admin_question_detail', {
+        'question_id': r['question_id'],
+      });
+    } catch (e) {
+      if (mounted) {
+        showMessage(
+          context,
+          '$e'.contains('QUESTION_NOT_FOUND')
+              ? 'This question was already deleted. You can mark the report resolved.'
+              : 'Couldn’t open this question. Try again.',
+        );
+      }
+      return;
+    }
+    if (mounted) await openEditor(question);
+  }
+
+  /// A deleted question needs no more work, so its open reports close too.
+  Future<void> deleteReported(Map r, List reports) async {
+    if (!await confirmDeleteQuestion(context, repo, r['question_id'])) return;
+    if (!mounted) return;
+    await resolveReports([
+      for (final other in reports)
+        if (other['question_id'] == r['question_id'] &&
+            other['status'] == 'open')
+          other['id'],
+    ]);
   }
 
   Future<void> openBank(String? id, String title) async {
@@ -704,27 +766,32 @@ class _AdminState extends ConsumerState<AdminScreen> {
                       Text('${r['reason']} · ${r['status']}'),
                       if (r['note'] != null) Text(r['note']),
                       if (role.canEdit && r['status'] == 'open')
-                        TextButton(
-                          onPressed: () async {
-                            try {
-                              await repo.session.client!.rpc(
-                                'admin_resolve_report',
-                                params: {
-                                  'report_id': r['id'],
-                                  'status': 'resolved',
-                                },
-                              );
-                              if (mounted) setState(load);
-                            } catch (_) {
-                              if (context.mounted) {
-                                showMessage(
-                                  context,
-                                  'Couldn’t resolve this report.',
-                                );
-                              }
-                            }
-                          },
-                          child: const Text('Mark resolved'),
+                        Wrap(
+                          spacing: 8,
+                          children: [
+                            if (r['question_id'] != null)
+                              QuestionActions(
+                                onEdit: busyReports.contains(r['id'])
+                                    ? null
+                                    : () =>
+                                          withReport(r, () => editReported(r)),
+                                onDelete: busyReports.contains(r['id'])
+                                    ? null
+                                    : () => withReport(
+                                        r,
+                                        () => deleteReported(r, d['reports']),
+                                      ),
+                              ),
+                            TextButton(
+                              onPressed: busyReports.contains(r['id'])
+                                  ? null
+                                  : () => withReport(
+                                      r,
+                                      () => resolveReports([r['id']]),
+                                    ),
+                              child: const Text('Mark resolved'),
+                            ),
+                          ],
                         ),
                     ],
                   ),

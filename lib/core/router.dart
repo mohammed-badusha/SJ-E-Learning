@@ -344,62 +344,70 @@ class _AppShell extends StatelessWidget {
         Expanded(child: child),
       ],
     );
-    return LayoutBuilder(
-      builder: (context, constraints) => Scaffold(
-        body: constraints.maxWidth >= 1000
-            ? Row(
-                children: [
-                  NavigationRail(
-                    selectedIndex: index,
-                    extended: true,
-                    minExtendedWidth: 240,
-                    labelType: NavigationRailLabelType.none,
-                    onDestinationSelected: (i) =>
-                        context.go(destinations[i].$1),
-                    destinations: [
-                      for (final d in destinations)
-                        NavigationRailDestination(
-                          icon: Icon(d.$2),
-                          selectedIcon: Icon(d.$4),
-                          label: Text(d.$3),
-                        ),
-                    ],
+    // Tabs replace each other, so nothing sits behind them: without this, the
+    // phone's back button would close the app instead of returning to Home.
+    return PopScope(
+      canPop: path == '/',
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) context.go(path == '/history' ? '/profile' : '/');
+      },
+      child: LayoutBuilder(
+        builder: (context, constraints) => Scaffold(
+          body: constraints.maxWidth >= 1000
+              ? Row(
+                  children: [
+                    NavigationRail(
+                      selectedIndex: index,
+                      extended: true,
+                      minExtendedWidth: 240,
+                      labelType: NavigationRailLabelType.none,
+                      onDestinationSelected: (i) =>
+                          context.go(destinations[i].$1),
+                      destinations: [
+                        for (final d in destinations)
+                          NavigationRailDestination(
+                            icon: Icon(d.$2),
+                            selectedIcon: Icon(d.$4),
+                            label: Text(d.$3),
+                          ),
+                      ],
+                    ),
+                    const VerticalDivider(width: 1),
+                    Expanded(child: content),
+                  ],
+                )
+              : content,
+          bottomNavigationBar: constraints.maxWidth >= 1000
+              ? null
+              : DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(
+                        color: Theme.of(context).dividerTheme.color!,
+                      ),
+                    ),
                   ),
-                  const VerticalDivider(width: 1),
-                  Expanded(child: content),
-                ],
-              )
-            : content,
-        bottomNavigationBar: constraints.maxWidth >= 1000
-            ? null
-            : DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border(
-                    top: BorderSide(
-                      color: Theme.of(context).dividerTheme.color!,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: NavigationBar(
+                      animationDuration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 200),
+                      selectedIndex: index,
+                      onDestinationSelected: (i) =>
+                          context.go(destinations[i].$1),
+                      destinations: [
+                        for (final d in destinations)
+                          NavigationDestination(
+                            icon: Icon(d.$2),
+                            selectedIcon: Icon(d.$4),
+                            label: d.$3,
+                          ),
+                      ],
                     ),
                   ),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 1),
-                  child: NavigationBar(
-                    animationDuration: MediaQuery.disableAnimationsOf(context)
-                        ? Duration.zero
-                        : const Duration(milliseconds: 200),
-                    selectedIndex: index,
-                    onDestinationSelected: (i) =>
-                        context.go(destinations[i].$1),
-                    destinations: [
-                      for (final d in destinations)
-                        NavigationDestination(
-                          icon: Icon(d.$2),
-                          selectedIcon: Icon(d.$4),
-                          label: d.$3,
-                        ),
-                    ],
-                  ),
-                ),
-              ),
+        ),
       ),
     );
   }

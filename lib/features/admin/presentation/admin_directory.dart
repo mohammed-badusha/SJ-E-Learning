@@ -9,6 +9,7 @@ import '../../../shared/widgets.dart';
 import '../../../shared/player_avatar.dart';
 import '../../auth/domain/models.dart';
 import '../../practice/data/quiz_repository.dart';
+import 'question_actions.dart';
 import 'question_import_screen.dart';
 
 const userColumns = <String, String>{
@@ -243,42 +244,16 @@ class _AdminDirectoryState extends State<AdminDirectory> {
   }
 
   Future<void> deleteQuestion(String id) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete question?'),
-        content: const Text(
-          'This question will be removed from future quizzes. Past matches and Daily Challenges will keep their saved copies.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    try {
-      await widget.repo.rpc('admin_archive_question', {'question_id': id});
-      if (!mounted) return;
-      setState(() {
-        rows.removeWhere((row) => row['id'] == id);
-        expandedIds.remove(id);
-        details.remove(id);
-        total = (total - 1).clamp(0, 1 << 31);
-      });
-      showMessage(context, 'Question deleted from future quizzes.');
-      await load(reset: true);
-    } catch (_) {
-      if (mounted) {
-        showMessage(context, 'Couldn’t delete this question. Please retry.');
-      }
+    if (!await confirmDeleteQuestion(context, widget.repo, id) || !mounted) {
+      return;
     }
+    setState(() {
+      rows.removeWhere((row) => row['id'] == id);
+      expandedIds.remove(id);
+      details.remove(id);
+      total = (total - 1).clamp(0, 1 << 31);
+    });
+    await load(reset: true);
   }
 
   Widget badge(String label, Color foreground, Color background) => Container(
@@ -474,25 +449,9 @@ class _AdminDirectoryState extends State<AdminDirectory> {
                               if (widget.repo.session.role.canEdit)
                                 Align(
                                   alignment: Alignment.centerRight,
-                                  child: Wrap(
-                                    spacing: 8,
-                                    children: [
-                                      TextButton.icon(
-                                        onPressed: () => editQuestion(id),
-                                        icon: const Icon(Icons.edit_outlined),
-                                        label: const Text('Edit'),
-                                      ),
-                                      TextButton.icon(
-                                        onPressed: () => deleteQuestion(id),
-                                        icon: const Icon(Icons.delete_outline),
-                                        label: const Text('Delete'),
-                                        style: TextButton.styleFrom(
-                                          foregroundColor: Theme.of(
-                                            context,
-                                          ).colorScheme.error,
-                                        ),
-                                      ),
-                                    ],
+                                  child: QuestionActions(
+                                    onEdit: () => editQuestion(id),
+                                    onDelete: () => deleteQuestion(id),
                                   ),
                                 ),
                             ],

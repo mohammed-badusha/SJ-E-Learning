@@ -64,6 +64,8 @@ class AudioSettings extends ConsumerWidget {
                   onChanged: audio.effectsEnabled
                       ? audio.setEffectVolume
                       : null,
+                  // Lets the learner hear the level they just picked.
+                  onChangeEnd: (_) => audio.play(GameCue.correct),
                 ),
               ),
               Text(
@@ -95,16 +97,9 @@ class AudioSettings extends ConsumerWidget {
               ),
             ],
           ),
-          TextButton.icon(
-            onPressed: audio.effectsEnabled
-                ? () => audio.play(GameCue.correct)
-                : null,
-            icon: const Icon(Icons.play_arrow_rounded),
-            label: const Text('Preview answer sound'),
-          ),
           if (audio.unavailable)
             Text(
-              'Audio could not play. Check your media volume and try the preview again.',
+              'Audio could not play. Check your media volume and move the slider to try again.',
               style: TextStyle(color: context.tokens.secondary, fontSize: 13),
             ),
         ],
