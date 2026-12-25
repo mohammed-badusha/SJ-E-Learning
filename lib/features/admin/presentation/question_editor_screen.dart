@@ -176,6 +176,7 @@ class _QuestionEditorState extends ConsumerState<QuestionEditorScreen> {
               initialValue: items.any((item) => item['id'] == topic)
                   ? topic
                   : null,
+              isExpanded: true,
               decoration: InputDecoration(
                 labelText: 'Topic',
                 helperText: category == null
@@ -189,6 +190,14 @@ class _QuestionEditorState extends ConsumerState<QuestionEditorScreen> {
                   DropdownMenuItem(
                     value: item['id'] as String,
                     child: Text(item['name'] as String),
+                  ),
+              ],
+              selectedItemBuilder: (_) => [
+                for (final item in items)
+                  Text(
+                    item['name'] as String,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
               ],
               onChanged: canEdit && snapshot.hasData

@@ -92,7 +92,7 @@ void main() {
   }
 
   Future<void> startTest(WidgetTester tester) async {
-    await tap(tester, find.text('Profit & Loss'));
+    await tap(tester, find.text('Profit and Loss'));
     expect(find.text('10 questions · 7 minutes'), findsOneWidget);
     await shot(tester, '2-start');
     await tap(tester, find.text('Start test'));
@@ -183,6 +183,9 @@ void main() {
         expect(find.text('8/10'), findsOneWidget);
         expect(find.text('New best score'), findsOneWidget);
         expect(find.textContaining('84'), findsNothing);
+        // One test a day: the result leads back to the list, not to a new test.
+        expect(find.text('Next 10 questions'), findsNothing);
+        expect(find.text('Back to topics'), findsOneWidget);
         if (!small) await shot(tester, '5-result');
         await tap(tester, find.text('See answers'));
         expect(find.text('Answer review'), findsOneWidget);
@@ -267,18 +270,67 @@ void main() {
     tester,
   ) async {
     await pump(tester);
-    expect(find.text('Coming soon'), findsOneWidget);
-    await tap(tester, find.text('Average'));
+    expect(find.text('Coming soon'), findsNWidgets(2));
+    await tap(tester, find.text('Averages'));
     expect(find.text('Start test'), findsNothing);
-    await tap(tester, find.text('Time, Speed & Distance'));
+    await tap(tester, find.text('Time and Distance'));
     expect(find.text('Start test'), findsNothing);
     expect(find.text('Skip'), findsOneWidget);
+  });
+
+  testWidgets('A topic done today is locked and keeps its best score', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(find.text('Done today'), findsOneWidget);
+    expect(find.text('Best 7/10 · New test at 12 am'), findsOneWidget);
+    await tap(tester, find.text('Percentages'));
+    expect(find.text('Start test'), findsNothing);
+    expect(find.byType(TopicTestScreen), findsNothing);
+    await tap(tester, find.text('Ratio and Proportion'));
+    expect(find.textContaining('one test a day'), findsOneWidget);
+    await shot(tester, '2-start');
+  });
+
+  testWidgets('A test already used on another phone says so', (tester) async {
+    final repository = _UsedElsewhere(SessionController(null)..enterPreview());
+    await pump(tester, repository: repository);
+    await startTest(tester);
+    expect(find.text('Done for today'), findsOneWidget);
+    expect(find.text('Retry'), findsNothing);
+    final before = repository.loads;
+    await tap(tester, find.text('Back to topics'));
+    expect(find.text('Topic tests'), findsOneWidget);
+    expect(repository.loads, before + 1);
+  });
+
+  testWidgets('Coming back to the app after midnight reloads the topics', (
+    tester,
+  ) async {
+    final repository = _UsedElsewhere(SessionController(null)..enterPreview());
+    await pump(tester, repository: repository);
+    expect(repository.loads, 1);
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    expect(repository.loads, 2);
+    await tester.drag(find.text('Profit and Loss'), const Offset(0, 300));
+    await tester.pumpAndSettle();
+    expect(repository.loads, 3);
   });
 
   testWidgets('Each subject has its own tab', (tester) async {
     await pump(tester);
     await tap(tester, find.text('GK'));
-    await tap(tester, find.text('Indian Polity'));
+    await tap(tester, find.text('Indian Constitution'));
     expect(find.text('10 questions · 3 min 20 sec'), findsOneWidget);
   });
 
@@ -292,7 +344,7 @@ void main() {
     await tester.pumpAndSettle();
     await shot(tester, '0-home');
     await tap(tester, find.text('Topic tests'));
-    expect(find.text('Profit & Loss'), findsOneWidget);
+    expect(find.text('Profit and Loss'), findsOneWidget);
   });
 
   test('Subjects keep the exam order and short names', () {
@@ -304,6 +356,20 @@ void main() {
     ]);
     expect(previewTestSubjects.map((s) => s.position), [0, 1, 2, 3]);
   });
+}
+
+class _UsedElsewhere extends TopicTestRepository {
+  _UsedElsewhere(super.session);
+  int loads = 0;
+  @override
+  Future<List<TestSubject>> subjects() {
+    loads++;
+    return super.subjects();
+  }
+
+  @override
+  Future<TopicTest> start(String topicId) async =>
+      throw StateError('TOPIC_TEST_DONE_TODAY');
 }
 
 /// Sends fail until [online] is set.

@@ -1,4 +1,5 @@
-// Migration 052: ten-question topic tests, plus migration 051's 20 second rounds.
+// Migrations 052 and 053: ten-question topic tests, one a day in each topic,
+// plus migration 051's 20 second rounds.
 export async function verifyTopicTests({db,test,q,rejects,assert}) {
  let serial=0;
  const player=async()=>{
@@ -26,6 +27,10 @@ export async function verifyTopicTests({db,test,q,rejects,assert}) {
     (select id from sj_private.topic_questions($1) id order by id limit $2)`,[topic,wanted]);
   assert.equal((await q('select count(*)::int n from sj_private.topic_questions($1)',[topic]))[0].n,wanted);
  };
+ // Pretend this learner's latest test in the topic was a day earlier.
+ const nextDay=(uid,topic)=>q(`update public.topic_tests set started_at=started_at-interval '1 day',
+   deadline_at=deadline_at-interval '1 day',completed_at=completed_at-interval '1 day'
+   where user_id=$1 and subtopic_id=$2`,[uid,topic]);
  const blank=Array(10).fill(null);
  const quant=await topicOf('quant'),english=await topicOf('english');
 
@@ -63,9 +68,10 @@ export async function verifyTopicTests({db,test,q,rejects,assert}) {
   assert.deepEqual([result.correct_count,result.skipped_count,result.total,result.best_score,result.is_new_best,result.done_count],[8,1,10,8,true,10]);
   assert.deepEqual(result.questions.map(x=>x.is_correct),[true,true,true,true,true,true,true,true,false,false]);
   assert.equal(result.questions[9].selected_option_id,null);
-  assert.ok(result.questions.every(x=>x.correct_option_id&&x.explanation));
+  assert.ok(result.questions.every(x=>x.correct_option_id&&typeof x.explanation==='string'));
   assert.deepEqual(await submit(uid,made.attempt_id,blank),result,'a repeated submit changes nothing');
   assert.deepEqual(await money(),before);
+  await nextDay(uid,quant);
   const worse=await start(uid,quant);
   const low=await submit(uid,worse.attempt_id,blank);
   assert.deepEqual([low.correct_count,low.best_score,low.is_new_best],[0,8,false]);
@@ -81,6 +87,7 @@ export async function verifyTopicTests({db,test,q,rejects,assert}) {
    const ids=made.questions.map(x=>x.id);
    assert.equal(new Set(ids).size,10);
    const result=await submit(uid,made.attempt_id,blank);
+   await nextDay(uid,quant);
    return {ids,result};
   };
   for(let i=0;i<3;i++) for(const id of (await take()).ids) {assert.ok(!seen.has(id),'repeated early');seen.add(id);}
@@ -97,7 +104,7 @@ export async function verifyTopicTests({db,test,q,rejects,assert}) {
  await test('Topic tests: a new question joins the current round',()=>transaction(async()=>{
   const uid=await player();
   await size(quant,10);
-  const made=await start(uid,quant);await submit(uid,made.attempt_id,blank);
+  const made=await start(uid,quant);await submit(uid,made.attempt_id,blank);await nextDay(uid,quant);
   const extra=(await q("select id from public.questions where subtopic_id=$1 and status='archived' limit 1",[quant]))[0].id;
   await q("update public.questions set status='published' where id=$1",[extra]);
   assert.ok((await start(uid,quant)).questions.some(x=>x.id===extra));
@@ -121,6 +128,7 @@ export async function verifyTopicTests({db,test,q,rejects,assert}) {
   const right=saved.questions.map(x=>x.correct_option_id);
   await expire(quant,'30 seconds');
   assert.equal((await submit(uid,made.attempt_id,right)).correct_count,10,'a slow connection still counts');
+  await nextDay(uid,quant);
   made=await start(uid,quant);saved=await row(uid,quant);
   await submit(uid,made.attempt_id,[saved.questions[0].correct_option_id,...Array(9).fill(null)],false);
   await expire(quant,'3 minutes');
@@ -128,11 +136,68 @@ export async function verifyTopicTests({db,test,q,rejects,assert}) {
   // Left with saved answers: scored on the next start. Left blank: dropped.
   made=await start(uid,english);saved=await row(uid,english);
   await submit(uid,made.attempt_id,[saved.questions[0].correct_option_id,...Array(9).fill(null)],false);
-  await expire(english,'1 hour');
+  await nextDay(uid,english);
   assert.notEqual((await start(uid,english)).attempt_id,made.attempt_id);
   assert.deepEqual([(await listed(uid,english)).best_score,(await listed(uid,english)).done_count],[1,10]);
-  await expire(english,'1 hour');await start(uid,english);
+  await nextDay(uid,english);await start(uid,english);
   assert.equal((await listed(uid,english)).done_count,10);
+ }));
+
+ await test('Topic tests: one test a day in each topic, and the day changes at 12 am in India',()=>transaction(async()=>{
+  const uid=await player();
+  const refused=async topic=>{
+   await q('savepoint used');
+   await rejects(()=>start(uid,topic),/TOPIC_TEST_DONE_TODAY/);
+   await q('rollback to used');await db.exec('reset role');
+  };
+  const state=async topic=>{const t=await listed(uid,topic);return [t.in_progress,t.done_today];};
+  assert.deepEqual(await state(quant),[false,false]);
+  const made=await start(uid,quant);
+  assert.deepEqual(await state(quant),[true,false],'a running test can continue');
+  assert.equal((await start(uid,quant)).attempt_id,made.attempt_id);
+  await submit(uid,made.attempt_id,blank);
+  assert.deepEqual(await state(quant),[false,true]);
+  await refused(quant);
+  assert.equal((await submit(uid,made.attempt_id,blank)).correct_count,0,'a repeated submit still answers');
+  assert.deepEqual(await state(english),[false,false],'other topics keep their own chance');
+  assert.equal((await start(uid,english)).questions.length,10);
+  const other=await player();
+  assert.equal((await start(other,quant)).questions.length,10,'other learners are not affected');
+
+  // Leaving without an answer uses the chance, and drops nothing into "done".
+  await q("update public.topic_tests set deadline_at=now()-interval '1 hour' where user_id=$1 and subtopic_id=$2",[uid,english]);
+  assert.deepEqual(await state(english),[false,true]);
+  await refused(english);
+  assert.equal((await listed(uid,english)).best_score,null);
+
+  // Midnight in India is 18:30 UTC the day before.
+  const midnight="(date_trunc('day',now() at time zone 'Asia/Kolkata') at time zone 'Asia/Kolkata')";
+  for(const [moment,today] of [[midnight,true],[midnight+"-interval '1 second'",false],
+    [midnight+"+interval '1 day'-interval '1 second'",true],[midnight+"+interval '1 day'",false],['null::timestamptz',false]])
+   assert.equal((await q(`select sj_private.is_today(${moment}) data`))[0].data,today,moment);
+  // A test begun just before midnight can finish after it, and today is free.
+  await q(`update public.topic_tests set started_at=${midnight}-interval '1 minute',deadline_at=now()+interval '5 minutes',
+    completed_at=null where user_id=$1 and subtopic_id=$2`,[uid,quant]);
+  assert.deepEqual(await state(quant),[true,false]);
+  await submit(uid,made.attempt_id,blank);
+  assert.deepEqual(await state(quant),[false,false]);
+  assert.notEqual((await start(uid,quant)).attempt_id,made.attempt_id);
+ }));
+
+ await test('Topic tests: a test left halfway is scored when the list opens',()=>transaction(async()=>{
+  const uid=await player();
+  const made=await start(uid,quant),saved=await row(uid,quant);
+  const answers=[saved.questions[0].correct_option_id,saved.questions[1].correct_option_id,...Array(8).fill(null)];
+  await submit(uid,made.attempt_id,answers,false);
+  const ended=by=>q('update public.topic_tests set deadline_at=now()-$3::interval where user_id=$1 and subtopic_id=$2',[uid,quant,by]);
+  await ended('1 minute');
+  assert.equal((await listed(uid,quant)).best_score,null,'a slow submit still has time');
+  await ended('3 minutes');
+  const shown=await listed(uid,quant);
+  assert.deepEqual([shown.best_score,shown.done_count,shown.done_today,shown.in_progress],[2,10,true,false]);
+  const scored=await row(uid,quant);
+  await listed(uid,quant);
+  assert.deepEqual(await row(uid,quant),scored,'opening the list again changes nothing');
  }));
 
  await test('Topic tests: bad answers, other learners and visitors are refused',async()=>{
@@ -143,7 +208,7 @@ export async function verifyTopicTests({db,test,q,rejects,assert}) {
    await rejects(()=>submit(uid,made.attempt_id,bad),/INVALID_ANSWERS/);
   await rejects(()=>start(uid,'00000000-0000-4000-8000-000000000000'),/TOPIC_UNAVAILABLE/);
   for(const sql of ['select * from public.topic_tests',`delete from public.topic_tests`,
-    `select sj_private.finish_topic_test('${uid}','${quant}')`,`select sj_private.topic_questions('${quant}')`])
+    `select sj_private.finish_topic_test('${uid}','${quant}')`,`select sj_private.topic_questions('${quant}')`,'select sj_private.is_today(now())'])
    await rejects(()=>as(uid,sql),/permission denied/);
   await db.exec('set role anon');
   try {

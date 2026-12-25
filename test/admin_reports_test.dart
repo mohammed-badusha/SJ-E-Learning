@@ -22,6 +22,9 @@ import 'support/load_fonts.dart';
 
 final shots = Platform.environment['SHOTS'];
 
+/// The longest topic name in the syllabus.
+const longTopic = 'Decimals, Fractions and Relationship Between Numbers';
+
 /// A signed-in admin whose server replies come from [Server].
 class AdminSession extends SessionController {
   AdminSession(this.server, AdminRole admin) : super(null) {
@@ -102,6 +105,21 @@ class Server {
                 {'option_text': 'Option $i', 'is_correct': i == 2},
             ],
           };
+        case 'categories':
+          reply = [
+            {
+              'id': 'c1',
+              'name': 'Quantitative Aptitude',
+              'slug': 'quant',
+              'color_hex': '#376BD6',
+              'icon': 'calculate',
+            },
+          ];
+        case 'subtopics':
+          reply = [
+            {'id': 't1', 'name': longTopic, 'topic_group': null},
+            {'id': 't2', 'name': 'Discount', 'topic_group': null},
+          ];
         case 'admin_question_summary_page' || 'admin_question_page':
           reply = {
             'rows': [
@@ -252,6 +270,23 @@ void main() {
     // Looking is not fixing: the report stays open until it is resolved.
     expect(server.sent('admin_resolve_report'), isEmpty);
     expect(button('Mark resolved', 'r3'), findsOneWidget);
+  });
+
+  testWidgets('A long topic name fits the question form on a small phone', (
+    tester,
+  ) async {
+    await pump(tester);
+    tester.view.physicalSize = const Size(320, 1500);
+    await tester.tap(find.text('Edit').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(QuestionEditorScreen), findsOneWidget);
+    await tester.ensureVisible(find.text(longTopic));
+    await tester.tap(find.text(longTopic));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discount').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Discount'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Delete asks first, then closes every report on it', (

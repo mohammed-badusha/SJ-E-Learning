@@ -13,6 +13,7 @@ class TestTopic {
     this.done = 0,
     this.best,
     this.inProgress = false,
+    this.doneToday = false,
   });
   factory TestTopic.fromJson(Map<String, dynamic> json) => TestTopic(
     id: json['id'] as String,
@@ -21,11 +22,15 @@ class TestTopic {
     done: json['done_count'] as int,
     best: json['best_score'] as int?,
     inProgress: json['in_progress'] == true,
+    doneToday: json['done_today'] == true,
   );
   final String id, name;
   final int questions, done;
   final int? best;
   final bool inProgress;
+
+  /// Each topic has one test a day; a new one opens at 12 am.
+  final bool doneToday;
   bool get ready => questions >= topicTestLength;
 }
 
@@ -136,7 +141,7 @@ class TopicTestRepository {
     ]..sort((a, b) => a.position.compareTo(b.position));
   }
 
-  /// Starts ten questions, or returns the test still running for this topic.
+  /// Starts today's ten questions, or returns the test still running.
   Future<TopicTest> start(String topicId) async {
     if (session.preview) {
       return TopicTest(
@@ -185,41 +190,61 @@ const previewTestSubjects = [
     topics: [
       TestTopic(
         id: 'a',
-        name: 'Profit & Loss',
+        name: 'Profit and Loss',
         questions: 84,
         done: 40,
         best: 8,
       ),
-      TestTopic(id: 'b', name: 'Percentage', questions: 74, done: 30, best: 7),
+      TestTopic(
+        id: 'b',
+        name: 'Percentages',
+        questions: 74,
+        done: 30,
+        best: 7,
+        doneToday: true,
+      ),
       TestTopic(
         id: 'c',
-        name: 'Time, Speed & Distance',
+        name: 'Time and Distance',
         questions: 77,
         done: 10,
         best: 6,
         inProgress: true,
       ),
-      TestTopic(id: 'd', name: 'Ratio & Proportion', questions: 45),
-      TestTopic(id: 'e', name: 'Average', questions: 5),
+      TestTopic(id: 'd', name: 'Ratio and Proportion', questions: 45),
+      TestTopic(id: 'e', name: 'Averages', questions: 6),
+      TestTopic(
+        id: 'i',
+        name: 'Decimals, Fractions and Relationship Between Numbers',
+        questions: 2,
+      ),
     ],
   ),
   TestSubject(
     name: 'Reasoning',
     slug: 'reasoning',
     seconds: 420,
-    topics: [TestTopic(id: 'f', name: 'Series', questions: 100)],
+    topics: [
+      TestTopic(id: 'f', name: 'Number and Letter Series', questions: 100),
+    ],
   ),
   TestSubject(
     name: 'General Awareness',
     slug: 'general-awareness',
     seconds: 200,
-    topics: [TestTopic(id: 'g', name: 'Indian Polity', questions: 50)],
+    topics: [TestTopic(id: 'g', name: 'Indian Constitution', questions: 50)],
   ),
   TestSubject(
     name: 'English',
     slug: 'english',
     seconds: 200,
-    topics: [TestTopic(id: 'h', name: 'Vocabulary', questions: 10)],
+    topics: [
+      TestTopic(
+        id: 'h',
+        name: 'Synonyms, Homonyms and Antonyms',
+        questions: 10,
+      ),
+    ],
   ),
 ];
 

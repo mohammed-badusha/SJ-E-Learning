@@ -38,7 +38,7 @@ class TopicTestsCard extends StatelessWidget {
                   Text('Topic tests', style: context.type.titleMedium),
                   const SizedBox(height: 2),
                   Text(
-                    '10 questions from one topic',
+                    'One test a day in every topic',
                     style: context.type.bodySmall,
                   ),
                 ],

@@ -10,7 +10,8 @@ String testLength(int seconds) {
   return rest == 0 ? '$minutes minutes' : '$minutes min $rest sec';
 }
 
-/// Pick a subject and a topic. Topics with too few questions stay locked.
+/// Pick a subject and a topic. Topics with too few questions stay locked, and
+/// so does a topic whose test for today is done.
 class TopicTestsScreen extends ConsumerStatefulWidget {
   const TopicTestsScreen({super.key});
   @override
@@ -21,11 +22,20 @@ class _TopicTestsState extends ConsumerState<TopicTestsScreen> {
   List<TestSubject>? subjects;
   bool failed = false;
   int tab = 0;
+  // Coming back after midnight must show today's fresh tests.
+  late final AppLifecycleListener lifecycle;
 
   @override
   void initState() {
     super.initState();
+    lifecycle = AppLifecycleListener(onResume: load);
     load();
+  }
+
+  @override
+  void dispose() {
+    lifecycle.dispose();
+    super.dispose();
   }
 
   Future<void> load() async {
@@ -113,14 +123,18 @@ class _TopicTestsState extends ConsumerState<TopicTestsScreen> {
           ),
         ),
         Expanded(
-          child: ListView.separated(
-            key: ValueKey(subject.slug),
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-            itemCount: subject.topics.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (_, i) => _TopicCard(
-              topic: subject.topics[i],
-              onTap: () => open(subject, subject.topics[i]),
+          child: RefreshIndicator(
+            onRefresh: load,
+            child: ListView.separated(
+              key: ValueKey(subject.slug),
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+              itemCount: subject.topics.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              itemBuilder: (_, i) => _TopicCard(
+                topic: subject.topics[i],
+                onTap: () => open(subject, subject.topics[i]),
+              ),
             ),
           ),
         ),
@@ -198,13 +212,15 @@ class _TopicCard extends StatelessWidget {
     }
     final (label, color) = topic.inProgress
         ? ('Continue', context.tokens.warning)
+        : topic.doneToday
+        ? ('Done today', context.tokens.muted)
         : topic.best != null
         ? ('Best ${topic.best}/$topicTestLength', context.tokens.success)
         : ('Start', primary);
     return ArenaCard(
       padding: EdgeInsets.zero,
       child: InkWell(
-        onTap: onTap,
+        onTap: topic.doneToday ? null : onTap,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -216,6 +232,10 @@ class _TopicCard extends StatelessWidget {
                     child: Text(topic.name, style: context.type.titleMedium),
                   ),
                   const SizedBox(width: 12),
+                  if (topic.doneToday) ...[
+                    Icon(Icons.lock_clock_outlined, size: 16, color: color),
+                    const SizedBox(width: 6),
+                  ],
                   Text(
                     label,
                     style: context.type.titleSmall?.copyWith(color: color),
@@ -224,6 +244,17 @@ class _TopicCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               TopicProgressBar(done: topic.done, total: topic.questions),
+              if (topic.doneToday) ...[
+                const SizedBox(height: 10),
+                Text(
+                  [
+                    if (topic.best != null)
+                      'Best ${topic.best}/$topicTestLength',
+                    'New test at 12 am',
+                  ].join(' · '),
+                  style: context.type.bodySmall,
+                ),
+              ],
             ],
           ),
         ),
@@ -255,6 +286,11 @@ class _StartSheet extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             'You can skip a question and come back to it. Answers show after you submit.',
+            style: context.type.bodyMedium,
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Each topic has one test a day. Starting it uses today’s test.',
             style: context.type.bodyMedium,
           ),
           const SizedBox(height: 20),

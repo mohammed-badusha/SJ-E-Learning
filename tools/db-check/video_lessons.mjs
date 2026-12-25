@@ -1,7 +1,7 @@
 // Video lessons: who may read, who may change, and what gets rejected.
 // Fixtures from verify.mjs: user 0 is a student, user 2 is the super admin.
 export async function verifyVideoLessons({db,test,q,asUser,rejects,assert}) {
- const topic=(await q("select s.id,s.category_id from public.subtopics s join public.categories c on c.id=s.category_id where c.slug='quant' order by s.sort_order limit 1"))[0];
+ const topic=(await q("select s.id,s.category_id from public.subtopics s join public.categories c on c.id=s.category_id where c.slug='quant' and s.is_active order by s.sort_order limit 1"))[0];
  const add=(user,id,title,target=topic.id)=>asUser(user,()=>q('select public.admin_add_video($1,$2,$3) id',[target,id,title]));
  let video;
 

@@ -53,7 +53,7 @@ assert.equal((await db.query('select status from public.daily_challenges where i
 assert.equal((await db.query('select status from public.daily_challenges where id=$1',[unplayed])).rows[0].status,'draft');
 assert.equal((await db.query('select rating_before from public.match_players where match_id=$1',[activeMatch])).rows[0].rating_before,487);
 assert.equal((await db.query('select count(*)::int n from public.questions')).rows[0].n, 1);
-assert.equal((await db.query('select count(*)::int n from public.subtopics')).rows[0].n, 57);
+assert.equal((await db.query('select count(*)::int n from public.subtopics where is_active')).rows[0].n, 51);
 assert.deepEqual((await db.query('select question_id,snapshot from public.match_questions where match_id=$1', [match])).rows[0], {question_id:question,snapshot});
 assert.deepEqual((await db.query('select question_id,snapshot from public.daily_challenge_questions where challenge_id=$1', [challenge])).rows[0], {question_id:question,snapshot});
 assert.equal((await db.query('select count(*)::int n from public.daily_attempts where challenge_id=$1', [challenge])).rows[0].n, 1);

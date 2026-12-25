@@ -24,7 +24,7 @@ declare subject uuid; topic uuid; p1 uuid; p2 uuid; qid uuid; existing int; targ
         started timestamptz; round_number int; expected_size int;
 begin
  select id into subject from public.categories where slug='quant';
- select id into topic from public.subtopics where category_id=subject order by sort_order limit 1;
+ select id into topic from public.subtopics where category_id=subject and is_active order by sort_order limit 1;
  select id into p1 from auth.users order by id limit 1;
  select id into p2 from auth.users where id<>p1 order by id limit 1;
  if p1 is null or p2 is null then raise exception 'Run concurrency.mjs fixtures first'; end if;

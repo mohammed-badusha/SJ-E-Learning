@@ -27,12 +27,12 @@ if(!hosted) for(const f of (await readdir(root+'supabase/migrations')).sort()) {
 if(!hosted) try { await db.exec(await readFile(root+'supabase/seed.sql','utf8')); } catch(e) {console.error('SEED FAILED:',e.message);process.exit(1);}
 console.log('Seed OK');
 assert.equal((await db.query('select count(*)::int n from public.questions')).rows[0].n,0,'fresh installations must have an empty question bank');
-assert.deepEqual((await db.query("select c.slug,count(*)::int n from public.subtopics s join public.categories c on c.id=s.category_id group by c.slug order by c.slug")).rows,
-  [{slug:'english',n:12},{slug:'general-awareness',n:14},{slug:'quant',n:15},{slug:'reasoning',n:15}]);
+assert.deepEqual((await db.query("select c.slug,count(*)::int n from public.subtopics s join public.categories c on c.id=s.category_id where s.is_active group by c.slug order by c.slug")).rows,
+  [{slug:'english',n:13},{slug:'general-awareness',n:10},{slug:'quant',n:14},{slug:'reasoning',n:13}]);
 // Test-only content. The shipped seed stays empty until staff add questions.
 const fixtures=[];
 for(const slug of ['quant','reasoning','general-awareness','english']) {
- const category=(await db.query('select c.id,s.id topic from public.categories c join public.subtopics s on s.category_id=c.id where c.slug=$1 order by s.sort_order limit 1',[slug])).rows[0];
+ const category=(await db.query('select c.id,s.id topic from public.categories c join public.subtopics s on s.category_id=c.id where c.slug=$1 and s.is_active order by s.sort_order limit 1',[slug])).rows[0];
  for(let n=0;n<40;n++) {
   fixtures.push(`insert into public.questions(category_id,subtopic_id,question_text,difficulty,time_limit_seconds,explanation,status)
     values('${category.id}','${category.topic}','Local test ${slug} ${n}?','${['easy','medium','hard'][n%3]}',15,'Test explanation','published') returning id`);
@@ -463,7 +463,7 @@ await test('Category pages, learner directory and atomic JSON imports enforce ro
  assert.equal((await submit(many))[0].data.already_imported,true);
  const groups=(await asUser(2,()=>q('select public.admin_question_groups($1) data',['#'])))[0].data.categories;
  const first=(await asUser(2,()=>q('select public.admin_question_summary_page($1,$2) data',[groups[0].id,'#'])))[0].data.rows;
- assert.equal(first.length,50);assert.equal(first[0].topic_name,'Percentage');assert.ok(!('options' in first[0]));
+ assert.equal(first.length,50);assert.equal(first[0].topic_name,'Percentages');assert.ok(!('options' in first[0]));
  const detail=(await asUser(2,()=>q('select public.admin_question_detail($1) data',[first[0].id])))[0].data;
  assert.equal(detail.options.find(o=>o.is_correct).option_text,'30');
  const legacy=(await asUser(2,()=>q('select public.admin_question_page($1,$2) data',[groups[0].id,'#'])))[0].data.rows;
@@ -508,14 +508,14 @@ await test('Only editors can archive questions, while match and daily snapshots 
 await test('Import normalizes names, publishes immediately, and rejects unknown topics',async()=>{
  const quant=(await q("select id from public.categories where slug='quant'"))[0].id;
  assert.equal((await q("select sj_private.resolve_import_name('Quantitative Aptitide') id"))[0].id,quant);
- assert.equal((await q("select s.name from public.subtopics s where s.id=sj_private.resolve_import_name('Percantage',$1)",[quant]))[0].name,'Percentage');
+ assert.equal((await q("select s.name from public.subtopics s where s.id=sj_private.resolve_import_name('Percantage',$1)",[quant]))[0].name,'Percentages');
  const row={question:'What is 12% of 50?',option_a:'4',option_b:'5',option_c:'6',option_d:'7',correct_answer:'C',subject:'Maths',topic:'Percentages',difficulty:'EASY'};
  const before=(await q('select count(*)::int n from public.questions'))[0].n;
  await asUser(2,()=>rejects(()=>q('select public.admin_import_questions($1::jsonb)',[JSON.stringify({questions:[row,{...row,topic:'Imaginary topic'}]})]),/unknown topic/));
  assert.equal((await q('select count(*)::int n from public.questions'))[0].n,before);
  await asUser(2,()=>q('select public.admin_import_questions($1::jsonb)',[JSON.stringify({questions:[row]})]));
  const saved=(await q("select q.status,q.time_limit_seconds,q.explanation,s.name topic from public.questions q join public.subtopics s on s.id=q.subtopic_id where q.question_text='What is 12% of 50?'"))[0];
- assert.deepEqual(saved,{status:'published',time_limit_seconds:15,explanation:'',topic:'Percentage'});
+ assert.deepEqual(saved,{status:'published',time_limit_seconds:15,explanation:'',topic:'Percentages'});
 });
 await test('Expired daily attempts auto-submit once and award a streak',async()=>{
  const aid=(await q('select id from public.daily_attempts where user_id=$1',[ids[0]]))[0].id;
@@ -540,7 +540,7 @@ await test('Missing tomorrow content cannot block expired Daily attempts',async(
 });
 await test('Admin question save validates options and edits used questions without changing history',async()=>{
  const category=(await q("select id from public.categories where slug='quant'"))[0].id;
- const topic=(await q('select id from public.subtopics where category_id=$1 order by sort_order limit 1',[category]))[0].id;
+ const topic=(await q('select id from public.subtopics where category_id=$1 and is_active order by sort_order limit 1',[category]))[0].id;
  const payload={category_id:category,subtopic_id:topic,question_text:'A new test question?',explanation:'',difficulty:'easy',options:[{option_text:'First',is_correct:true},{option_text:'Second',is_correct:false},{option_text:'Third',is_correct:false},{option_text:'Fourth',is_correct:false}]};
  await asUser(0,()=>rejects(()=>q('select public.admin_save_question($1::jsonb)',[JSON.stringify(payload)]),/ADMIN_REQUIRED/));
  await asUser(1,()=>rejects(()=>q('select public.admin_save_question($1::jsonb)',[JSON.stringify(payload)]),/ADMIN_REQUIRED/));
@@ -681,7 +681,7 @@ await test('Each learner draws every subject question once before that cycle res
 });
 await test('New questions enter the unused tail and disabled questions leave it',async()=>{
  const subject=(await q("select id from public.categories where slug='english'"))[0].id;
- const topic=(await q('select id from public.subtopics where category_id=$1 limit 1',[subject]))[0].id;
+ const topic=(await q('select id from public.subtopics where category_id=$1 and is_active limit 1',[subject]))[0].id;
  const before=(await q('select (sj_private.prepare_question_cycle($1,$2)).*',[ids[0],subject]))[0];
  const disabled=before.question_ids[before.next_index];
  const added=(await q("insert into public.questions(category_id,subtopic_id,question_text,difficulty,time_limit_seconds,explanation,status) values($1,$2,'New shuffle bag question?', 'medium',15,'Test','draft') returning id",[subject,topic]))[0].id;

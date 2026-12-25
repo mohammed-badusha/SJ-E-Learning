@@ -175,6 +175,14 @@ class _AddVideoState extends ConsumerState<AddVideoScreen> {
                           child: Text(topic['name'] as String),
                         ),
                     ],
+                    selectedItemBuilder: (_) => [
+                      for (final topic in rows)
+                        Text(
+                          topic['name'] as String,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                    ],
                     onChanged: rows.isEmpty
                         ? null
                         : (value) => setState(() => topicId = value),

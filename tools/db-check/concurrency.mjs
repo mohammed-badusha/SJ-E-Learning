@@ -58,7 +58,7 @@ await writeFile(fixturePath, `
 do $$ declare subject record; idx int; qid uuid; begin
  for subject in select c.id category_id,s.id subtopic_id
    from public.categories c join lateral
-   (select id from public.subtopics where category_id=c.id order by sort_order limit 1) s on true
+   (select id from public.subtopics where category_id=c.id and is_active order by sort_order limit 1) s on true
    where c.slug in ('quant','reasoning','general-awareness','english') loop
   for idx in 1..${questionsPerSubject} loop
    insert into public.questions(category_id,subtopic_id,question_text,difficulty,

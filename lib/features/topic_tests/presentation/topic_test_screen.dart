@@ -39,6 +39,7 @@ class _TopicTestState extends ConsumerState<TopicTestScreen>
   final skipped = <int>{};
   int index = 0;
   bool failed = false, submitting = false, submitFailed = false;
+  bool doneToday = false;
 
   bool get running => test != null && result == null;
   bool get timeUp => running && secondsLeft.value <= 0;
@@ -88,8 +89,12 @@ class _TopicTestState extends ConsumerState<TopicTestScreen>
         index = open < 0 ? 0 : open;
       });
       timer = Timer.periodic(const Duration(milliseconds: 250), (_) => tick());
-    } catch (_) {
-      if (mounted) setState(() => failed = true);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        failed = true;
+        doneToday = '$error'.contains('TOPIC_TEST_DONE_TODAY');
+      });
     }
   }
 
@@ -198,7 +203,7 @@ class _TopicTestState extends ConsumerState<TopicTestScreen>
     final yes = await ask(
       title: 'Leave the test?',
       message:
-          'The clock keeps running. You can come back and continue before the time ends.',
+          'The clock keeps running. Come back before the time ends to continue. This topic’s next test opens at 12 am.',
       confirm: 'Leave',
       cancel: 'Keep going',
     );
@@ -224,6 +229,18 @@ class _TopicTestState extends ConsumerState<TopicTestScreen>
   );
 
   Widget _body(BuildContext context) {
+    if (failed && doneToday) {
+      return EmptyState(
+        icon: Icons.lock_clock_outlined,
+        title: 'Done for today',
+        message:
+            'You already took this topic’s test. A new one opens at 12 am.',
+        action: OutlinedButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Back to topics'),
+        ),
+      );
+    }
     if (failed) {
       return EmptyState(
         title: 'The test didn’t start',
@@ -312,8 +329,8 @@ class _TopicTestState extends ConsumerState<TopicTestScreen>
             child: const Text('See answers'),
           ),
           OutlinedButton(
-            onPressed: start,
-            child: const Text('Next 10 questions'),
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Back to topics'),
           ),
         ],
       );
@@ -569,7 +586,13 @@ class _Result extends StatelessWidget {
           const SizedBox(height: 12),
           ArenaCard(
             padding: const EdgeInsets.all(16),
-            child: _Line('Time taken', clockText(result.seconds)),
+            child: Column(
+              children: [
+                _Line('Time taken', clockText(result.seconds)),
+                const SizedBox(height: 10),
+                const _Line('Next test in this topic', '12 am'),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           ArenaCard(
